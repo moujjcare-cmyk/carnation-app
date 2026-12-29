@@ -138,7 +138,7 @@
       </div>`;
   }
 
-  function openPersonForm(type, existing = null, onSaved = null) {
+  async function openPersonForm(type, existing = null, onSaved = null) {
     const isEdit = Boolean(existing && existing.id);
     const titleKey =
       type === 'customer'
@@ -148,6 +148,8 @@
           : (isEdit ? 'editTailorTitle' : 'addTailorTitle');
 
     const p = existing || {};
+    const excludeId = isEdit ? p.id : null;
+    const preloadedExisting = (await DB.getAll(STORE_MAP[type])).filter((x) => x && x.id !== excludeId);
     const specialtyPlaceholder =
       type === 'karigar' ? I18N.t('specialtyPlaceholder') : I18N.t('tailorSpecialtyPlaceholder');
 
@@ -155,12 +157,14 @@
       <form id="person-form" class="form-stack">
         <div class="form-field">
           <label class="form-label" for="pf-name">${I18N.t('fieldName')} *</label>
-          <input id="pf-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(p.name || '')}">
+          <input id="pf-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(p.name || '')}" autocomplete="off">
+          <div id="pf-name-hint" class="live-match-hint hidden"></div>
         </div>
 
         <div class="form-field">
           <label class="form-label" for="pf-phone">${I18N.t('fieldPhone')}</label>
-          <input id="pf-phone" name="phone" type="tel" class="form-input" value="${App.escapeHtml(p.phone || '')}" placeholder="03XX-XXXXXXX">
+          <input id="pf-phone" name="phone" type="tel" class="form-input" value="${App.escapeHtml(p.phone || '')}" placeholder="03XX-XXXXXXX" autocomplete="off">
+          <div id="pf-phone-hint" class="live-match-hint hidden"></div>
         </div>
 
         ${
@@ -207,6 +211,32 @@
 
     App.openModal(I18N.t(titleKey), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+
+      if (App.attachLiveMatchHint) {
+        const formatPersonLabel = (item) => `${item.name}${item.phone ? ' (' + item.phone + ')' : ''}`;
+        App.attachLiveMatchHint(
+          body.querySelector('#pf-name'),
+          body.querySelector('#pf-name-hint'),
+          {
+            getItems: () => preloadedExisting,
+            getLabel: formatPersonLabel,
+            getMatchValue: (item) => item.name || '',
+            minChars: 2
+          }
+        );
+        App.attachLiveMatchHint(
+          body.querySelector('#pf-phone'),
+          body.querySelector('#pf-phone-hint'),
+          {
+            getItems: () => preloadedExisting,
+            getLabel: formatPersonLabel,
+            getMatchValue: (item) => item.phone || '',
+            minChars: 4,
+            mode: 'phone'
+          }
+        );
+      }
+
       body.querySelector('#pf-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#person-form').addEventListener('submit', async (e) => {
         e.preventDefault();

@@ -4,6 +4,24 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.3.0] — 2026-12-29 (Phase 3: Live Duplicate Hints, Order Diary Timeline & 3 Role-Based Slips)
+### Added
+- **Live Type-Ahead Duplicate / Match Hints (`CarnationApp.attachLiveMatchHint`):** Shows existing matching items inline as you type (2+ characters / 4+ phone digits) across ALL forms: **Master Data lists** (tap chip to pick immediately!), **Customers**, **Karigars**, **Tailors**, **Designs** (name & code), and **Orders** (order #).
+- **Order Instructions & Diary Timeline (`js/diary.js`):**
+  - Chronological dated notes tagged as **`Customer`**, **`Karigar`**, **`Tailor`**, or **`Date Change`**.
+  - **Pin / Unpin** critical instructions so they stay highlighted at the very top of the Order.
+  - **Compressed Photo Attachments** with tap-to-zoom preview modal.
+  - **Voice-to-Text Dictation** (Urdu `ur-PK` / English `en-US` via Web Speech API where supported).
+  - **Automatic Delivery Date History** (logs old date → new date → reason via Diary `Date Change` tag OR editing the Order delivery date).
+- **3 Role-Based Slips (`js/slips.js`):**
+  - **Customer Confirmation Slip** (order, price/advance/balance, delivery date, customer/pinned notes — NO internal rates).
+  - **Karigar Work Slip** (design photo, fabric, deadline, karigar/pinned notes — NO customer name/phone or selling price).
+  - **Tailor Slip** (measurements, fabric, deadline, tailor/pinned notes — NO selling price or karigar rate).
+  - Supports **Live Preview**, 1-click **WhatsApp Share** (auto-addressed to the right person), **Copy Text**, and clean **Print / Save PDF** (`@media print` rules).
+- Bumped Service Worker cache to `carnation-v1.3.0` and precached `js/diary.js` and `js/slips.js`.
+
+---
+
 ## [v1.2.0] — 2026-12-29 (Phase 2 Complete: Smart Master Data Combos, Duplicate Checks & Order Costing)
 ### Added
 - **Pre-Fed Master Data & Smart Combo System (`js/masterdata.js`):** 6 pre-populated boutique lists (`garmentTypes`, `crafts`, `fabrics`, `colors`, `tailorSpecialties`, `vendors`). Every dropdown includes an inline **`⚙`** manager button (via a nested `#sub-modal` that never wipes the open parent form) plus a central **Master Lists** card in Settings to **Add / Edit / Delete** items safely.

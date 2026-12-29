@@ -60,6 +60,8 @@
     const existing = opts.order || null;
     const isEdit = Boolean(existing && existing.id);
     const o = existing ? { ...existing } : {};
+    const excludeOrderId = isEdit ? o.id : null;
+    const preloadedOrders = (await DB.getAll('orders')).filter((x) => x && x.id !== excludeOrderId);
 
     let orderCode = o.orderCode || '';
     let generatedNum = null;
@@ -96,7 +98,8 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-code">${I18N.t('orderCodeLabel')}</label>
-            <input id="of-code" name="orderCode" type="text" class="form-input" value="${App.escapeHtml(orderCode)}">
+            <input id="of-code" name="orderCode" type="text" class="form-input" value="${App.escapeHtml(orderCode)}" autocomplete="off">
+            <div id="of-code-hint" class="live-match-hint hidden"></div>
           </div>
           <div class="form-field">
             <label class="form-label" for="of-status">${I18N.t('orderStageLabel')}</label>
@@ -311,6 +314,19 @@
     App.openModal(I18N.t(isEdit ? 'orderFormEditTitle' : 'orderFormNewTitle'), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
 
+      if (App.attachLiveMatchHint) {
+        App.attachLiveMatchHint(
+          body.querySelector('#of-code'),
+          body.querySelector('#of-code-hint'),
+          {
+            getItems: () => preloadedOrders,
+            getLabel: (item) => `${item.orderCode || ''}${item.designName ? ' — ' + item.designName : ''}`,
+            getMatchValue: (item) => item.orderCode || '',
+            minChars: 2
+          }
+        );
+      }
+
       const form = body.querySelector('#order-form');
       const fabricCostInput = body.querySelector('#of-fabric-cost');
       const karigarRateInput = body.querySelector('#of-karigar-rate');
@@ -493,6 +509,18 @@
             return;
           }
 
+          const newDeliveryDate = form.querySelector('[name="deliveryDate"]').value;
+          const dateHistory = Array.isArray(o.dateHistory) ? [...o.dateHistory] : [];
+          if (isEdit && o.deliveryDate && newDeliveryDate && o.deliveryDate !== newDeliveryDate) {
+            dateHistory.push({
+              id: App.generateId('dt'),
+              oldDate: o.deliveryDate,
+              newDate: newDeliveryDate,
+              reason: '',
+              createdAt: new Date().toISOString()
+            });
+          }
+
           const measurements = People ? People.collectMeasurements(form) : {};
           const record = {
             id: isEdit ? o.id : App.generateId('ord'),
@@ -503,7 +531,7 @@
             designName,
             garmentType: form.querySelector('[name="garmentType"]').value.trim(),
             color: form.querySelector('[name="color"]').value.trim(),
-            deliveryDate: form.querySelector('[name="deliveryDate"]').value,
+            deliveryDate: newDeliveryDate,
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
             vendor: form.querySelector('[name="vendor"]').value.trim(),
             fabricCost: Number(form.querySelector('[name="fabricCost"]').value) || 0,
@@ -519,7 +547,7 @@
             photo: currentPhoto,
             notes: form.querySelector('[name="notes"]').value.trim(),
             diary: Array.isArray(o.diary) ? o.diary : [],
-            dateHistory: Array.isArray(o.dateHistory) ? o.dateHistory : [],
+            dateHistory,
             createdAt: o.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
@@ -587,6 +615,8 @@
     const html = `
       ${order.photo ? `<img src="${order.photo}" alt="Order" class="detail-photo">` : ''}
 
+      ${window.CarnationDiary ? window.CarnationDiary.renderPinnedHtml(order) : ''}
+
       <div class="detail-section">
         <div class="item-card-head" style="margin-bottom:8px;">
           <div>
@@ -605,6 +635,8 @@
           ${order.vendor ? `<div class="detail-kv"><span>${I18N.t('vendorLabel')}</span><strong>${App.escapeHtml(order.vendor)}</strong></div>` : ''}
         </div>
       </div>
+
+      ${window.CarnationSlips ? window.CarnationSlips.renderButtonsHtml() : ''}
 
       <div class="detail-section">
         <h4 class="detail-section-title">${I18N.t('quickStageSwitch')}</h4>
@@ -655,9 +687,7 @@
           : ''
       }
 
-      <div class="detail-section" style="border-style:dashed; background:var(--gold-soft);">
-        <p style="margin:0; font-size:12.5px; color:var(--text);">${I18N.t('phase3DiaryNote')}</p>
-      </div>
+      ${window.CarnationDiary ? window.CarnationDiary.renderSectionHtml(order) : ''}
 
       <div class="form-stack">
         ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('whatsapp')}</a>` : ''}
@@ -668,6 +698,13 @@
       </div>`;
 
     App.openModal(order.orderCode || I18N.t('orderDetailTitle'), html, (body) => {
+      if (window.CarnationSlips) {
+        window.CarnationSlips.mountButtons(body, { order, customer, karigar, tailor });
+      }
+      if (window.CarnationDiary) {
+        window.CarnationDiary.mount(body, order, () => openOrderDetail(order.id));
+      }
+
       body.querySelectorAll('[data-set-order-stage]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const newStage = btn.dataset.setOrderStage;

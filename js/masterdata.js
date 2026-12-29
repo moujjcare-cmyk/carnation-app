@@ -289,11 +289,27 @@
         : `<p class="card-sub" style="text-align:center; padding:14px 0;">—</p>`;
 
       container.innerHTML = `
-        <form id="master-add-form" class="master-add-row">
+        <form id="master-add-form" class="master-add-row" style="margin-bottom:6px;">
           <input type="text" id="master-add-input" name="val" class="form-input" placeholder="${App.escapeHtml(I18N.t('addNewItemPlaceholder'))}" autocomplete="off">
           <button type="submit" class="btn btn-primary">${I18N.t('addItemBtn')}</button>
         </form>
-        <div class="master-list">${rowsHtml}</div>`;
+        <div id="master-add-hint" class="live-match-hint hidden" style="margin-bottom:12px;"></div>
+        <div class="master-list" style="margin-top:8px;">${rowsHtml}</div>`;
+
+      const addInput = container.querySelector('#master-add-input');
+      const addHint = container.querySelector('#master-add-hint');
+      if (App.attachLiveMatchHint) {
+        App.attachLiveMatchHint(addInput, addHint, {
+          getItems: () => getList(listKey),
+          minChars: 2,
+          onPick: targetSelectEl
+            ? (val) => {
+                setSelectValue(targetSelectEl, listKey, val);
+                App.closeSubModal();
+              }
+            : null
+        });
+      }
 
       const addForm = container.querySelector('#master-add-form');
       addForm.addEventListener('submit', async (e) => {

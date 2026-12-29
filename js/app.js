@@ -716,12 +716,89 @@
     }
   }
 
+  function attachLiveMatchHint(inputEl, hintEl, opts = {}) {
+    if (!inputEl || !hintEl) return;
+    const {
+      getItems = () => [],
+      getLabel = (item) => (typeof item === 'string' ? item : item.name || ''),
+      getMatchValue = (item) => (typeof item === 'string' ? item : item.name || ''),
+      minChars = 2,
+      mode = 'text',
+      onPick = null
+    } = opts;
+
+    const update = () => {
+      const raw = inputEl.value || '';
+      const q = mode === 'phone' ? normalizePhone(raw) : normalizeText(raw);
+      if (q.length < minChars) {
+        hintEl.classList.add('hidden');
+        hintEl.classList.remove('exact');
+        hintEl.innerHTML = '';
+        return;
+      }
+
+      const items = getItems() || [];
+      let hasExact = false;
+      const matches = [];
+
+      for (const item of items) {
+        const mvRaw = getMatchValue(item);
+        const mv = mode === 'phone' ? normalizePhone(mvRaw) : normalizeText(mvRaw);
+        if (!mv) continue;
+        if (mv === q) {
+          hasExact = true;
+          matches.unshift({ item, label: getLabel(item), exact: true });
+        } else if (mv.includes(q)) {
+          matches.push({ item, label: getLabel(item), exact: false });
+        }
+        if (matches.length >= 6) break;
+      }
+
+      if (!matches.length) {
+        hintEl.classList.add('hidden');
+        hintEl.classList.remove('exact');
+        hintEl.innerHTML = '';
+        return;
+      }
+
+      hintEl.classList.remove('hidden');
+      hintEl.classList.toggle('exact', hasExact);
+      const labelText = I18N.t(hasExact ? 'hintAlreadyExists' : 'hintSimilarFound');
+
+      const chipsHtml = matches
+        .slice(0, 5)
+        .map((m, i) => {
+          const safe = escapeHtml(m.label);
+          if (typeof onPick === 'function') {
+            return `<button type="button" class="match-chip" data-match-idx="${i}">${safe}</button>`;
+          }
+          return `<span class="match-chip">${safe}</span>`;
+        })
+        .join('');
+
+      hintEl.innerHTML = `<div class="live-match-label">${escapeHtml(labelText)}</div><div class="match-chip-row">${chipsHtml}</div>`;
+
+      if (typeof onPick === 'function') {
+        hintEl.querySelectorAll('[data-match-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.matchIdx);
+            const picked = matches[idx];
+            if (picked) onPick(picked.item);
+          });
+        });
+      }
+    };
+
+    inputEl.addEventListener('input', update);
+  }
+
   // Public shared API for feature modules
   window.CarnationApp = {
     showToast,
     escapeHtml,
     normalizeText,
     normalizePhone,
+    attachLiveMatchHint,
     generateId,
     formatMoney,
     formatWaPhone,

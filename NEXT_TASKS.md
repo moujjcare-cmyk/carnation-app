@@ -37,17 +37,17 @@
 
 ---
 
-## Phase 3 — Order Diary Timeline & 3 Role-Based Slips
-- [ ] Build **Order Instructions & Diary Timeline** inside every order:
-  - [ ] Add note with role tag: `Customer` (`گاہک`), `Karigar` (`کاریگر`), `Tailor` (`درزی`), `Date Change` (`ڈیٹ تبدیلی`)
-  - [ ] Pin/Unpin critical instructions to stay visible at top of order
-  - [ ] Attach reference photos / WhatsApp screenshots to notes (IndexedDB + lightbox)
-  - [ ] Voice-to-Text dictation button (Urdu/English Web Speech API where supported)
-  - [ ] Delivery Date History log (old date → new date → reason)
-- [ ] Build **3 Role-Based Slips** (`js/slips.js`) — Share to WhatsApp & Print/PDF:
-  - [ ] **Customer Confirmation Slip** (Order #, design, color, price/advance/balance, delivery date, customer notes)
-  - [ ] **Karigar Work Slip** (Photo, fabric, Karigar-tagged notes, deadline — NO customer name/price)
-  - [ ] **Tailor Slip** (Measurements, style/fit, trims, Tailor-tagged notes, deadline — NO price/Karigar rate)
+## Phase 3 — Order Diary Timeline & 3 Role-Based Slips (`v1.3.0`)
+- [x] Build **Order Instructions & Diary Timeline** inside every order (`js/diary.js`):
+  - [x] Add note with role tag: `Customer` (`گاہک`), `Karigar` (`کاریگر`), `Tailor` (`درزی`), `Date Change` (`ڈیٹ تبدیلی`)
+  - [x] Pin/Unpin critical instructions to stay visible at top of order
+  - [x] Attach reference photos / WhatsApp screenshots to notes (IndexedDB + zoom modal)
+  - [x] Voice-to-Text dictation button (Urdu/English Web Speech API where supported)
+  - [x] Delivery Date History log (old date → new date → reason) + auto-log on Order edit
+- [x] Build **3 Role-Based Slips** (`js/slips.js`) — Share to WhatsApp, Copy & Print/PDF:
+  - [x] **Customer Confirmation Slip** (Order #, design, color, price/advance/balance, delivery date, customer notes)
+  - [x] **Karigar Work Slip** (Photo, fabric, Karigar-tagged notes, deadline — NO customer name/price)
+  - [x] **Tailor Slip** (Measurements, fabric, Tailor-tagged notes, deadline — NO price/Karigar rate)
 - [ ] *(Optional future idea)* Lightweight paste-chat splitter helper (without heavy standalone Vault tab)
 
 ---
@@ -78,3 +78,4 @@
 - [x] `v1.1.0` — اوپر والی ہیڈر لائن کو مزید ایمبوز کر دیا گیا اور ڈیش بورڈ کے 4 کارڈز کو اسکرول کرنے پر بھی اوپر **اسٹکی (Sticky)** رکھ کر ہلکا کمپیکٹ کر دیا گیا۔
 - [x] `v1.1.1` — **اہم فکس:** کسٹمر اور آرڈر فارم میں `name="length"` کا `form.elements.length` سے ٹکراؤ ختم کر دیا گیا، سیو/منسوخ بٹن موبائل فارم کے نیچے **اسٹکی** کر دیے گئے، اور ٹوسٹ میسج کا `z-index` فارم سے اوپر کر دیا گیا۔
 - [x] `v1.2.0` — **پہلے سے بھری ڈراپ ڈاؤن لسٹیں (Add/Edit/Delete)**، تمام انٹریز پر **ڈپلیکیٹ چیک**، آرڈر میں **کپڑا لاگت + کل لاگت + بقایا + منافع**، کاریگر/درزی کا **`+` فوری ایڈ بٹن**، اور واٹس ایپ بٹن / کسٹمر لیبل فکس مکمل۔
+- [x] `v1.3.0` — **لائیو ٹائپ-اَہیڈ ڈپلیکیٹ الرٹ** (2-3 حروف یا فون کے 4 ہندسوں پر فوراً موجودہ ریکارڈ دکھائیں) تمام فارمز (کسٹمر، کاریگر، درزی، ڈیزائن، آرڈر، ماسٹر لسٹیں) میں شامل + مکمل **مرحلہ 3 (آرڈر ڈائری اور 3 الگ واٹس ایپ/پرنٹ پرچیاں)**۔

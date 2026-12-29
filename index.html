@@ -161,7 +161,7 @@
       <div class="card">
         <div class="card-header-row">
           <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-success" data-i18n="roadmapBadge">مرحلہ 2 مکمل</span>
+          <span class="badge badge-success" data-i18n="roadmapBadge">مرحلہ 3 مکمل</span>
         </div>
         <div class="roadmap-list">
           <div class="roadmap-item">
@@ -180,17 +180,17 @@
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
-              <span class="roadmap-dot next">3</span>
+              <span class="roadmap-dot done">✓</span>
               <span data-i18n="phase3Title">مرحلہ 3: آرڈر ڈائری اور 3 الگ پرچیاں</span>
             </div>
-            <span class="badge badge-next" data-i18n="phase3Status">اگلا مرحلہ</span>
+            <span class="badge badge-success" data-i18n="phase3Status">مکمل</span>
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
-              <span class="roadmap-dot pending">4</span>
+              <span class="roadmap-dot next">4</span>
               <span data-i18n="phase4Title">مرحلہ 4: خودکار کھاتہ، الرٹس اور فائنل پالش</span>
             </div>
-            <span class="badge badge-pending" data-i18n="phase4Status">باقی</span>
+            <span class="badge badge-next" data-i18n="phase4Status">اگلا مرحلہ</span>
           </div>
         </div>
       </div>
@@ -419,7 +419,7 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.2.0 (مرحلہ 2)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.3.0 (مرحلہ 3 مکمل)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -516,7 +516,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.2.0 (مرحلہ 2)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.3.0 (مرحلہ 3 مکمل)</span>
     </div>
   </aside>
 
@@ -612,6 +612,9 @@
     <div id="sub-modal-body" class="modal-body"></div>
   </div>
 
+  <!-- Hidden Print Container for Role-Based Slips -->
+  <div id="print-slip-area" aria-hidden="true"></div>
+
   <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -621,6 +624,8 @@
   <script src="./js/masterdata.js"></script>
   <script src="./js/people.js"></script>
   <script src="./js/designs.js"></script>
+  <script src="./js/diary.js"></script>
+  <script src="./js/slips.js"></script>
   <script src="./js/orders.js"></script>
 </body>
 </html>

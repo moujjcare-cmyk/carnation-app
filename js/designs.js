@@ -24,6 +24,8 @@
     const isEdit = Boolean(existing && existing.id);
     const d = existing || {};
     const code = isEdit ? (d.code || '') : await nextDesignCode();
+    const excludeId = isEdit ? d.id : null;
+    const preloadedDesigns = (await DB.getAll('designs')).filter((x) => x && x.id !== excludeId);
     let currentPhoto = d.photo || '';
 
     const html = `
@@ -45,11 +47,13 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="df-name">${I18N.t('designNameLabel')} *</label>
-            <input id="df-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(d.name || '')}">
+            <input id="df-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(d.name || '')}" autocomplete="off">
+            <div id="df-name-hint" class="live-match-hint hidden"></div>
           </div>
           <div class="form-field">
             <label class="form-label" for="df-code">${I18N.t('designCodeLabel')}</label>
-            <input id="df-code" name="code" type="text" class="form-input" value="${App.escapeHtml(code)}">
+            <input id="df-code" name="code" type="text" class="form-input" value="${App.escapeHtml(code)}" autocomplete="off">
+            <div id="df-code-hint" class="live-match-hint hidden"></div>
           </div>
         </div>
 
@@ -123,6 +127,30 @@
 
     App.openModal(I18N.t(isEdit ? 'editDesignTitle' : 'addDesignTitle'), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+
+      if (App.attachLiveMatchHint) {
+        App.attachLiveMatchHint(
+          body.querySelector('#df-name'),
+          body.querySelector('#df-name-hint'),
+          {
+            getItems: () => preloadedDesigns,
+            getLabel: (item) => `${item.code ? item.code + ' — ' : ''}${item.name}`,
+            getMatchValue: (item) => item.name || '',
+            minChars: 2
+          }
+        );
+        App.attachLiveMatchHint(
+          body.querySelector('#df-code'),
+          body.querySelector('#df-code-hint'),
+          {
+            getItems: () => preloadedDesigns,
+            getLabel: (item) => `${item.code ? item.code + ' — ' : ''}${item.name}`,
+            getMatchValue: (item) => item.code || '',
+            minChars: 2
+          }
+        );
+      }
+
       const photoInput = body.querySelector('#df-photo-input');
       const previewWrap = body.querySelector('#df-preview-wrap');
       const removeBtn = body.querySelector('#df-remove-photo');
