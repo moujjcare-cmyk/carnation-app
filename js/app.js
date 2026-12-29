@@ -5,11 +5,15 @@
   const DB = window.CarnationDB;
   const I18N = window.CarnationI18n;
 
+  const TAB_ORDER = ['dashboard', 'orders', 'people', 'khata', 'settings'];
+
   const state = {
     tab: 'dashboard',
     lang: 'ur',
-    theme: 'light',
+    theme: 'dark',
     privacy: false,
+    drawerOpen: false,
+    tabHistory: [],
     deferredInstallPrompt: null
   };
 
@@ -33,9 +37,63 @@
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
-  function setTab(tabName) {
-    const valid = ['dashboard', 'orders', 'people', 'khata', 'settings'];
-    if (!valid.includes(tabName)) return;
+  function openDrawer() {
+    state.drawerOpen = true;
+    const drawer = document.getElementById('app-drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    if (drawer) {
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) {
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeDrawer() {
+    state.drawerOpen = false;
+    const drawer = document.getElementById('app-drawer');
+    const backdrop = document.getElementById('drawer-backdrop');
+    if (drawer) {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function updateFloatingButtons() {
+    const topBtn = document.getElementById('btn-scroll-top');
+    const backBtn = document.getElementById('btn-nav-back');
+    if (topBtn) {
+      topBtn.classList.toggle('visible', window.scrollY > 180);
+    }
+    if (backBtn) {
+      backBtn.classList.toggle('visible', state.tabHistory.length > 0);
+    }
+  }
+
+  function setTab(tabName, options = {}) {
+    if (!TAB_ORDER.includes(tabName)) return;
+    const { fromHistory = false, pushHistory = true } = options;
+
+    if (tabName === state.tab) {
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!fromHistory && pushHistory) {
+      state.tabHistory.push(state.tab);
+      if (state.tabHistory.length > 20) state.tabHistory.shift();
+      try {
+        history.pushState({ tab: tabName }, '');
+      } catch (_) {}
+    }
+
     state.tab = tabName;
 
     document.querySelectorAll('.view').forEach((v) => {
@@ -44,8 +102,24 @@
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
+    document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.drawerTab === tabName);
+    });
 
+    closeDrawer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateFloatingButtons();
+  }
+
+  function goBackTab() {
+    if (state.drawerOpen) {
+      closeDrawer();
+      return;
+    }
+    if (state.tabHistory.length > 0) {
+      const prev = state.tabHistory.pop();
+      setTab(prev, { fromHistory: true, pushHistory: false });
+    }
   }
 
   function applyTheme(theme) {
@@ -251,6 +325,140 @@
       });
     }
 
+    // Hamburger Drawer controls
+    const menuOpenBtn = document.getElementById('btn-menu-open');
+    const menuCloseBtn = document.getElementById('btn-menu-close');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    if (menuOpenBtn) menuOpenBtn.addEventListener('click', openDrawer);
+    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeDrawer);
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.drawerTab));
+    });
+
+    const drawerThemeBtn = document.getElementById('drawer-theme-btn');
+    if (drawerThemeBtn) {
+      drawerThemeBtn.addEventListener('click', async () => {
+        const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        await DB.setMeta('theme', nextTheme);
+        closeDrawer();
+      });
+    }
+
+    const drawerLangBtn = document.getElementById('drawer-lang-btn');
+    if (drawerLangBtn) {
+      drawerLangBtn.addEventListener('click', async () => {
+        const nextLang = state.lang === 'ur' ? 'en' : 'ur';
+        applyLang(nextLang);
+        await DB.setMeta('lang', nextLang);
+        closeDrawer();
+      });
+    }
+
+    const drawerPrivacyBtn = document.getElementById('drawer-privacy-btn');
+    if (drawerPrivacyBtn) {
+      drawerPrivacyBtn.addEventListener('click', async () => {
+        await togglePrivacy();
+        closeDrawer();
+      });
+    }
+
+    const drawerBackupBtn = document.getElementById('drawer-backup-btn');
+    if (drawerBackupBtn) {
+      drawerBackupBtn.addEventListener('click', () => {
+        closeDrawer();
+        handleExportJSON();
+      });
+    }
+
+    // Floating Scroll-to-Top & Back buttons
+    const scrollTopBtn = document.getElementById('btn-scroll-top');
+    const navBackBtn = document.getElementById('btn-nav-back');
+    if (scrollTopBtn) {
+      scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (navBackBtn) {
+      navBackBtn.addEventListener('click', () => goBackTab());
+    }
+
+    window.addEventListener('scroll', updateFloatingButtons, { passive: true });
+
+    // Android / Browser hardware Back gesture support
+    window.addEventListener('popstate', () => {
+      if (state.drawerOpen) {
+        closeDrawer();
+        return;
+      }
+      if (state.tabHistory.length > 0) {
+        const prev = state.tabHistory.pop();
+        setTab(prev, { fromHistory: true, pushHistory: false });
+      }
+    });
+
+    // Touch Swipe Gestures (RTL-aware)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let touchIgnored = false;
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) {
+        touchIgnored = true;
+        return;
+      }
+      const target = e.target;
+      if (target && target.closest('input, textarea, select, .pipeline-strip')) {
+        touchIgnored = true;
+        return;
+      }
+      touchIgnored = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (touchIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+      const isRtl = document.documentElement.dir === 'rtl';
+
+      if (dt > 450 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+      // Close drawer with swipe toward start edge
+      if (state.drawerOpen) {
+        if ((isRtl && dx > 60) || (!isRtl && dx < -60)) {
+          closeDrawer();
+        }
+        return;
+      }
+
+      // Edge swipe inward opens drawer
+      const nearStartEdge = isRtl
+        ? touchStartX > window.innerWidth - 32
+        : touchStartX < 32;
+      if (nearStartEdge && ((isRtl && dx < -60) || (!isRtl && dx > 60))) {
+        openDrawer();
+        return;
+      }
+
+      // Horizontal tab switching
+      if (Math.abs(dx) > 75) {
+        const idx = TAB_ORDER.indexOf(state.tab);
+        if (idx === -1) return;
+        const goNext = isRtl ? dx > 0 : dx < 0;
+        const nextIdx = goNext ? idx + 1 : idx - 1;
+        if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+          setTab(TAB_ORDER[nextIdx]);
+        }
+      }
+    }, { passive: true });
+
     // PWA Install Prompt
     const installBtn = document.getElementById('btn-install');
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -290,7 +498,7 @@
       await DB.init();
       const [savedLang, savedTheme, savedPrivacy] = await Promise.all([
         DB.getMeta('lang', 'ur'),
-        DB.getMeta('theme', 'light'),
+        DB.getMeta('theme', 'dark'),
         DB.getMeta('privacy', false)
       ]);
       applyLang(savedLang);
@@ -300,12 +508,17 @@
     } catch (err) {
       console.error('[Carnation Init Error]', err);
       applyLang('ur');
-      applyTheme('light');
+      applyTheme('dark');
       applyPrivacy(false);
       showToast(I18N.t('toastStorageError'), true);
     }
 
+    try {
+      history.replaceState({ tab: state.tab }, '');
+    } catch (_) {}
+
     bindEvents();
+    updateFloatingButtons();
     registerServiceWorker();
   }
 

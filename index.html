@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl" data-theme="light">
+<html lang="ur" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,7 +7,7 @@
 
   <!-- PWA & Mobile Shortcut Metadata -->
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#8E1F3B">
+  <meta name="theme-color" content="#160D10">
   <meta name="color-scheme" content="light dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,11 +27,21 @@
   <!-- Sticky Top App Bar -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
-        <img src="./icons/icon-192.png" alt="Carnation" class="brand-icon">
-        <div class="brand-text">
-          <span class="brand-title" data-i18n="appTitle">Carnation</span>
-          <span class="brand-sub" data-i18n="appSubtitle">کڑھائی اور ٹیلرنگ بوٹیک</span>
+      <div class="brand-group">
+        <button type="button" id="btn-menu-open" class="icon-btn" data-i18n-title="drawerOpenTitle" title="مینیو کھولیں" aria-label="Open Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="Carnation" class="brand-icon">
+          <div class="brand-text">
+            <span class="brand-title" data-i18n="appTitle">Carnation</span>
+            <span class="brand-sub" data-i18n="appSubtitle">کڑھائی اور ٹیلرنگ بوٹیک</span>
+          </div>
         </div>
       </div>
 
@@ -67,20 +77,55 @@
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="view active" aria-label="Dashboard">
       <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label" data-i18n="statTotalOrders">کل آرڈرز</span>
+        <div class="stat-card" data-jump-tab="orders" role="button" tabindex="0">
+          <div class="stat-card-top">
+            <span class="stat-label" data-i18n="statTotalOrders">کل آرڈرز</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                <path d="M9 12h6"></path><path d="M9 16h4"></path>
+              </svg>
+            </span>
+          </div>
           <span class="stat-value" id="stat-orders">0</span>
         </div>
-        <div class="stat-card gold">
-          <span class="stat-label" data-i18n="statWithKarigar">کاریگر کے پاس</span>
+
+        <div class="stat-card gold" data-jump-tab="people" role="button" tabindex="0">
+          <div class="stat-card-top">
+            <span class="stat-label" data-i18n="statWithKarigar">کاریگر کے پاس</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
+              </svg>
+            </span>
+          </div>
           <span class="stat-value" id="stat-karigar">0</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label" data-i18n="statWithTailor">درزی کے پاس</span>
+
+        <div class="stat-card" data-jump-tab="people" role="button" tabindex="0">
+          <div class="stat-card-top">
+            <span class="stat-label" data-i18n="statWithTailor">درزی کے پاس</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+                <path d="M20 4 8.12 15.88"></path><path d="M14.47 14.48 20 20"></path><path d="M8.12 8.12 12 12"></path>
+              </svg>
+            </span>
+          </div>
           <span class="stat-value" id="stat-tailor">0</span>
         </div>
-        <div class="stat-card gold">
-          <span class="stat-label" data-i18n="statPendingBalance">بقایا رقم</span>
+
+        <div class="stat-card gold" data-jump-tab="khata" role="button" tabindex="0">
+          <div class="stat-card-top">
+            <span class="stat-label" data-i18n="statPendingBalance">بقایا رقم</span>
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+              </svg>
+            </span>
+          </div>
           <span class="stat-value money-value" id="stat-balance">Rs 0</span>
         </div>
       </div>
@@ -320,8 +365,8 @@
             <div class="setting-hint" data-i18n="settingThemeHint">روشنی یا ڈارک موڈ منتخب کریں</div>
           </div>
           <div class="segmented-toggle" role="group" aria-label="Theme">
-            <button type="button" class="seg-btn active" data-set-theme="light" data-i18n="themeLight">لائٹ</button>
-            <button type="button" class="seg-btn" data-set-theme="dark" data-i18n="themeDark">ڈارک</button>
+            <button type="button" class="seg-btn" data-set-theme="light" data-i18n="themeLight">لائٹ</button>
+            <button type="button" class="seg-btn active" data-set-theme="dark" data-i18n="themeDark">ڈارک</button>
           </div>
         </div>
 
@@ -375,11 +420,120 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.0.2 (مرحلہ 1 — بنیاد)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.0.3 (مرحلہ 1 — بنیاد)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
   </main>
+
+  <!-- Hamburger Drawer Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+  <!-- Slide-out Hamburger Menu Drawer -->
+  <aside id="app-drawer" class="app-drawer" aria-label="Menu" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Carnation" class="brand-icon">
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="appTitle">Carnation</span>
+          <span class="brand-sub" data-i18n="appSubtitle">کڑھائی اور ٹیلرنگ بوٹیک</span>
+        </div>
+      </div>
+      <button type="button" id="btn-menu-close" class="icon-btn" data-i18n-title="drawerCloseTitle" title="مینیو بند کریں" aria-label="Close Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-section-label" data-i18n="menuTitle">مینیو</div>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-link active" data-drawer-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span data-i18n="navDashboard">ڈیش بورڈ</span>
+      </button>
+      <button type="button" class="drawer-link" data-drawer-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+          <rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12h6"></path><path d="M9 16h4"></path>
+        </svg>
+        <span data-i18n="navOrders">آرڈرز</span>
+      </button>
+      <button type="button" class="drawer-link" data-drawer-tab="people">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span data-i18n="navPeople">لوگ</span>
+      </button>
+      <button type="button" class="drawer-link" data-drawer-tab="khata">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+        </svg>
+        <span data-i18n="navKhata">کھاتہ و ڈیزائن</span>
+      </button>
+      <button type="button" class="drawer-link" data-drawer-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+        </svg>
+        <span data-i18n="navSettings">سیٹنگز</span>
+      </button>
+    </nav>
+
+    <div class="drawer-divider"></div>
+    <div class="drawer-section-label" data-i18n="drawerControlsTitle">فوری کنٹرولز</div>
+    <div class="drawer-controls">
+      <button type="button" class="drawer-link" id="drawer-theme-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span data-i18n="drawerThemeLabel">لائٹ / ڈارک تھیم</span>
+      </button>
+      <button type="button" class="drawer-link" id="drawer-lang-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span data-i18n="drawerLangLabel">زبان بدلیں (EN)</span>
+      </button>
+      <button type="button" class="drawer-link" id="drawer-privacy-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span data-i18n="drawerPrivacyLabel">پرائیویسی آن / آف</span>
+      </button>
+      <button type="button" class="drawer-link" id="drawer-backup-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path>
+        </svg>
+        <span data-i18n="btnBackupQuick">JSON بیک اپ</span>
+      </button>
+    </div>
+
+    <div class="drawer-footer">
+      <span data-i18n="appInfoVersion">ورژن: v1.0.3 (مرحلہ 1 — بنیاد)</span>
+    </div>
+  </aside>
+
+  <!-- Floating Back & Scroll-to-Top Buttons -->
+  <div class="floating-nav" aria-label="Quick Navigation">
+    <button type="button" id="btn-scroll-top" class="floating-btn" data-i18n-title="btnTopTitle" title="اوپر جائیں" aria-label="Scroll to Top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"></path>
+      </svg>
+    </button>
+    <button type="button" id="btn-nav-back" class="floating-btn" data-i18n-title="btnBackTitle" title="واپس جائیں" aria-label="Go Back">
+      <svg class="back-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+    </button>
+  </div>
 
   <!-- Fixed Mobile Bottom Navigation (5 Tabs) -->
   <nav class="bottom-nav" aria-label="Primary Navigation">

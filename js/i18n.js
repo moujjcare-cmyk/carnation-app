@@ -107,8 +107,19 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.0.2 (مرحلہ 1 — بنیاد)',
+      appInfoVersion: 'ورژن: v1.0.3 (مرحلہ 1 — بنیاد)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
+
+      // Drawer & Floating Nav
+      menuTitle: 'مینیو',
+      drawerControlsTitle: 'فوری کنٹرولز',
+      drawerThemeLabel: 'لائٹ / ڈارک تھیم',
+      drawerLangLabel: 'زبان بدلیں (EN)',
+      drawerPrivacyLabel: 'پرائیویسی آن / آف',
+      drawerCloseTitle: 'مینیو بند کریں',
+      drawerOpenTitle: 'مینیو کھولیں',
+      btnBackTitle: 'واپس جائیں',
+      btnTopTitle: 'اوپر جائیں',
 
       // Toasts
       toastExportSuccess: 'بیک اپ فائل ڈاؤن لوڈ ہو گئی',
@@ -226,8 +237,19 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.0.2 (Phase 1 — Foundation)',
+      appInfoVersion: 'Version: v1.0.3 (Phase 1 — Foundation)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
+
+      // Drawer & Floating Nav
+      menuTitle: 'Menu',
+      drawerControlsTitle: 'Quick Controls',
+      drawerThemeLabel: 'Light / Dark Theme',
+      drawerLangLabel: 'Switch Language (اردو)',
+      drawerPrivacyLabel: 'Privacy ON / OFF',
+      drawerCloseTitle: 'Close Menu',
+      drawerOpenTitle: 'Open Menu',
+      btnBackTitle: 'Go Back',
+      btnTopTitle: 'Scroll to Top',
 
       // Toasts
       toastExportSuccess: 'Backup JSON downloaded',

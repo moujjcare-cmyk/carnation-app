@@ -4,6 +4,19 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.0.3] — 2026-12-29 (Luxury Dark Dashboard, Drawer & Gestures)
+### Added
+- **Hamburger Menu Drawer:** Added slide-out navigation drawer with all 5 tabs, quick Dark/Light theme toggle, Urdu/EN language switch, Privacy toggle, JSON backup shortcut, and version footer.
+- **Floating Back & Scroll-to-Top Buttons:** Added embossed circular floating controls at bottom inline-end (`#btn-scroll-top` appears when scrolled down; `#btn-nav-back` navigates back through tab history).
+- **Gestures & Android Back Support:** Added horizontal swipe gestures (next/prev tab + edge swipe to open/close drawer, RTL-aware) and `popstate` integration so Android's Back gesture steps back through tabs.
+
+### Changed
+- **Dark Theme Default:** Set Dark mode as the default theme (Light mode remains toggleable in Settings and Drawer).
+- **Embossed Larger Dashboard Cards:** Enlarged the 4 top stat cards (`min-height: 126px`, `28px` values, corner icon badges) with restrained velvet-burgundy & gold embossed gradients, bevel highlights, and increased spacing so the dashboard feels airy and refined.
+- Bumped Service Worker cache to `carnation-v1.0.3`.
+
+---
+
 ## [v1.0.2] — 2026-12-29 (Cleaner Dashboard)
 ### Changed
 - Removed the redundant **Welcome Carnation** hero card from the top of the Dashboard so the 4 summary stat cards sit directly at the top for a cleaner, more compact mobile view.

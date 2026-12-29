@@ -107,3 +107,4 @@ carnation-app/
 - **AI Vault Tab:** Removed as a heavy standalone tab; replaced by Order-Centric **Instructions & Diary Timeline** + **3 Role-Based Slips** (optional lightweight AI chat-splitter can be considered later if needed).
 - **Database:** `IndexedDB` (`CarnationDB`, v1) with JSON backup/restore.
 - **Build Strategy:** 4 clean phases across multiple sessions.
+- **UI/UX Style (v1.0.3):** Default **Dark Theme** (Light mode optional in Settings/Drawer), restrained velvet-burgundy & champagne-gold palette, larger embossed Dashboard stat cards, Hamburger slide-out drawer, floating Back + Scroll-to-Top buttons, Android Back (`popstate`) support, and horizontal swipe gestures.
