@@ -4,6 +4,13 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.0.2] — 2026-12-29 (Cleaner Dashboard)
+### Changed
+- Removed the redundant **Welcome Carnation** hero card from the top of the Dashboard so the 4 summary stat cards sit directly at the top for a cleaner, more compact mobile view.
+- Bumped Service Worker cache to `carnation-v1.0.2`.
+
+---
+
 ## [v1.0.1] — 2026-12-29 (Mobile Feedback Polish)
 ### Fixed
 - **Accurate Storage Size:** Switched Settings storage readout from whole-origin `navigator.storage.estimate().usage` (which included other `github.io` repos on the same domain, showing `4.08 MB`) to actual `CarnationDB` record byte size (`0 KB` when empty).

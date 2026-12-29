@@ -107,7 +107,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.0.1 (مرحلہ 1 — بنیاد)',
+      appInfoVersion: 'ورژن: v1.0.2 (مرحلہ 1 — بنیاد)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
 
       // Toasts
@@ -226,7 +226,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.0.1 (Phase 1 — Foundation)',
+      appInfoVersion: 'Version: v1.0.2 (Phase 1 — Foundation)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
 
       // Toasts
