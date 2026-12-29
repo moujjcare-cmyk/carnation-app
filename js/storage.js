@@ -120,10 +120,14 @@
       await openDB();
       const counts = {};
       let totalRecords = 0;
+      let dataBytes = 0;
       for (const name of DATA_STORES) {
         const items = await this.getAll(name);
         counts[name] = items.length;
         totalRecords += items.length;
+        if (items.length > 0) {
+          dataBytes += new Blob([JSON.stringify(items)]).size;
+        }
       }
       let quota = null;
       if (navigator.storage && navigator.storage.estimate) {
@@ -133,7 +137,7 @@
           quota = null;
         }
       }
-      return { counts, totalRecords, quota };
+      return { counts, totalRecords, dataBytes, quota };
     },
 
     async exportAllJSON() {

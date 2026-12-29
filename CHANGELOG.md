@@ -4,6 +4,15 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.0.1] — 2026-12-29 (Mobile Feedback Polish)
+### Fixed
+- **Accurate Storage Size:** Switched Settings storage readout from whole-origin `navigator.storage.estimate().usage` (which included other `github.io` repos on the same domain, showing `4.08 MB`) to actual `CarnationDB` record byte size (`0 KB` when empty).
+- **Clean Dashboard Banner:** Simplified hero greeting to **`Welcome Carnation`** (`خوش آمدید کارنیشن`) and removed the extra subtext line.
+- **Light/Dark Theme Respect on Android Chrome:** Added `color-scheme: light` / `dark` CSS rules and `<meta name="color-scheme" content="light dark">` so Light mode is no longer darkened by browser force-dark.
+- Bumped Service Worker cache to `carnation-v1.0.1`.
+
+---
+
 ## [v1.0.0] — 2026-12-29 (Phase 1: Foundation)
 ### Added
 - Created clean, public GitHub repository `moujjcare-cmyk/carnation-app`.

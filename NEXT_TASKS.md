@@ -70,4 +70,6 @@
 ## User Reminders & Missed Items (صارف کی یادداشتیں)
 > Any point the user notices is missing or wants adjusted goes right here immediately.
 
-- *(Abhi koi extra reminder darj nahi — jaise jaise aap batayenge, yahan add hota jayega.)*
+- [x] `v1.0.1` — Storage size `4.08 MB` دکھا رہا تھا (دیگر `github.io` ایپس کے مشترکہ کیش کی وجہ سے)؛ درست کر دیا گیا تاکہ صرف **CarnationDB** کا اپنا سائز دکھے (`0 KB`)۔
+- [x] `v1.0.1` — ڈیش بورڈ پر صرف **"Welcome Carnation"** (`خوش آمدید کارنیشن`) رکھا گیا، اضافی ٹیکسٹ ہٹا دیا گیا۔
+- [x] `v1.0.1` — موبائل Chrome پر Light mode کے لیے `color-scheme` فکس شامل کر دیا گیا۔

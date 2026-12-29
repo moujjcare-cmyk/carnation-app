@@ -18,8 +18,8 @@
       navSettings: 'سیٹنگز',
 
       // Dashboard
-      dashGreetingTitle: 'خوش آمدید — کارنیشن ایپ',
-      dashGreetingSub: 'سادہ، تیز اور مکمل آرڈر مینجمنٹ سسٹم۔ تمام ڈیٹا محفوظ طریقے سے صرف آپ کے موبائل میں رہتا ہے۔',
+      dashGreetingTitle: 'خوش آمدید کارنیشن',
+      dashGreetingSub: '',
       statTotalOrders: 'کل آرڈرز',
       statWithKarigar: 'کاریگر کے پاس',
       statWithTailor: 'درزی کے پاس',
@@ -107,7 +107,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.0.0 (مرحلہ 1 — بنیاد)',
+      appInfoVersion: 'ورژن: v1.0.1 (مرحلہ 1 — بنیاد)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
 
       // Toasts
@@ -137,8 +137,8 @@
       navSettings: 'Settings',
 
       // Dashboard
-      dashGreetingTitle: 'Welcome — Carnation App',
-      dashGreetingSub: 'Simple, fast, and complete order management. All business data stays privately on your device.',
+      dashGreetingTitle: 'Welcome Carnation',
+      dashGreetingSub: '',
       statTotalOrders: 'Total Orders',
       statWithKarigar: 'With Karigar',
       statWithTailor: 'With Tailor',
@@ -226,7 +226,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.0.0 (Phase 1 — Foundation)',
+      appInfoVersion: 'Version: v1.0.1 (Phase 1 — Foundation)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
 
       // Toasts

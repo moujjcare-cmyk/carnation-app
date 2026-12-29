@@ -114,9 +114,7 @@
       const elUsage = document.getElementById('storage-usage-text');
       if (elTotal) elTotal.textContent = String(stats.totalRecords);
       if (elUsage) {
-        elUsage.textContent = stats.quota && stats.quota.usage
-          ? formatBytes(stats.quota.usage)
-          : '—';
+        elUsage.textContent = formatBytes(stats.dataBytes);
       }
     } catch (err) {
       console.warn('[Carnation] Stats refresh warning:', err);
