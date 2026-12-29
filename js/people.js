@@ -180,7 +180,17 @@
               </details>`
             : `<div class="form-field">
                 <label class="form-label" for="pf-specialty">${I18N.t('fieldSpecialty')}</label>
-                <input id="pf-specialty" name="specialty" type="text" class="form-input" value="${App.escapeHtml(p.specialty || '')}" placeholder="${App.escapeHtml(specialtyPlaceholder)}">
+                ${
+                  window.CarnationMaster
+                    ? window.CarnationMaster.renderCombo({
+                        id: 'pf-specialty',
+                        name: 'specialty',
+                        listKey: type === 'karigar' ? 'crafts' : 'tailorSpecialties',
+                        value: p.specialty || '',
+                        placeholder: I18N.t(type === 'karigar' ? 'selectCraft' : 'selectTailorSpecialty')
+                      })
+                    : `<input id="pf-specialty" name="specialty" type="text" class="form-input" value="${App.escapeHtml(p.specialty || '')}" placeholder="${App.escapeHtml(specialtyPlaceholder)}">`
+                }
               </div>`
         }
 
@@ -196,34 +206,56 @@
       </form>`;
 
     App.openModal(I18N.t(titleKey), html, (body) => {
+      if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
       body.querySelector('#pf-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#person-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
           const form = e.target;
-          const name = form.elements.name.value.trim();
+          const name = form.querySelector('[name="name"]').value.trim();
           if (!name) {
             App.showToast(I18N.t('requiredName'), true);
+            return;
+          }
+
+          const phone = form.querySelector('[name="phone"]').value.trim();
+          const storeName = STORE_MAP[type];
+          const allExisting = await DB.getAll(storeName);
+          const normName = App.normalizeText(name);
+          const normPhone = App.normalizePhone(phone);
+          const excludeId = isEdit ? p.id : null;
+
+          const dup = allExisting.find((other) => {
+            if (!other || other.id === excludeId) return false;
+            const sameName = App.normalizeText(other.name) === normName;
+            const otherPhone = App.normalizePhone(other.phone);
+            const samePhone = normPhone.length >= 7 && otherPhone === normPhone;
+            return sameName || samePhone;
+          });
+
+          if (dup) {
+            App.showToast(I18N.t(type === 'customer' ? 'duplicateCustomer' : 'duplicatePerson'), true);
             return;
           }
 
           const record = {
             id: isEdit ? p.id : App.generateId(type.slice(0, 3)),
             name,
-            phone: form.elements.phone.value.trim(),
-            notes: form.elements.notes.value.trim(),
+            phone,
+            notes: form.querySelector('[name="notes"]').value.trim(),
             createdAt: p.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
 
           if (type === 'customer') {
-            record.address = form.elements.address.value.trim();
+            record.address = form.querySelector('[name="address"]').value.trim();
             record.measurements = collectMeasurements(form);
           } else {
-            record.specialty = form.elements.specialty.value.trim();
+            const specEl = form.querySelector('[name="specialty"]');
+            record.specialty = specEl ? specEl.value.trim() : '';
           }
 
-          await DB.put(STORE_MAP[type], record);
+          await DB.put(storeName, record);
           App.showToast(I18N.t('savedOk'));
           await App.refreshAll();
 
@@ -434,6 +466,8 @@
     render,
     openPersonForm,
     openCustomerForm: (existing, onSaved) => openPersonForm('customer', existing, onSaved),
+    openKarigarForm: (existing, onSaved) => openPersonForm('karigar', existing, onSaved),
+    openTailorForm: (existing, onSaved) => openPersonForm('tailor', existing, onSaved),
     openPersonDetail,
     renderMeasurementInputs,
     collectMeasurements

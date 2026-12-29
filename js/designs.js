@@ -56,28 +56,58 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="df-garment">${I18N.t('orderGarmentTypeLabel')}</label>
-            <input id="df-garment" name="garmentType" type="text" class="form-input" value="${App.escapeHtml(d.garmentType || '')}" placeholder="Lehenga, Maxi, Suit...">
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'df-garment',
+                    name: 'garmentType',
+                    listKey: 'garmentTypes',
+                    value: d.garmentType || '',
+                    placeholder: I18N.t('selectGarment')
+                  })
+                : `<input id="df-garment" name="garmentType" type="text" class="form-input" value="${App.escapeHtml(d.garmentType || '')}" placeholder="Lehenga, Maxi, Suit...">`
+            }
           </div>
           <div class="form-field">
             <label class="form-label" for="df-craft">${I18N.t('designCraftLabel')}</label>
-            <input id="df-craft" name="craft" type="text" class="form-input" value="${App.escapeHtml(d.craft || '')}" placeholder="Zardozi, Adda...">
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'df-craft',
+                    name: 'craft',
+                    listKey: 'crafts',
+                    value: d.craft || '',
+                    placeholder: I18N.t('selectCraft')
+                  })
+                : `<input id="df-craft" name="craft" type="text" class="form-input" value="${App.escapeHtml(d.craft || '')}" placeholder="Zardozi, Adda...">`
+            }
           </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="df-price">${I18N.t('designPriceLabel')}</label>
-            <input id="df-price" name="estPrice" type="number" min="0" inputmode="numeric" class="form-input" value="${d.estPrice || ''}">
+            <input id="df-price" name="estPrice" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estPrice) > 0 ? d.estPrice : ''}">
           </div>
           <div class="form-field">
             <label class="form-label" for="df-cost">${I18N.t('designCostLabel')}</label>
-            <input id="df-cost" name="estCost" type="number" min="0" inputmode="numeric" class="form-input" value="${d.estCost || ''}">
+            <input id="df-cost" name="estCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estCost) > 0 ? d.estCost : ''}">
           </div>
         </div>
 
         <div class="form-field">
           <label class="form-label" for="df-fabric">${I18N.t('orderFabricLabel')}</label>
-          <input id="df-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(d.fabricNotes || '')}">
+          ${
+            window.CarnationMaster
+              ? window.CarnationMaster.renderCombo({
+                  id: 'df-fabric',
+                  name: 'fabricNotes',
+                  listKey: 'fabrics',
+                  value: d.fabricNotes || '',
+                  placeholder: I18N.t('selectFabric')
+                })
+              : `<input id="df-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(d.fabricNotes || '')}">`
+          }
         </div>
 
         <div class="form-field">
@@ -92,6 +122,7 @@
       </form>`;
 
     App.openModal(I18N.t(isEdit ? 'editDesignTitle' : 'addDesignTitle'), html, (body) => {
+      if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
       const photoInput = body.querySelector('#df-photo-input');
       const previewWrap = body.querySelector('#df-preview-wrap');
       const removeBtn = body.querySelector('#df-remove-photo');
@@ -122,22 +153,37 @@
         e.preventDefault();
         try {
           const form = e.target;
-          const name = form.elements.name.value.trim();
+          const name = form.querySelector('[name="name"]').value.trim();
           if (!name) {
             App.showToast(I18N.t('requiredName'), true);
             return;
           }
 
+          const codeVal = form.querySelector('[name="code"]').value.trim() || code;
+          const existingAll = await DB.getAll('designs');
+          const normName = App.normalizeText(name);
+          const normCode = App.normalizeText(codeVal);
+          const excludeId = isEdit ? d.id : null;
+
+          const dup = existingAll.find((x) => {
+            if (!x || x.id === excludeId) return false;
+            return App.normalizeText(x.name) === normName || (normCode && App.normalizeText(x.code) === normCode);
+          });
+          if (dup) {
+            App.showToast(I18N.t('duplicateDesign'), true);
+            return;
+          }
+
           const record = {
             id: isEdit ? d.id : App.generateId('dsn'),
-            code: form.elements.code.value.trim() || code,
+            code: codeVal,
             name,
-            garmentType: form.elements.garmentType.value.trim(),
-            craft: form.elements.craft.value.trim(),
-            estPrice: Number(form.elements.estPrice.value) || 0,
-            estCost: Number(form.elements.estCost.value) || 0,
-            fabricNotes: form.elements.fabricNotes.value.trim(),
-            notes: form.elements.notes.value.trim(),
+            garmentType: form.querySelector('[name="garmentType"]').value.trim(),
+            craft: form.querySelector('[name="craft"]').value.trim(),
+            estPrice: Number(form.querySelector('[name="estPrice"]').value) || 0,
+            estCost: Number(form.querySelector('[name="estCost"]').value) || 0,
+            fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
+            notes: form.querySelector('[name="notes"]').value.trim(),
             photo: currentPhoto,
             createdAt: d.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()

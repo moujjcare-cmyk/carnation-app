@@ -15,6 +15,7 @@
     privacy: false,
     drawerOpen: false,
     modalOpen: false,
+    subModalOpen: false,
     tabHistory: [],
     deferredInstallPrompt: null
   };
@@ -40,6 +41,14 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function normalizeText(str) {
+    return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function normalizePhone(phone) {
+    return String(phone || '').replace(/\D/g, '');
   }
 
   function generateId(prefix = 'rec') {
@@ -143,6 +152,42 @@
     state.modalOpen = false;
   }
 
+  function openSubModal(title, htmlContent, onMount) {
+    const modal = document.getElementById('sub-modal');
+    const backdrop = document.getElementById('sub-modal-backdrop');
+    const titleEl = document.getElementById('sub-modal-title');
+    const bodyEl = document.getElementById('sub-modal-body');
+    if (!modal || !backdrop || !titleEl || !bodyEl) return;
+
+    titleEl.textContent = title || '';
+    bodyEl.innerHTML = htmlContent || '';
+    bodyEl.scrollTop = 0;
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    state.subModalOpen = true;
+
+    if (typeof onMount === 'function') {
+      onMount(bodyEl);
+    }
+  }
+
+  function closeSubModal() {
+    const modal = document.getElementById('sub-modal');
+    const backdrop = document.getElementById('sub-modal-backdrop');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+    state.subModalOpen = false;
+  }
+
   function openDrawer() {
     state.drawerOpen = true;
     const drawer = document.getElementById('app-drawer');
@@ -226,6 +271,10 @@
   }
 
   function goBackTab() {
+    if (state.subModalOpen) {
+      closeSubModal();
+      return;
+    }
     if (state.modalOpen) {
       closeModal();
       return;
@@ -313,6 +362,9 @@
   }
 
   function refreshModules() {
+    if (window.CarnationMaster && typeof window.CarnationMaster.renderSettingsCard === 'function') {
+      window.CarnationMaster.renderSettingsCard();
+    }
     if (window.CarnationPeople && typeof window.CarnationPeople.render === 'function') {
       window.CarnationPeople.render();
     }
@@ -363,6 +415,9 @@
       const savedTheme = await DB.getMeta('theme', state.theme);
       applyLang(savedLang);
       applyTheme(savedTheme);
+      if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
+        await window.CarnationMaster.init();
+      }
       await refreshAll();
 
       showToast(`${I18N.t('toastImportSuccess')} (${importedCount})`);
@@ -469,14 +524,21 @@
       });
     }
 
-    // Modal Close Controls
+    // Modal & Nested Sub-Modal Close Controls
     const modalCloseBtn = document.getElementById('btn-modal-close');
     const modalBackdrop = document.getElementById('modal-backdrop');
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
     if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
+
+    const subModalCloseBtn = document.getElementById('btn-sub-modal-close');
+    const subModalBackdrop = document.getElementById('sub-modal-backdrop');
+    if (subModalCloseBtn) subModalCloseBtn.addEventListener('click', closeSubModal);
+    if (subModalBackdrop) subModalBackdrop.addEventListener('click', closeSubModal);
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (state.modalOpen) closeModal();
+        if (state.subModalOpen) closeSubModal();
+        else if (state.modalOpen) closeModal();
         else if (state.drawerOpen) closeDrawer();
       }
     });
@@ -545,6 +607,10 @@
 
     // Android / Browser hardware Back gesture support
     window.addEventListener('popstate', () => {
+      if (state.subModalOpen) {
+        closeSubModal();
+        return;
+      }
       if (state.modalOpen) {
         closeModal();
         return;
@@ -566,7 +632,7 @@
     let touchIgnored = false;
 
     document.addEventListener('touchstart', (e) => {
-      if (state.modalOpen || !e.touches || e.touches.length !== 1) {
+      if (state.modalOpen || state.subModalOpen || !e.touches || e.touches.length !== 1) {
         touchIgnored = true;
         return;
       }
@@ -582,7 +648,7 @@
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
-      if (touchIgnored || state.modalOpen || !e.changedTouches || e.changedTouches.length !== 1) return;
+      if (touchIgnored || state.modalOpen || state.subModalOpen || !e.changedTouches || e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       const dt = Date.now() - touchStartTime;
@@ -654,12 +720,16 @@
   window.CarnationApp = {
     showToast,
     escapeHtml,
+    normalizeText,
+    normalizePhone,
     generateId,
     formatMoney,
     formatWaPhone,
     compressImage,
     openModal,
     closeModal,
+    openSubModal,
+    closeSubModal,
     setTab,
     refreshAll,
     refreshDashboardAndStorage
@@ -676,6 +746,9 @@
       applyLang(savedLang);
       applyTheme(savedTheme);
       applyPrivacy(savedPrivacy);
+      if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
+        await window.CarnationMaster.init();
+      }
       await refreshAll();
     } catch (err) {
       console.error('[Carnation Init Error]', err);

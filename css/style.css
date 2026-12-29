@@ -466,6 +466,7 @@ body.privacy-on .money-value {
   align-items: center;
   justify-content: center;
   gap: 7px;
+  text-decoration: none;
   transition: transform 0.12s ease, opacity 0.15s ease;
 }
 
@@ -1815,5 +1816,164 @@ html[dir="rtl"] .back-arrow-icon {
 .linked-order-row:last-child {
   margin-bottom: 0;
 }
+
+/* ==========================================================================
+   v1.2.0: Nested Sub-Modal, Smart Combos, Master Data Manager & Costing Box
+   ========================================================================== */
+
+.sub-modal-backdrop {
+  z-index: 105;
+}
+
+.sub-modal-sheet {
+  z-index: 110;
+  max-height: 82dvh;
+}
+
+.combo-manage-btn {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-color: rgba(223, 182, 88, 0.35);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.combo-manage-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.master-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.master-cat-btn {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.master-cat-btn:active {
+  transform: scale(0.97);
+}
+
+.master-cat-btn .count-pill {
+  margin-inline-start: 0;
+  flex-shrink: 0;
+}
+
+.master-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.master-add-row .form-input {
+  flex: 1;
+}
+
+.master-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.master-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.master-item-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.master-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.master-item-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.master-item-edit-row .form-input {
+  flex: 1;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.costing-summary-box {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 11px 10px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(223, 182, 88, 0.14) 0%, rgba(142, 31, 59, 0.1) 100%);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+}
+
+.costing-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.costing-stat span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.costing-stat strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.costing-stat.profit strong {
+  color: var(--success);
+}
+
+.costing-stat.loss strong {
+  color: #E05263;
+}
+
 
 

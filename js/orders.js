@@ -144,14 +144,34 @@
           </div>
           <div class="form-field">
             <label class="form-label" for="of-garment">${I18N.t('orderGarmentTypeLabel')}</label>
-            <input id="of-garment" name="garmentType" type="text" class="form-input" value="${App.escapeHtml(initialGarment)}" placeholder="Lehenga, Maxi, Suit...">
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'of-garment',
+                    name: 'garmentType',
+                    listKey: 'garmentTypes',
+                    value: initialGarment,
+                    placeholder: I18N.t('selectGarment')
+                  })
+                : `<input id="of-garment" name="garmentType" type="text" class="form-input" value="${App.escapeHtml(initialGarment)}" placeholder="Lehenga, Maxi, Suit...">`
+            }
           </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-color">${I18N.t('orderColorLabel')}</label>
-            <input id="of-color" name="color" type="text" class="form-input" value="${App.escapeHtml(o.color || '')}">
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'of-color',
+                    name: 'color',
+                    listKey: 'colors',
+                    value: o.color || '',
+                    placeholder: I18N.t('selectColor')
+                  })
+                : `<input id="of-color" name="color" type="text" class="form-input" value="${App.escapeHtml(o.color || '')}">`
+            }
           </div>
           <div class="form-field">
             <label class="form-label" for="of-delivery">${I18N.t('orderDeliveryDateLabel')}</label>
@@ -159,61 +179,108 @@
           </div>
         </div>
 
-        <div class="form-field">
-          <label class="form-label" for="of-fabric">${I18N.t('orderFabricLabel')}</label>
-          <input id="of-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(initialFabric)}">
-        </div>
-
         <div class="form-grid-2">
           <div class="form-field">
-            <label class="form-label" for="of-karigar">${I18N.t('orderKarigarLabel')}</label>
+            <label class="form-label" for="of-fabric">${I18N.t('orderFabricLabel')}</label>
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'of-fabric',
+                    name: 'fabricNotes',
+                    listKey: 'fabrics',
+                    value: initialFabric,
+                    placeholder: I18N.t('selectFabric')
+                  })
+                : `<input id="of-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(initialFabric)}">`
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="of-vendor">${I18N.t('vendorLabel')}</label>
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'of-vendor',
+                    name: 'vendor',
+                    listKey: 'vendors',
+                    value: o.vendor || '',
+                    placeholder: I18N.t('selectVendor')
+                  })
+                : `<input id="of-vendor" name="vendor" type="text" class="form-input" value="${App.escapeHtml(o.vendor || '')}">`
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="of-fabric-cost">${I18N.t('fabricCostLabel')}</label>
+          <input id="of-fabric-cost" name="fabricCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(o.fabricCost) > 0 ? o.fabricCost : ''}">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="of-karigar">${I18N.t('orderKarigarLabel')}</label>
+          <div class="inline-select-row">
             <select id="of-karigar" name="karigarId" class="form-select">
               ${buildOptionList(artisans, o.karigarId || '', I18N.t('selectKarigar'), (k) => `${k.name}${k.specialty ? ' (' + k.specialty + ')' : ''}`)}
             </select>
+            <button type="button" id="of-quick-karigar" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addKarigarTitle')}">+</button>
           </div>
+        </div>
+
+        <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-karigar-date">${I18N.t('orderKarigarDeadlineLabel')}</label>
             <input id="of-karigar-date" name="karigarDeadline" type="date" class="form-input" value="${App.escapeHtml(o.karigarDeadline || '')}">
           </div>
+          <div class="form-field">
+            <label class="form-label" for="of-karigar-rate">${I18N.t('orderKarigarRateLabel')}</label>
+            <input id="of-karigar-rate" name="karigarRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(o.karigarRate) > 0 ? o.karigarRate : ''}">
+          </div>
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="of-karigar-rate">${I18N.t('orderKarigarRateLabel')}</label>
-          <input id="of-karigar-rate" name="karigarRate" type="number" min="0" inputmode="numeric" class="form-input" value="${o.karigarRate || ''}">
+          <label class="form-label" for="of-tailor">${I18N.t('orderTailorLabel')}</label>
+          <div class="inline-select-row">
+            <select id="of-tailor" name="tailorId" class="form-select">
+              ${buildOptionList(tailors, o.tailorId || '', I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
+            </select>
+            <button type="button" id="of-quick-tailor" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addTailorTitle')}">+</button>
+          </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-field">
-            <label class="form-label" for="of-tailor">${I18N.t('orderTailorLabel')}</label>
-            <select id="of-tailor" name="tailorId" class="form-select">
-              ${buildOptionList(tailors, o.tailorId || '', I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
-            </select>
-          </div>
-          <div class="form-field">
             <label class="form-label" for="of-tailor-date">${I18N.t('orderTailorDeadlineLabel')}</label>
             <input id="of-tailor-date" name="tailorDeadline" type="date" class="form-input" value="${App.escapeHtml(o.tailorDeadline || '')}">
           </div>
-        </div>
-
-        <div class="form-field">
-          <label class="form-label" for="of-tailor-rate">${I18N.t('orderTailorRateLabel')}</label>
-          <input id="of-tailor-rate" name="tailorRate" type="number" min="0" inputmode="numeric" class="form-input" value="${o.tailorRate || ''}">
+          <div class="form-field">
+            <label class="form-label" for="of-tailor-rate">${I18N.t('orderTailorRateLabel')}</label>
+            <input id="of-tailor-rate" name="tailorRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(o.tailorRate) > 0 ? o.tailorRate : ''}">
+          </div>
         </div>
 
         <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-total">${I18N.t('orderTotalLabel')}</label>
-            <input id="of-total" name="totalAmount" type="number" min="0" inputmode="numeric" class="form-input" value="${initialTotal}">
+            <input id="of-total" name="totalAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialTotal) > 0 ? initialTotal : ''}">
           </div>
           <div class="form-field">
             <label class="form-label" for="of-advance">${I18N.t('orderAdvanceLabel')}</label>
-            <input id="of-advance" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" value="${initialAdvance}">
+            <input id="of-advance" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialAdvance) > 0 ? initialAdvance : ''}">
           </div>
         </div>
 
-        <div class="balance-bar">
-          <span>${I18N.t('orderBalanceLabel')}</span>
-          <span id="of-balance-display" class="money-value">Rs 0</span>
+        <div class="costing-summary-box">
+          <div class="costing-stat">
+            <span>${I18N.t('totalCostLabel')}</span>
+            <strong id="of-cost-display" class="money-value">Rs 0</strong>
+          </div>
+          <div class="costing-stat">
+            <span>${I18N.t('orderBalanceLabel')}</span>
+            <strong id="of-balance-display" class="money-value">Rs 0</strong>
+          </div>
+          <div class="costing-stat" id="of-profit-wrap">
+            <span>${I18N.t('estProfitLabel')}</span>
+            <strong id="of-profit-display" class="money-value">Rs 0</strong>
+          </div>
         </div>
 
         <details class="collapsible-section" ${Object.keys(initialMeasurements).length > 0 ? 'open' : ''}>
@@ -242,22 +309,67 @@
       </form>`;
 
     App.openModal(I18N.t(isEdit ? 'orderFormEditTitle' : 'orderFormNewTitle'), html, (body) => {
+      if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+
       const form = body.querySelector('#order-form');
+      const fabricCostInput = body.querySelector('#of-fabric-cost');
+      const karigarRateInput = body.querySelector('#of-karigar-rate');
+      const tailorRateInput = body.querySelector('#of-tailor-rate');
       const totalInput = body.querySelector('#of-total');
       const advanceInput = body.querySelector('#of-advance');
+      const costDisplay = body.querySelector('#of-cost-display');
       const balanceDisplay = body.querySelector('#of-balance-display');
+      const profitDisplay = body.querySelector('#of-profit-display');
+      const profitWrap = body.querySelector('#of-profit-wrap');
       const photoInput = body.querySelector('#of-photo-input');
       const previewWrap = body.querySelector('#of-preview-wrap');
       const removeBtn = body.querySelector('#of-remove-photo');
 
       const updateBalance = () => {
+        const fabricCost = Number(fabricCostInput.value) || 0;
+        const karRate = Number(karigarRateInput.value) || 0;
+        const talRate = Number(tailorRateInput.value) || 0;
+        const totalCost = fabricCost + karRate + talRate;
         const total = Number(totalInput.value) || 0;
         const adv = Number(advanceInput.value) || 0;
-        balanceDisplay.textContent = App.formatMoney(Math.max(0, total - adv));
+        const balance = Math.max(0, total - adv);
+        const profit = total - totalCost;
+
+        costDisplay.textContent = App.formatMoney(totalCost);
+        balanceDisplay.textContent = App.formatMoney(balance);
+        profitDisplay.textContent = App.formatMoney(profit);
+        profitWrap.classList.toggle('profit', total > 0 && profit >= 0);
+        profitWrap.classList.toggle('loss', profit < 0);
       };
       updateBalance();
-      totalInput.addEventListener('input', updateBalance);
-      advanceInput.addEventListener('input', updateBalance);
+      [fabricCostInput, karigarRateInput, tailorRateInput, totalInput, advanceInput].forEach((inp) => {
+        inp.addEventListener('input', updateBalance);
+      });
+
+      const takeSnapshot = () => ({
+        orderCode: form.querySelector('[name="orderCode"]').value,
+        status: form.querySelector('[name="status"]').value,
+        customerId: form.querySelector('[name="customerId"]').value,
+        designId: form.querySelector('[name="designId"]').value,
+        designName: form.querySelector('[name="designName"]').value,
+        garmentType: form.querySelector('[name="garmentType"]').value,
+        color: form.querySelector('[name="color"]').value,
+        deliveryDate: form.querySelector('[name="deliveryDate"]').value,
+        fabricNotes: form.querySelector('[name="fabricNotes"]').value,
+        vendor: form.querySelector('[name="vendor"]').value,
+        fabricCost: form.querySelector('[name="fabricCost"]').value,
+        karigarId: form.querySelector('[name="karigarId"]').value,
+        karigarDeadline: form.querySelector('[name="karigarDeadline"]').value,
+        karigarRate: form.querySelector('[name="karigarRate"]').value,
+        tailorId: form.querySelector('[name="tailorId"]').value,
+        tailorDeadline: form.querySelector('[name="tailorDeadline"]').value,
+        tailorRate: form.querySelector('[name="tailorRate"]').value,
+        totalAmount: form.querySelector('[name="totalAmount"]').value,
+        advanceAmount: form.querySelector('[name="advanceAmount"]').value,
+        measurements: People ? People.collectMeasurements(form) : {},
+        notes: form.querySelector('[name="notes"]').value,
+        photo: currentPhoto
+      });
 
       // Auto-fill measurements when customer changes
       body.querySelector('#of-customer').addEventListener('change', (e) => {
@@ -284,11 +396,25 @@
       body.querySelector('#of-design-select').addEventListener('change', (e) => {
         const d = designs.find((x) => x.id === e.target.value);
         if (!d) return;
-        form.elements.designName.value = d.name || '';
-        if (d.garmentType) form.elements.garmentType.value = d.garmentType;
-        if (d.fabricNotes && !form.elements.fabricNotes.value) form.elements.fabricNotes.value = d.fabricNotes;
-        if (d.estPrice && !form.elements.totalAmount.value) {
-          form.elements.totalAmount.value = d.estPrice;
+        form.querySelector('[name="designName"]').value = d.name || '';
+        if (d.garmentType) {
+          const gEl = form.querySelector('[name="garmentType"]');
+          if (window.CarnationMaster && gEl.tagName === 'SELECT') {
+            window.CarnationMaster.setSelectValue(gEl, 'garmentTypes', d.garmentType);
+          } else {
+            gEl.value = d.garmentType;
+          }
+        }
+        const fEl = form.querySelector('[name="fabricNotes"]');
+        if (d.fabricNotes && !fEl.value) {
+          if (window.CarnationMaster && fEl.tagName === 'SELECT') {
+            window.CarnationMaster.setSelectValue(fEl, 'fabrics', d.fabricNotes);
+          } else {
+            fEl.value = d.fabricNotes;
+          }
+        }
+        if (d.estPrice && !form.querySelector('[name="totalAmount"]').value) {
+          form.querySelector('[name="totalAmount"]').value = d.estPrice;
           updateBalance();
         }
         if (d.photo) {
@@ -299,31 +425,28 @@
         App.showToast(I18N.t('autoFilledDesign'));
       });
 
-      // Inline quick-add customer
+      // Inline quick-add customer, karigar, tailor
       body.querySelector('#of-quick-customer').addEventListener('click', () => {
         if (!People) return;
-        const snapshot = {
-          orderCode: form.elements.orderCode.value,
-          status: form.elements.status.value,
-          designId: form.elements.designId.value,
-          designName: form.elements.designName.value,
-          garmentType: form.elements.garmentType.value,
-          color: form.elements.color.value,
-          deliveryDate: form.elements.deliveryDate.value,
-          fabricNotes: form.elements.fabricNotes.value,
-          karigarId: form.elements.karigarId.value,
-          karigarDeadline: form.elements.karigarDeadline.value,
-          karigarRate: form.elements.karigarRate.value,
-          tailorId: form.elements.tailorId.value,
-          tailorDeadline: form.elements.tailorDeadline.value,
-          tailorRate: form.elements.tailorRate.value,
-          totalAmount: form.elements.totalAmount.value,
-          advanceAmount: form.elements.advanceAmount.value,
-          notes: form.elements.notes.value,
-          photo: currentPhoto
-        };
+        const snapshot = takeSnapshot();
         People.openCustomerForm(null, (newCust) => {
           openOrderForm({ order: isEdit ? { ...o, ...snapshot, id: o.id, customerId: newCust.id } : { ...snapshot, customerId: newCust.id } });
+        });
+      });
+
+      body.querySelector('#of-quick-karigar').addEventListener('click', () => {
+        if (!People) return;
+        const snapshot = takeSnapshot();
+        People.openKarigarForm(null, (newKar) => {
+          openOrderForm({ order: isEdit ? { ...o, ...snapshot, id: o.id, karigarId: newKar.id } : { ...snapshot, karigarId: newKar.id } });
+        });
+      });
+
+      body.querySelector('#of-quick-tailor').addEventListener('click', () => {
+        if (!People) return;
+        const snapshot = takeSnapshot();
+        People.openTailorForm(null, (newTal) => {
+          openOrderForm({ order: isEdit ? { ...o, ...snapshot, id: o.id, tailorId: newTal.id } : { ...snapshot, tailorId: newTal.id } });
         });
       });
 
@@ -354,36 +477,47 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          const customerId = form.elements.customerId.value;
-          const designName = form.elements.designName.value.trim();
+          const customerId = form.querySelector('[name="customerId"]').value;
+          const designName = form.querySelector('[name="designName"]').value.trim();
           if (!customerId && !designName) {
             App.showToast(I18N.t('orderNeedCustomer'), true);
+            return;
+          }
+
+          const finalOrderCode = form.querySelector('[name="orderCode"]').value.trim() || orderCode;
+          const allOrders = await DB.getAll('orders');
+          const normCode = App.normalizeText(finalOrderCode);
+          const excludeId = isEdit ? o.id : null;
+          if (normCode && allOrders.some((x) => x && x.id !== excludeId && App.normalizeText(x.orderCode) === normCode)) {
+            App.showToast(I18N.t('duplicateOrderCode'), true);
             return;
           }
 
           const measurements = People ? People.collectMeasurements(form) : {};
           const record = {
             id: isEdit ? o.id : App.generateId('ord'),
-            orderCode: form.elements.orderCode.value.trim() || orderCode,
-            status: form.elements.status.value || 'new',
+            orderCode: finalOrderCode,
+            status: form.querySelector('[name="status"]').value || 'new',
             customerId,
-            designId: form.elements.designId.value,
+            designId: form.querySelector('[name="designId"]').value,
             designName,
-            garmentType: form.elements.garmentType.value.trim(),
-            color: form.elements.color.value.trim(),
-            deliveryDate: form.elements.deliveryDate.value,
-            fabricNotes: form.elements.fabricNotes.value.trim(),
-            karigarId: form.elements.karigarId.value,
-            karigarDeadline: form.elements.karigarDeadline.value,
-            karigarRate: Number(form.elements.karigarRate.value) || 0,
-            tailorId: form.elements.tailorId.value,
-            tailorDeadline: form.elements.tailorDeadline.value,
-            tailorRate: Number(form.elements.tailorRate.value) || 0,
-            totalAmount: Number(form.elements.totalAmount.value) || 0,
-            advanceAmount: Number(form.elements.advanceAmount.value) || 0,
+            garmentType: form.querySelector('[name="garmentType"]').value.trim(),
+            color: form.querySelector('[name="color"]').value.trim(),
+            deliveryDate: form.querySelector('[name="deliveryDate"]').value,
+            fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
+            vendor: form.querySelector('[name="vendor"]').value.trim(),
+            fabricCost: Number(form.querySelector('[name="fabricCost"]').value) || 0,
+            karigarId: form.querySelector('[name="karigarId"]').value,
+            karigarDeadline: form.querySelector('[name="karigarDeadline"]').value,
+            karigarRate: Number(form.querySelector('[name="karigarRate"]').value) || 0,
+            tailorId: form.querySelector('[name="tailorId"]').value,
+            tailorDeadline: form.querySelector('[name="tailorDeadline"]').value,
+            tailorRate: Number(form.querySelector('[name="tailorRate"]').value) || 0,
+            totalAmount: Number(form.querySelector('[name="totalAmount"]').value) || 0,
+            advanceAmount: Number(form.querySelector('[name="advanceAmount"]').value) || 0,
             measurements,
             photo: currentPhoto,
-            notes: form.elements.notes.value.trim(),
+            notes: form.querySelector('[name="notes"]').value.trim(),
             diary: Array.isArray(o.diary) ? o.diary : [],
             dateHistory: Array.isArray(o.dateHistory) ? o.dateHistory : [],
             createdAt: o.createdAt || new Date().toISOString(),
@@ -397,12 +531,8 @@
           }
 
           // Optionally persist measurements back to customer profile
-          if (
-            customerId &&
-            form.elements.saveMeasurementsToCustomer &&
-            form.elements.saveMeasurementsToCustomer.checked &&
-            Object.keys(measurements).length > 0
-          ) {
+          const saveMCheck = form.querySelector('[name="saveMeasurementsToCustomer"]');
+          if (customerId && saveMCheck && saveMCheck.checked && Object.keys(measurements).length > 0) {
             const cust = await DB.get('customers', customerId);
             if (cust) {
               cust.measurements = { ...(cust.measurements || {}), ...measurements };
@@ -437,6 +567,11 @@
     const tailor = tailors.find((t) => t.id === order.tailorId);
     const total = Number(order.totalAmount) || 0;
     const advance = Number(order.advanceAmount) || 0;
+    const fabricCost = Number(order.fabricCost) || 0;
+    const karigarRate = Number(order.karigarRate) || 0;
+    const tailorRate = Number(order.tailorRate) || 0;
+    const totalCost = fabricCost + karigarRate + tailorRate;
+    const profit = total - totalCost;
     const balance = Math.max(0, total - advance);
     const waNum = customer ? App.formatWaPhone(customer.phone) : '';
 
@@ -461,12 +596,13 @@
           <span class="amount-text money-value">${App.formatMoney(balance)}</span>
         </div>
         <div class="detail-kv-grid">
-          <div class="detail-kv"><span>${I18N.t('orderCustomerLabel')}</span><strong>${App.escapeHtml(customer ? customer.name : '—')}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('customerLabel')}</span><strong>${App.escapeHtml(customer ? customer.name : '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderDeliveryDateLabel')}</span><strong>${App.escapeHtml(order.deliveryDate || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderDesignNameLabel')}</span><strong>${App.escapeHtml(order.designName || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderGarmentTypeLabel')}</span><strong>${App.escapeHtml(order.garmentType || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderColorLabel')}</span><strong>${App.escapeHtml(order.color || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderFabricLabel')}</span><strong>${App.escapeHtml(order.fabricNotes || '—')}</strong></div>
+          ${order.vendor ? `<div class="detail-kv"><span>${I18N.t('vendorLabel')}</span><strong>${App.escapeHtml(order.vendor)}</strong></div>` : ''}
         </div>
       </div>
 
@@ -493,7 +629,10 @@
           <div class="detail-kv"><span>${I18N.t('orderTotalLabel')}</span><strong class="money-value">${App.formatMoney(total)}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderAdvanceLabel')}</span><strong class="money-value">${App.formatMoney(advance)}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderBalanceLabel')}</span><strong class="money-value" style="color:var(--gold);">${App.formatMoney(balance)}</strong></div>
-          <div class="detail-kv"><span>${I18N.t('orderKarigarRateLabel')} / ${I18N.t('orderTailorRateLabel')}</span><strong class="money-value">${App.formatMoney(order.karigarRate || 0)} / ${App.formatMoney(order.tailorRate || 0)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('fabricCostLabel')}</span><strong class="money-value">${App.formatMoney(fabricCost)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('orderKarigarRateLabel')} / ${I18N.t('orderTailorRateLabel')}</span><strong class="money-value">${App.formatMoney(karigarRate)} / ${App.formatMoney(tailorRate)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('totalCostLabel')}</span><strong class="money-value">${App.formatMoney(totalCost)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('estProfitLabel')}</span><strong class="money-value" style="color:${profit >= 0 ? 'var(--success)' : '#E05263'};">${App.formatMoney(profit)}</strong></div>
         </div>
       </div>
 

@@ -33,7 +33,7 @@
   - [x] Auto-fill photo & estimate when selecting a Design
   - [x] 6-stage pipeline filter & quick status advancement (`New` → `Fabric` → `Karigar` → `Tailor` → `Ready` → `Delivered`)
   - [x] Assign Karigar, Tailor, deadlines, fabric & vendor notes, total/advance/balance
-- [ ] Master data quick lists in Settings (Garment types, Crafts, Fabrics, Trims)
+- [x] Master data quick lists in Settings + inline smart combos with Add/Edit/Delete & duplicate checks (`js/masterdata.js`)
 
 ---
 
@@ -77,3 +77,4 @@
 - [x] `v1.0.3` — ڈارک تھیم کو ڈیفالٹ بنا دیا گیا، ڈیش بورڈ کے 4 کارڈز بڑے اور ایمبوزڈ کر دیے گئے، ہیم برگر مینیو ڈراؤر، فلوٹنگ بیک اور اسکرول-ٹو-ٹاپ بٹنز، اور سوائپ جیسچرز شامل کر دیے گئے۔
 - [x] `v1.1.0` — اوپر والی ہیڈر لائن کو مزید ایمبوز کر دیا گیا اور ڈیش بورڈ کے 4 کارڈز کو اسکرول کرنے پر بھی اوپر **اسٹکی (Sticky)** رکھ کر ہلکا کمپیکٹ کر دیا گیا۔
 - [x] `v1.1.1` — **اہم فکس:** کسٹمر اور آرڈر فارم میں `name="length"` کا `form.elements.length` سے ٹکراؤ ختم کر دیا گیا، سیو/منسوخ بٹن موبائل فارم کے نیچے **اسٹکی** کر دیے گئے، اور ٹوسٹ میسج کا `z-index` فارم سے اوپر کر دیا گیا۔
+- [x] `v1.2.0` — **پہلے سے بھری ڈراپ ڈاؤن لسٹیں (Add/Edit/Delete)**، تمام انٹریز پر **ڈپلیکیٹ چیک**، آرڈر میں **کپڑا لاگت + کل لاگت + بقایا + منافع**، کاریگر/درزی کا **`+` فوری ایڈ بٹن**، اور واٹس ایپ بٹن / کسٹمر لیبل فکس مکمل۔

@@ -4,6 +4,22 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.2.0] — 2026-12-29 (Phase 2 Complete: Smart Master Data Combos, Duplicate Checks & Order Costing)
+### Added
+- **Pre-Fed Master Data & Smart Combo System (`js/masterdata.js`):** 6 pre-populated boutique lists (`garmentTypes`, `crafts`, `fabrics`, `colors`, `tailorSpecialties`, `vendors`). Every dropdown includes an inline **`⚙`** manager button (via a nested `#sub-modal` that never wipes the open parent form) plus a central **Master Lists** card in Settings to **Add / Edit / Delete** items safely.
+- **Global Duplicate Prevention:** Normalized case/whitespace/phone duplicate checks enforced across all Master Data lists (Add & Edit), Customers, Karigars, Tailors, Designs (name & code), and Orders (order code).
+- **Order Costing & Profit Summary:** Added **Vendor** combo dropdown and **Fabric / Material Cost (Rs)** input, plus live **Total Cost**, **Pending Balance**, and **Est. Profit** calculation bar in Order Form and Order Detail.
+- **Inline Quick-Add `+` for Karigar & Tailor** inside the Order Form (matching Customer `+`, preserving full form snapshot).
+
+### Fixed
+- Blank numeric inputs (`placeholder="0"`) instead of prefilled `0` across Order & Design pricing fields so users never fight a stuck zero on mobile.
+- Fixed Order Detail label from `"Select Customer"` to `"Customer"` (`کسٹمر`).
+- Removed underline on anchor buttons (`.btn { text-decoration: none; }`) for a clean WhatsApp action button.
+- Reloads `CarnationMaster` automatically after JSON backup restore.
+- Bumped Service Worker cache to `carnation-v1.2.0` and precached `js/masterdata.js`.
+
+---
+
 ## [v1.1.1] — 2026-12-29 (Critical Save Bugfix & Sticky Modal Actions)
 ### Fixed
 - **Customer & Order Save Bug:** Replaced `form.elements[f.key]` with `form.querySelector('[name="..."]')` in `js/people.js` (`collectMeasurements`) and `js/orders.js` (measurement auto-fill). Previously, `form.elements['length']` returned the integer count of form controls on `HTMLFormControlsCollection` instead of `<input name="length">`, causing a silent `TypeError` on submit.
