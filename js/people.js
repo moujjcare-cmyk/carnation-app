@@ -51,10 +51,12 @@
   function collectMeasurements(form) {
     const out = {};
     MEASUREMENT_FIELDS.forEach((f) => {
-      const val = form.elements[f.key] ? form.elements[f.key].value.trim() : '';
+      const el = form.querySelector(`[name="${f.key}"]`);
+      const val = el && typeof el.value === 'string' ? el.value.trim() : '';
       if (val) out[f.key] = val;
     });
-    const dup = form.elements.dupattaNotes ? form.elements.dupattaNotes.value.trim() : '';
+    const dupEl = form.querySelector('[name="dupattaNotes"]');
+    const dup = dupEl && typeof dupEl.value === 'string' ? dupEl.value.trim() : '';
     if (dup) out.dupattaNotes = dup;
     return out;
   }
@@ -197,37 +199,42 @@
       body.querySelector('#pf-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#person-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const form = e.target;
-        const name = form.elements.name.value.trim();
-        if (!name) {
-          App.showToast(I18N.t('requiredName'), true);
-          return;
-        }
+        try {
+          const form = e.target;
+          const name = form.elements.name.value.trim();
+          if (!name) {
+            App.showToast(I18N.t('requiredName'), true);
+            return;
+          }
 
-        const record = {
-          id: isEdit ? p.id : App.generateId(type.slice(0, 3)),
-          name,
-          phone: form.elements.phone.value.trim(),
-          notes: form.elements.notes.value.trim(),
-          createdAt: p.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
+          const record = {
+            id: isEdit ? p.id : App.generateId(type.slice(0, 3)),
+            name,
+            phone: form.elements.phone.value.trim(),
+            notes: form.elements.notes.value.trim(),
+            createdAt: p.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
 
-        if (type === 'customer') {
-          record.address = form.elements.address.value.trim();
-          record.measurements = collectMeasurements(form);
-        } else {
-          record.specialty = form.elements.specialty.value.trim();
-        }
+          if (type === 'customer') {
+            record.address = form.elements.address.value.trim();
+            record.measurements = collectMeasurements(form);
+          } else {
+            record.specialty = form.elements.specialty.value.trim();
+          }
 
-        await DB.put(STORE_MAP[type], record);
-        App.showToast(I18N.t('savedOk'));
-        await App.refreshAll();
+          await DB.put(STORE_MAP[type], record);
+          App.showToast(I18N.t('savedOk'));
+          await App.refreshAll();
 
-        if (typeof onSaved === 'function') {
-          onSaved(record);
-        } else {
-          App.closeModal();
+          if (typeof onSaved === 'function') {
+            onSaved(record);
+          } else {
+            App.closeModal();
+          }
+        } catch (err) {
+          console.error('[Person Save Error]', err);
+          App.showToast(err && err.message ? err.message : 'Save failed', true);
         }
       });
     });

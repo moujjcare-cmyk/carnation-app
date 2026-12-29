@@ -120,32 +120,37 @@
       body.querySelector('#df-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#design-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const form = e.target;
-        const name = form.elements.name.value.trim();
-        if (!name) {
-          App.showToast(I18N.t('requiredName'), true);
-          return;
+        try {
+          const form = e.target;
+          const name = form.elements.name.value.trim();
+          if (!name) {
+            App.showToast(I18N.t('requiredName'), true);
+            return;
+          }
+
+          const record = {
+            id: isEdit ? d.id : App.generateId('dsn'),
+            code: form.elements.code.value.trim() || code,
+            name,
+            garmentType: form.elements.garmentType.value.trim(),
+            craft: form.elements.craft.value.trim(),
+            estPrice: Number(form.elements.estPrice.value) || 0,
+            estCost: Number(form.elements.estCost.value) || 0,
+            fabricNotes: form.elements.fabricNotes.value.trim(),
+            notes: form.elements.notes.value.trim(),
+            photo: currentPhoto,
+            createdAt: d.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+
+          await DB.put('designs', record);
+          App.closeModal();
+          App.showToast(I18N.t('savedOk'));
+          await App.refreshAll();
+        } catch (err) {
+          console.error('[Design Save Error]', err);
+          App.showToast(err && err.message ? err.message : 'Save failed', true);
         }
-
-        const record = {
-          id: isEdit ? d.id : App.generateId('dsn'),
-          code: form.elements.code.value.trim() || code,
-          name,
-          garmentType: form.elements.garmentType.value.trim(),
-          craft: form.elements.craft.value.trim(),
-          estPrice: Number(form.elements.estPrice.value) || 0,
-          estCost: Number(form.elements.estCost.value) || 0,
-          fabricNotes: form.elements.fabricNotes.value.trim(),
-          notes: form.elements.notes.value.trim(),
-          photo: currentPhoto,
-          createdAt: d.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-
-        await DB.put('designs', record);
-        App.closeModal();
-        App.showToast(I18N.t('savedOk'));
-        await App.refreshAll();
       });
     });
   }

@@ -1,6 +1,6 @@
 /**
  * Carnation By Hina — Bilingual Dictionary (Urdu RTL default / English LTR)
- * Updated for Phase 2 (v1.1.0): People, Design Library & Orders Core
+ * Updated for Phase 2 (v1.1.1): People, Design Library & Orders Core
  */
 (function () {
   const TRANSLATIONS = {
@@ -197,7 +197,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.1.0 (مرحلہ 2)',
+      appInfoVersion: 'ورژن: v1.1.1 (مرحلہ 2)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
 
       // Drawer & Floating Nav
@@ -417,7 +417,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.1.0 (Phase 2)',
+      appInfoVersion: 'Version: v1.1.1 (Phase 2)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
 
       // Drawer & Floating Nav

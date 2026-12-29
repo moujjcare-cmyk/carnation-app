@@ -53,18 +53,44 @@
         const tx = db.transaction(storeName, mode);
         const store = tx.objectStore(storeName);
         let request;
+        let result;
+        let settled = false;
+
+        const fail = (err) => {
+          if (!settled) {
+            settled = true;
+            reject(err || new Error('IndexedDB transaction failed.'));
+          }
+        };
+
+        tx.onabort = () => fail(tx.error || request?.error);
+        tx.onerror = () => fail(tx.error || request?.error);
+
         try {
           request = operation(store);
         } catch (err) {
-          reject(err);
+          fail(err);
           return;
         }
+
         if (request && typeof request.onsuccess !== 'undefined') {
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        } else {
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
+          request.onsuccess = () => {
+            result = request.result;
+            if (mode !== 'readwrite' && !settled) {
+              settled = true;
+              resolve(result);
+            }
+          };
+          request.onerror = () => fail(request.error);
+        }
+
+        if (mode === 'readwrite' || !request || typeof request.onsuccess === 'undefined') {
+          tx.oncomplete = () => {
+            if (!settled) {
+              settled = true;
+              resolve(result);
+            }
+          };
         }
       });
     });

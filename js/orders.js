@@ -265,13 +265,15 @@
         if (cust && cust.measurements && People) {
           let filled = 0;
           People.MEASUREMENT_FIELDS.forEach((f) => {
-            if (form.elements[f.key] && cust.measurements[f.key]) {
-              form.elements[f.key].value = cust.measurements[f.key];
+            const el = form.querySelector(`[name="${f.key}"]`);
+            if (el && cust.measurements[f.key]) {
+              el.value = cust.measurements[f.key];
               filled += 1;
             }
           });
-          if (form.elements.dupattaNotes && cust.measurements.dupattaNotes) {
-            form.elements.dupattaNotes.value = cust.measurements.dupattaNotes;
+          const dupEl = form.querySelector('[name="dupattaNotes"]');
+          if (dupEl && cust.measurements.dupattaNotes) {
+            dupEl.value = cust.measurements.dupattaNotes;
             filled += 1;
           }
           if (filled > 0) App.showToast(I18N.t('autoFilledMeasurements'));
@@ -351,67 +353,72 @@
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const customerId = form.elements.customerId.value;
-        const designName = form.elements.designName.value.trim();
-        if (!customerId && !designName) {
-          App.showToast(I18N.t('orderNeedCustomer'), true);
-          return;
-        }
-
-        const measurements = People ? People.collectMeasurements(form) : {};
-        const record = {
-          id: isEdit ? o.id : App.generateId('ord'),
-          orderCode: form.elements.orderCode.value.trim() || orderCode,
-          status: form.elements.status.value || 'new',
-          customerId,
-          designId: form.elements.designId.value,
-          designName,
-          garmentType: form.elements.garmentType.value.trim(),
-          color: form.elements.color.value.trim(),
-          deliveryDate: form.elements.deliveryDate.value,
-          fabricNotes: form.elements.fabricNotes.value.trim(),
-          karigarId: form.elements.karigarId.value,
-          karigarDeadline: form.elements.karigarDeadline.value,
-          karigarRate: Number(form.elements.karigarRate.value) || 0,
-          tailorId: form.elements.tailorId.value,
-          tailorDeadline: form.elements.tailorDeadline.value,
-          tailorRate: Number(form.elements.tailorRate.value) || 0,
-          totalAmount: Number(form.elements.totalAmount.value) || 0,
-          advanceAmount: Number(form.elements.advanceAmount.value) || 0,
-          measurements,
-          photo: currentPhoto,
-          notes: form.elements.notes.value.trim(),
-          diary: Array.isArray(o.diary) ? o.diary : [],
-          dateHistory: Array.isArray(o.dateHistory) ? o.dateHistory : [],
-          createdAt: o.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-
-        await DB.put('orders', record);
-
-        if (!isEdit && generatedNum) {
-          await DB.setMeta('lastOrderNum', generatedNum);
-        }
-
-        // Optionally persist measurements back to customer profile
-        if (
-          customerId &&
-          form.elements.saveMeasurementsToCustomer &&
-          form.elements.saveMeasurementsToCustomer.checked &&
-          Object.keys(measurements).length > 0
-        ) {
-          const cust = await DB.get('customers', customerId);
-          if (cust) {
-            cust.measurements = { ...(cust.measurements || {}), ...measurements };
-            cust.updatedAt = new Date().toISOString();
-            await DB.put('customers', cust);
+        try {
+          const customerId = form.elements.customerId.value;
+          const designName = form.elements.designName.value.trim();
+          if (!customerId && !designName) {
+            App.showToast(I18N.t('orderNeedCustomer'), true);
+            return;
           }
-        }
 
-        App.closeModal();
-        App.showToast(I18N.t('savedOk'));
-        await App.refreshAll();
-        App.setTab('orders');
+          const measurements = People ? People.collectMeasurements(form) : {};
+          const record = {
+            id: isEdit ? o.id : App.generateId('ord'),
+            orderCode: form.elements.orderCode.value.trim() || orderCode,
+            status: form.elements.status.value || 'new',
+            customerId,
+            designId: form.elements.designId.value,
+            designName,
+            garmentType: form.elements.garmentType.value.trim(),
+            color: form.elements.color.value.trim(),
+            deliveryDate: form.elements.deliveryDate.value,
+            fabricNotes: form.elements.fabricNotes.value.trim(),
+            karigarId: form.elements.karigarId.value,
+            karigarDeadline: form.elements.karigarDeadline.value,
+            karigarRate: Number(form.elements.karigarRate.value) || 0,
+            tailorId: form.elements.tailorId.value,
+            tailorDeadline: form.elements.tailorDeadline.value,
+            tailorRate: Number(form.elements.tailorRate.value) || 0,
+            totalAmount: Number(form.elements.totalAmount.value) || 0,
+            advanceAmount: Number(form.elements.advanceAmount.value) || 0,
+            measurements,
+            photo: currentPhoto,
+            notes: form.elements.notes.value.trim(),
+            diary: Array.isArray(o.diary) ? o.diary : [],
+            dateHistory: Array.isArray(o.dateHistory) ? o.dateHistory : [],
+            createdAt: o.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+
+          await DB.put('orders', record);
+
+          if (!isEdit && generatedNum) {
+            await DB.setMeta('lastOrderNum', generatedNum);
+          }
+
+          // Optionally persist measurements back to customer profile
+          if (
+            customerId &&
+            form.elements.saveMeasurementsToCustomer &&
+            form.elements.saveMeasurementsToCustomer.checked &&
+            Object.keys(measurements).length > 0
+          ) {
+            const cust = await DB.get('customers', customerId);
+            if (cust) {
+              cust.measurements = { ...(cust.measurements || {}), ...measurements };
+              cust.updatedAt = new Date().toISOString();
+              await DB.put('customers', cust);
+            }
+          }
+
+          App.closeModal();
+          App.showToast(I18N.t('savedOk'));
+          await App.refreshAll();
+          App.setTab('orders');
+        } catch (err) {
+          console.error('[Order Save Error]', err);
+          App.showToast(err && err.message ? err.message : 'Save failed', true);
+        }
       });
     });
   }

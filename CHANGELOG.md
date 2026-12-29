@@ -4,6 +4,16 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.1.1] — 2026-12-29 (Critical Save Bugfix & Sticky Modal Actions)
+### Fixed
+- **Customer & Order Save Bug:** Replaced `form.elements[f.key]` with `form.querySelector('[name="..."]')` in `js/people.js` (`collectMeasurements`) and `js/orders.js` (measurement auto-fill). Previously, `form.elements['length']` returned the integer count of form controls on `HTMLFormControlsCollection` instead of `<input name="length">`, causing a silent `TypeError` on submit.
+- **Error Visibility:** Wrapped form submit handlers in `people.js`, `orders.js`, and `designs.js` with `try/catch` + error toast, and raised `.toast` `z-index` to `120` so toasts render above open modals.
+- **Guaranteed IndexedDB Commit:** Updated `withStore()` in `js/storage.js` so `readwrite` transactions resolve only on `tx.oncomplete` and reject on `abort`/`error`.
+- **Sticky Modal Save/Cancel Bar:** Pinned `.modal-body .form-actions` to the bottom of the scrollable modal so Save & Cancel stay reachable without scrolling all the way down.
+- Bumped Service Worker cache to `carnation-v1.1.1`.
+
+---
+
 ## [v1.1.0] — 2026-12-29 (Phase 2: People, Design Library, Orders & Sticky Header/Stats)
 ### Added
 - **People Module (`js/people.js`):** Full CRUD for **Customers** (with saved garment measurements & WhatsApp button), **Karigars**, and **Tailors** — tapping any person shows all linked orders and balances.
