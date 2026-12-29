@@ -135,17 +135,17 @@
           <h2 class="card-title" data-i18n="quickActionsTitle">فوری ایکشنز</h2>
         </div>
         <div class="actions-row">
-          <button type="button" class="btn btn-primary" id="quick-backup-btn">
+          <button type="button" class="btn btn-primary" id="quick-new-order-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="btnNewOrder">+ نیا آرڈر</span>
+          </button>
+          <button type="button" class="btn btn-gold" id="quick-backup-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path>
             </svg>
             <span data-i18n="btnBackupQuick">JSON بیک اپ</span>
-          </button>
-          <button type="button" class="btn btn-gold" data-jump-tab="orders">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>
-            </svg>
-            <span data-i18n="btnPreviewSlips">3 پرچیوں کا اصول</span>
           </button>
           <button type="button" class="btn btn-outline" data-jump-tab="settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -161,7 +161,7 @@
       <div class="card">
         <div class="card-header-row">
           <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-success" data-i18n="roadmapBadge">مرحلہ 1 مکمل</span>
+          <span class="badge badge-success" data-i18n="roadmapBadge">مرحلہ 2 مکمل</span>
         </div>
         <div class="roadmap-list">
           <div class="roadmap-item">
@@ -173,17 +173,17 @@
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
-              <span class="roadmap-dot next">2</span>
+              <span class="roadmap-dot done">✓</span>
               <span data-i18n="phase2Title">مرحلہ 2: لوگ، ڈیزائن لائبریری اور آرڈرز</span>
             </div>
-            <span class="badge badge-next" data-i18n="phase2Status">اگلا مرحلہ</span>
+            <span class="badge badge-success" data-i18n="phase2Status">مکمل</span>
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
-              <span class="roadmap-dot pending">3</span>
+              <span class="roadmap-dot next">3</span>
               <span data-i18n="phase3Title">مرحلہ 3: آرڈر ڈائری اور 3 الگ پرچیاں</span>
             </div>
-            <span class="badge badge-pending" data-i18n="phase3Status">باقی</span>
+            <span class="badge badge-next" data-i18n="phase3Status">اگلا مرحلہ</span>
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
@@ -198,116 +198,106 @@
 
     <!-- TAB 2: ORDERS -->
     <section id="view-orders" class="view" aria-label="Orders">
-      <div class="view-header">
-        <h2 data-i18n="ordersTitle">آرڈرز (سسٹم کا مرکز)</h2>
-        <p data-i18n="ordersSub">ہر آرڈر اپنی مکمل فائل ہو گا — ناپ، ڈیزائن، ہدایات اور 3 الگ پرچیاں ایک ہی جگہ۔</p>
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="orders-search" class="search-input" data-i18n-placeholder="searchOrders" placeholder="آرڈر نمبر، گاہک یا ڈیزائن تلاش کریں...">
+        </div>
+        <button type="button" id="btn-new-order" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span data-i18n="btnAddShort">نیا</span>
+        </button>
       </div>
 
-      <div class="card">
-        <div class="pipeline-strip">
-          <span class="stage-pill active-pill" data-i18n="stageNew">نیا آرڈر</span>
-          <span class="stage-pill" data-i18n="stageFabric">کپڑا</span>
-          <span class="stage-pill" data-i18n="stageKarigar">کاریگر</span>
-          <span class="stage-pill" data-i18n="stageTailor">درزی</span>
-          <span class="stage-pill" data-i18n="stageReady">تیار</span>
-          <span class="stage-pill" data-i18n="stageDelivered">ڈیلیور</span>
-        </div>
+      <div id="orders-stage-strip" class="stage-filter-strip" role="tablist" aria-label="Order Stages"></div>
 
-        <h3 class="card-title" style="margin-top: 16px;" data-i18n="ordersPhaseNoteTitle">مرحلہ 2 اور 3 میں یہاں شامل ہو گا:</h3>
-        <ul class="feature-bullets">
-          <li data-i18n="ordersBullet1">گاہک چنتے ہی اس کا پرانا ناپ خودبخود بھر جائے گا</li>
-          <li data-i18n="ordersBullet2">آرڈر ڈائری: تاریخ، ٹیگ (گاہک / کاریگر / درزی / ڈیٹ تبدیلی) اور Pin نوٹس</li>
-          <li data-i18n="ordersBullet3">ایک کلک پر 3 الگ واٹس ایپ / پرنٹ پرچیاں</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h3 class="card-title" data-i18n="slipsStripTitle">3 الگ پرچیوں کا نظام</h3>
-          <span class="badge badge-primary" data-i18n="phase3Status">باقی</span>
-        </div>
-        <div class="slips-grid">
-          <div class="slip-card">
-            <h4 data-i18n="slipCustomerTitle">گاہک کی پرچی</h4>
-            <p data-i18n="slipCustomerDesc">آرڈر، قیمت، ایڈوانس، بقایا، ڈیٹ اور طے شدہ ہدایات۔</p>
-          </div>
-          <div class="slip-card karigar">
-            <h4 data-i18n="slipKarigarTitle">کاریگر کی پرچی</h4>
-            <p data-i18n="slipKarigarDesc">ڈیزائن تصویر، کپڑا اور کاریگر کی ہدایات (نام یا قیمت نہیں)۔</p>
-          </div>
-          <div class="slip-card tailor">
-            <h4 data-i18n="slipTailorTitle">درزی کی پرچی</h4>
-            <p data-i18n="slipTailorDesc">ناپ، فٹنگ، لیس اور درزی کی ہدایات (قیمت یا کاریگر ریٹ نہیں)۔</p>
-          </div>
-        </div>
-      </div>
+      <div id="orders-list" class="list-stack"></div>
     </section>
 
     <!-- TAB 3: PEOPLE -->
     <section id="view-people" class="view" aria-label="People">
-      <div class="view-header">
-        <h2 data-i18n="peopleTitle">لوگ (کسٹمرز، کاریگر، درزی)</h2>
-        <p data-i18n="peopleSub">ہر بندے پر کلک کرنے سے اس کے تمام آرڈرز اور کھاتہ ایک ساتھ نظر آئے گا۔</p>
-      </div>
-
       <div class="subtabs" data-subtab-group="people">
-        <button type="button" class="subtab-btn active" data-subtab="customers" data-i18n="subCustomers">کسٹمرز</button>
-        <button type="button" class="subtab-btn" data-subtab="karigars" data-i18n="subKarigars">کاریگر</button>
-        <button type="button" class="subtab-btn" data-subtab="tailors" data-i18n="subTailors">درزی</button>
+        <button type="button" class="subtab-btn active" data-subtab="customers">
+          <span data-i18n="subCustomers">کسٹمرز</span>
+          <span class="count-pill" id="count-customers">0</span>
+        </button>
+        <button type="button" class="subtab-btn" data-subtab="karigars">
+          <span data-i18n="subKarigars">کاریگر</span>
+          <span class="count-pill" id="count-karigars">0</span>
+        </button>
+        <button type="button" class="subtab-btn" data-subtab="tailors">
+          <span data-i18n="subTailors">درزی</span>
+          <span class="count-pill" id="count-tailors">0</span>
+        </button>
       </div>
 
-      <div class="card subpanel active" data-subpanel-group="people" data-subpanel="customers">
-        <div class="empty-state">
-          <div class="empty-icon">
+      <div class="subpanel active" data-subpanel-group="people" data-subpanel="customers">
+        <div class="toolbar-row" style="margin-bottom: 12px;">
+          <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
             </svg>
+            <input type="search" id="customers-search" class="search-input" data-i18n-placeholder="searchCustomers" placeholder="کسٹمر تلاش کریں...">
           </div>
-          <h3 data-i18n="subCustomers">کسٹمرز</h3>
-          <p data-i18n="peopleCustomersDesc">گاہک کا نام، واٹس ایپ نمبر، اور محفوظ شدہ ناپ تاکہ ہر آرڈر میں دوبارہ لکھنا نہ پڑے۔</p>
-          <span class="badge badge-next" data-i18n="comingInPhase2">مرحلہ 2 میں فعال ہو گا</span>
+          <button type="button" id="btn-add-customer" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="btnAddShort">نیا</span>
+          </button>
         </div>
+        <div id="customers-list" class="list-stack"></div>
       </div>
 
-      <div class="card subpanel" data-subpanel-group="people" data-subpanel="karigars">
-        <div class="empty-state">
-          <div class="empty-icon">
+      <div class="subpanel" data-subpanel-group="people" data-subpanel="karigars">
+        <div class="toolbar-row" style="margin-bottom: 12px;">
+          <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
             </svg>
+            <input type="search" id="karigars-search" class="search-input" data-i18n-placeholder="searchKarigars" placeholder="کاریگر تلاش کریں...">
           </div>
-          <h3 data-i18n="subKarigars">کاریگر</h3>
-          <p data-i18n="peopleKarigarsDesc">کاریگر کی معلومات، کام کی قسم (زردوزی، اڈہ ورک، پینٹ) اور اس کے ذمے آرڈرز۔</p>
-          <span class="badge badge-next" data-i18n="comingInPhase2">مرحلہ 2 میں فعال ہو گا</span>
+          <button type="button" id="btn-add-karigar" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="btnAddShort">نیا</span>
+          </button>
         </div>
+        <div id="karigars-list" class="list-stack"></div>
       </div>
 
-      <div class="card subpanel" data-subpanel-group="people" data-subpanel="tailors">
-        <div class="empty-state">
-          <div class="empty-icon">
+      <div class="subpanel" data-subpanel-group="people" data-subpanel="tailors">
+        <div class="toolbar-row" style="margin-bottom: 12px;">
+          <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
-              <path d="M20 4 8.12 15.88"></path><path d="M14.47 14.48 20 20"></path><path d="M8.12 8.12 12 12"></path>
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
             </svg>
+            <input type="search" id="tailors-search" class="search-input" data-i18n-placeholder="searchTailors" placeholder="درزی تلاش کریں...">
           </div>
-          <h3 data-i18n="subTailors">درزی</h3>
-          <p data-i18n="peopleTailorsDesc">درزی کا رابطہ، خاصیت اور اس کے پاس زیرِ سلائی آرڈرز کا حساب۔</p>
-          <span class="badge badge-next" data-i18n="comingInPhase2">مرحلہ 2 میں فعال ہو گا</span>
+          <button type="button" id="btn-add-tailor" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="btnAddShort">نیا</span>
+          </button>
         </div>
+        <div id="tailors-list" class="list-stack"></div>
       </div>
     </section>
 
     <!-- TAB 4: KHATA & DESIGNS -->
     <section id="view-khata" class="view" aria-label="Khata and Designs">
-      <div class="view-header">
-        <h2 data-i18n="khataTitle">کھاتہ اور ڈیزائن لائبریری</h2>
-        <p data-i18n="khataSub">آرڈر میں ایڈوانس یا ادائیگی لکھتے ہی کھاتہ خود اپڈیٹ ہو گا — دو بار انٹری نہیں۔</p>
-      </div>
-
       <div class="subtabs" data-subtab-group="khata">
         <button type="button" class="subtab-btn active" data-subtab="ledger" data-i18n="subKhata">کھاتہ</button>
-        <button type="button" class="subtab-btn" data-subtab="designs" data-i18n="subDesigns">ڈیزائن لائبریری</button>
+        <button type="button" class="subtab-btn" data-subtab="designs">
+          <span data-i18n="subDesigns">ڈیزائن لائبریری</span>
+          <span class="count-pill" id="count-designs">0</span>
+        </button>
       </div>
 
       <div class="card subpanel active" data-subpanel-group="khata" data-subpanel="ledger">
@@ -324,19 +314,22 @@
         </div>
       </div>
 
-      <div class="card subpanel" data-subpanel-group="khata" data-subpanel="designs">
-        <div class="empty-state">
-          <div class="empty-icon">
+      <div class="subpanel" data-subpanel-group="khata" data-subpanel="designs">
+        <div class="toolbar-row" style="margin-bottom: 12px;">
+          <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-              <circle cx="9" cy="9" r="2"></circle>
-              <path d="m21 15-4.5-4.5L5 21"></path>
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
             </svg>
+            <input type="search" id="designs-search" class="search-input" data-i18n-placeholder="searchDesigns" placeholder="ڈیزائن تلاش کریں...">
           </div>
-          <h3 data-i18n="subDesigns">ڈیزائن لائبریری</h3>
-          <p data-i18n="designsTabDesc">اپنے خاص ڈیزائن تصاویر اور تخمینہ لاگت کے ساتھ محفوظ کریں اور ایک کلک میں نئے آرڈر پر لگائیں (مرحلہ 2)۔</p>
-          <span class="badge badge-next" data-i18n="comingInPhase2">مرحلہ 2 میں فعال ہو گا</span>
+          <button type="button" id="btn-new-design" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="btnAddShort">نیا</span>
+          </button>
         </div>
+        <div id="designs-grid" class="design-grid"></div>
       </div>
     </section>
 
@@ -420,7 +413,7 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.0.3 (مرحلہ 1 — بنیاد)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.1.0 (مرحلہ 2)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -517,7 +510,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.0.3 (مرحلہ 1 — بنیاد)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.1.0 (مرحلہ 2)</span>
     </div>
   </aside>
 
@@ -585,11 +578,28 @@
     </div>
   </nav>
 
+  <!-- Reusable Modal Bottom Sheet -->
+  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+  <div id="app-modal" class="modal-sheet" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-header">
+      <h3 id="modal-title" class="modal-title"></h3>
+      <button type="button" id="btn-modal-close" class="icon-btn" data-i18n-title="close" title="بند کریں" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+
   <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./js/storage.js"></script>
   <script src="./js/i18n.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/people.js"></script>
+  <script src="./js/designs.js"></script>
+  <script src="./js/orders.js"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 /**
- * Carnation By Hina — Main App Controller (Phase 1 Foundation)
+ * Carnation By Hina — Main App Controller
+ * Shared utilities (window.CarnationApp), sticky stats bar, modal, drawer, gestures & SW.
  */
 (function () {
   const DB = window.CarnationDB;
@@ -13,6 +14,7 @@
     theme: 'dark',
     privacy: false,
     drawerOpen: false,
+    modalOpen: false,
     tabHistory: [],
     deferredInstallPrompt: null
   };
@@ -31,10 +33,114 @@
     }, 2800);
   }
 
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function generateId(prefix = 'rec') {
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function formatMoney(num) {
+    const val = Math.round(Number(num) || 0);
+    return `Rs ${val.toLocaleString('en-PK')}`;
+  }
+
   function formatBytes(bytes) {
     if (!bytes || bytes <= 0) return '0 KB';
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function formatWaPhone(phone) {
+    const digits = String(phone || '').replace(/[^\d+]/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('+')) return digits.slice(1);
+    if (digits.startsWith('03') && digits.length === 11) return `92${digits.slice(1)}`;
+    if (digits.startsWith('0') && digits.length >= 10) return `92${digits.slice(1)}`;
+    return digits;
+  }
+
+  function compressImage(file, maxDim = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('INVALID_IMAGE'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('READ_ERROR'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('IMAGE_LOAD_ERROR'));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openModal(title, htmlContent, onMount) {
+    const modal = document.getElementById('app-modal');
+    const backdrop = document.getElementById('modal-backdrop');
+    const titleEl = document.getElementById('modal-title');
+    const bodyEl = document.getElementById('modal-body');
+    if (!modal || !backdrop || !titleEl || !bodyEl) return;
+
+    titleEl.textContent = title || '';
+    bodyEl.innerHTML = htmlContent || '';
+    bodyEl.scrollTop = 0;
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    state.modalOpen = true;
+
+    if (typeof onMount === 'function') {
+      onMount(bodyEl);
+    }
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('app-modal');
+    const backdrop = document.getElementById('modal-backdrop');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
+    state.modalOpen = false;
   }
 
   function openDrawer() {
@@ -65,6 +171,13 @@
     }
   }
 
+  function updateStickyStats() {
+    const statsGrid = document.querySelector('#view-dashboard .stats-grid');
+    if (statsGrid) {
+      statsGrid.classList.toggle('is-stuck', state.tab === 'dashboard' && window.scrollY > 36);
+    }
+  }
+
   function updateFloatingButtons() {
     const topBtn = document.getElementById('btn-scroll-top');
     const backBtn = document.getElementById('btn-nav-back');
@@ -74,6 +187,7 @@
     if (backBtn) {
       backBtn.classList.toggle('visible', state.tabHistory.length > 0);
     }
+    updateStickyStats();
   }
 
   function setTab(tabName, options = {}) {
@@ -112,6 +226,10 @@
   }
 
   function goBackTab() {
+    if (state.modalOpen) {
+      closeModal();
+      return;
+    }
     if (state.drawerOpen) {
       closeDrawer();
       return;
@@ -156,6 +274,7 @@
       btn.classList.toggle('active', btn.dataset.setLang === state.lang);
     });
     applyPrivacy(state.privacy);
+    refreshModules();
   }
 
   async function refreshDashboardAndStorage() {
@@ -182,17 +301,32 @@
       if (elOrders) elOrders.textContent = String(orders.length);
       if (elKarigar) elKarigar.textContent = String(withKarigar);
       if (elTailor) elTailor.textContent = String(withTailor);
-      if (elBalance) elBalance.textContent = `Rs ${pendingBalance.toLocaleString('en-PK')}`;
+      if (elBalance) elBalance.textContent = formatMoney(pendingBalance);
 
       const elTotal = document.getElementById('storage-total-records');
       const elUsage = document.getElementById('storage-usage-text');
       if (elTotal) elTotal.textContent = String(stats.totalRecords);
-      if (elUsage) {
-        elUsage.textContent = formatBytes(stats.dataBytes);
-      }
+      if (elUsage) elUsage.textContent = formatBytes(stats.dataBytes);
     } catch (err) {
       console.warn('[Carnation] Stats refresh warning:', err);
     }
+  }
+
+  function refreshModules() {
+    if (window.CarnationPeople && typeof window.CarnationPeople.render === 'function') {
+      window.CarnationPeople.render();
+    }
+    if (window.CarnationDesigns && typeof window.CarnationDesigns.render === 'function') {
+      window.CarnationDesigns.render();
+    }
+    if (window.CarnationOrders && typeof window.CarnationOrders.render === 'function') {
+      window.CarnationOrders.render();
+    }
+  }
+
+  async function refreshAll() {
+    await refreshDashboardAndStorage();
+    refreshModules();
   }
 
   async function handleExportJSON() {
@@ -229,7 +363,7 @@
       const savedTheme = await DB.getMeta('theme', state.theme);
       applyLang(savedLang);
       applyTheme(savedTheme);
-      await refreshDashboardAndStorage();
+      await refreshAll();
 
       showToast(`${I18N.t('toastImportSuccess')} (${importedCount})`);
     } catch (err) {
@@ -244,10 +378,20 @@
       btn.addEventListener('click', () => setTab(btn.dataset.tab));
     });
 
-    // Quick jump buttons
+    // Quick jump buttons & stat cards
     document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
       btn.addEventListener('click', () => setTab(btn.dataset.jumpTab));
     });
+
+    // Quick New Order button on Dashboard
+    const quickNewOrder = document.getElementById('quick-new-order-btn');
+    if (quickNewOrder) {
+      quickNewOrder.addEventListener('click', () => {
+        if (window.CarnationOrders && typeof window.CarnationOrders.openOrderForm === 'function') {
+          window.CarnationOrders.openOrderForm();
+        }
+      });
+    }
 
     // Sub-tab groups (People / Khata & Designs)
     document.querySelectorAll('.subtabs').forEach((group) => {
@@ -325,6 +469,18 @@
       });
     }
 
+    // Modal Close Controls
+    const modalCloseBtn = document.getElementById('btn-modal-close');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+    if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.modalOpen) closeModal();
+        else if (state.drawerOpen) closeDrawer();
+      }
+    });
+
     // Hamburger Drawer controls
     const menuOpenBtn = document.getElementById('btn-menu-open');
     const menuCloseBtn = document.getElementById('btn-menu-close');
@@ -389,6 +545,10 @@
 
     // Android / Browser hardware Back gesture support
     window.addEventListener('popstate', () => {
+      if (state.modalOpen) {
+        closeModal();
+        return;
+      }
       if (state.drawerOpen) {
         closeDrawer();
         return;
@@ -399,19 +559,19 @@
       }
     });
 
-    // Touch Swipe Gestures (RTL-aware)
+    // Touch Swipe Gestures (RTL-aware, disabled while modal is open)
     let touchStartX = 0;
     let touchStartY = 0;
     let touchStartTime = 0;
     let touchIgnored = false;
 
     document.addEventListener('touchstart', (e) => {
-      if (!e.touches || e.touches.length !== 1) {
+      if (state.modalOpen || !e.touches || e.touches.length !== 1) {
         touchIgnored = true;
         return;
       }
       const target = e.target;
-      if (target && target.closest('input, textarea, select, .pipeline-strip')) {
+      if (target && target.closest('input, textarea, select, .stage-filter-strip, .pipeline-strip')) {
         touchIgnored = true;
         return;
       }
@@ -422,7 +582,7 @@
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
-      if (touchIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+      if (touchIgnored || state.modalOpen || !e.changedTouches || e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       const dt = Date.now() - touchStartTime;
@@ -430,7 +590,6 @@
 
       if (dt > 450 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
 
-      // Close drawer with swipe toward start edge
       if (state.drawerOpen) {
         if ((isRtl && dx > 60) || (!isRtl && dx < -60)) {
           closeDrawer();
@@ -438,7 +597,6 @@
         return;
       }
 
-      // Edge swipe inward opens drawer
       const nearStartEdge = isRtl
         ? touchStartX > window.innerWidth - 32
         : touchStartX < 32;
@@ -447,7 +605,6 @@
         return;
       }
 
-      // Horizontal tab switching
       if (Math.abs(dx) > 75) {
         const idx = TAB_ORDER.indexOf(state.tab);
         if (idx === -1) return;
@@ -493,6 +650,21 @@
     }
   }
 
+  // Public shared API for feature modules
+  window.CarnationApp = {
+    showToast,
+    escapeHtml,
+    generateId,
+    formatMoney,
+    formatWaPhone,
+    compressImage,
+    openModal,
+    closeModal,
+    setTab,
+    refreshAll,
+    refreshDashboardAndStorage
+  };
+
   async function init() {
     try {
       await DB.init();
@@ -504,7 +676,7 @@
       applyLang(savedLang);
       applyTheme(savedTheme);
       applyPrivacy(savedPrivacy);
-      await refreshDashboardAndStorage();
+      await refreshAll();
     } catch (err) {
       console.error('[Carnation Init Error]', err);
       applyLang('ur');

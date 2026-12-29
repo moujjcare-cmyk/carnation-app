@@ -1,0 +1,434 @@
+/**
+ * Carnation By Hina — People Module (Customers, Karigars, Tailors)
+ * Interrelated with Orders: shows saved measurements, linked orders & pending balances.
+ */
+(function () {
+  const DB = window.CarnationDB;
+  const I18N = window.CarnationI18n;
+  const App = window.CarnationApp;
+
+  const MEASUREMENT_FIELDS = [
+    { key: 'length', labelKey: 'mLength' },
+    { key: 'chest', labelKey: 'mChest' },
+    { key: 'waist', labelKey: 'mWaist' },
+    { key: 'hip', labelKey: 'mHip' },
+    { key: 'shoulder', labelKey: 'mShoulder' },
+    { key: 'sleeve', labelKey: 'mSleeve' },
+    { key: 'daman', labelKey: 'mDaman' },
+    { key: 'neck', labelKey: 'mNeck' },
+    { key: 'trouserLength', labelKey: 'mTrouserLength' },
+    { key: 'paincha', labelKey: 'mPaincha' }
+  ];
+
+  const STORE_MAP = {
+    customer: 'customers',
+    karigar: 'artisans',
+    tailor: 'tailors'
+  };
+
+  function countMeasurements(m) {
+    if (!m || typeof m !== 'object') return 0;
+    return Object.values(m).filter((v) => String(v || '').trim() !== '').length;
+  }
+
+  function renderMeasurementInputs(values = {}, prefix = 'm_') {
+    const html = MEASUREMENT_FIELDS.map(
+      (f) => `
+      <div class="form-field">
+        <label class="form-label" for="${prefix}${f.key}">${I18N.t(f.labelKey)}</label>
+        <input id="${prefix}${f.key}" name="${f.key}" type="text" inputmode="decimal" class="form-input" value="${App.escapeHtml(values[f.key] || '')}" placeholder="—">
+      </div>`
+    ).join('');
+
+    return `
+      <div class="form-grid-2">${html}</div>
+      <div class="form-field">
+        <label class="form-label" for="${prefix}dupattaNotes">${I18N.t('mDupattaNotes')}</label>
+        <input id="${prefix}dupattaNotes" name="dupattaNotes" type="text" class="form-input" value="${App.escapeHtml(values.dupattaNotes || '')}" placeholder="—">
+      </div>`;
+  }
+
+  function collectMeasurements(form) {
+    const out = {};
+    MEASUREMENT_FIELDS.forEach((f) => {
+      const val = form.elements[f.key] ? form.elements[f.key].value.trim() : '';
+      if (val) out[f.key] = val;
+    });
+    const dup = form.elements.dupattaNotes ? form.elements.dupattaNotes.value.trim() : '';
+    if (dup) out.dupattaNotes = dup;
+    return out;
+  }
+
+  function renderEmptyState(titleKey, descKey) {
+    return `
+      <div class="card empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h3>${I18N.t(titleKey)}</h3>
+        <p>${I18N.t(descKey)}</p>
+      </div>`;
+  }
+
+  function buildPersonCard(type, person, linkedOrders) {
+    const phone = person.phone ? App.escapeHtml(person.phone) : '';
+    const waNum = App.formatWaPhone(person.phone);
+    const mCount = type === 'customer' ? countMeasurements(person.measurements) : 0;
+
+    let balance = 0;
+    if (type === 'customer') {
+      balance = linkedOrders.reduce((sum, o) => {
+        return sum + Math.max(0, (Number(o.totalAmount) || 0) - (Number(o.advanceAmount) || 0));
+      }, 0);
+    }
+
+    const subtitle =
+      type === 'customer'
+        ? (person.address || person.phone || '')
+        : (person.specialty || person.phone || '');
+
+    return `
+      <div class="item-card" data-open-person="${type}" data-person-id="${App.escapeHtml(person.id)}">
+        <div class="item-card-row">
+          <div class="item-thumb-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              ${
+                type === 'karigar'
+                  ? '<path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>'
+                  : type === 'tailor'
+                    ? '<circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.12 15.88"></path><path d="M14.47 14.48 20 20"></path><path d="M8.12 8.12 12 12"></path>'
+                    : '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>'
+              }
+            </svg>
+          </div>
+          <div class="item-card-body">
+            <div class="item-card-head">
+              <h4 class="item-title">${App.escapeHtml(person.name)}</h4>
+              ${type === 'customer' && balance > 0 ? `<span class="amount-text money-value">${App.formatMoney(balance)}</span>` : ''}
+            </div>
+            ${subtitle ? `<p class="item-subtitle">${App.escapeHtml(subtitle)}</p>` : ''}
+            <div class="item-meta">
+              <span class="meta-tag">${I18N.t('ordersCountLabel')}: ${linkedOrders.length}</span>
+              ${type === 'customer' && mCount > 0 ? `<span class="meta-tag gold">${I18N.t('savedMeasurementsLabel')}: ${mCount}</span>` : ''}
+              ${type !== 'customer' && person.specialty ? `<span class="meta-tag gold">${App.escapeHtml(person.specialty)}</span>` : ''}
+              ${phone ? `<span class="meta-tag">${phone}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        ${
+          waNum
+            ? `<div class="item-card-foot">
+                <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa btn-sm" onclick="event.stopPropagation()">${I18N.t('whatsapp')}</a>
+                <div class="item-actions">
+                  ${type === 'customer' ? `<button type="button" class="btn btn-primary btn-sm" data-new-order-for="${App.escapeHtml(person.id)}" onclick="event.stopPropagation()">+ ${I18N.t('btnNewOrder')}</button>` : ''}
+                </div>
+              </div>`
+            : type === 'customer'
+              ? `<div class="item-card-foot">
+                  <span></span>
+                  <button type="button" class="btn btn-primary btn-sm" data-new-order-for="${App.escapeHtml(person.id)}" onclick="event.stopPropagation()">+ ${I18N.t('btnNewOrder')}</button>
+                </div>`
+              : ''
+        }
+      </div>`;
+  }
+
+  function openPersonForm(type, existing = null, onSaved = null) {
+    const isEdit = Boolean(existing && existing.id);
+    const titleKey =
+      type === 'customer'
+        ? (isEdit ? 'editCustomerTitle' : 'addCustomerTitle')
+        : type === 'karigar'
+          ? (isEdit ? 'editKarigarTitle' : 'addKarigarTitle')
+          : (isEdit ? 'editTailorTitle' : 'addTailorTitle');
+
+    const p = existing || {};
+    const specialtyPlaceholder =
+      type === 'karigar' ? I18N.t('specialtyPlaceholder') : I18N.t('tailorSpecialtyPlaceholder');
+
+    const html = `
+      <form id="person-form" class="form-stack">
+        <div class="form-field">
+          <label class="form-label" for="pf-name">${I18N.t('fieldName')} *</label>
+          <input id="pf-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(p.name || '')}">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="pf-phone">${I18N.t('fieldPhone')}</label>
+          <input id="pf-phone" name="phone" type="tel" class="form-input" value="${App.escapeHtml(p.phone || '')}" placeholder="03XX-XXXXXXX">
+        </div>
+
+        ${
+          type === 'customer'
+            ? `<div class="form-field">
+                <label class="form-label" for="pf-address">${I18N.t('fieldAddress')}</label>
+                <input id="pf-address" name="address" type="text" class="form-input" value="${App.escapeHtml(p.address || '')}">
+              </div>
+              <details class="collapsible-section" ${isEdit || countMeasurements(p.measurements) > 0 ? 'open' : ''}>
+                <summary>
+                  <span>${I18N.t('orderMeasurementsTitle')}</span>
+                  <span>▾</span>
+                </summary>
+                <div class="collapsible-content">
+                  ${renderMeasurementInputs(p.measurements || {}, 'pm_')}
+                </div>
+              </details>`
+            : `<div class="form-field">
+                <label class="form-label" for="pf-specialty">${I18N.t('fieldSpecialty')}</label>
+                <input id="pf-specialty" name="specialty" type="text" class="form-input" value="${App.escapeHtml(p.specialty || '')}" placeholder="${App.escapeHtml(specialtyPlaceholder)}">
+              </div>`
+        }
+
+        <div class="form-field">
+          <label class="form-label" for="pf-notes">${I18N.t('fieldNotes')}</label>
+          <textarea id="pf-notes" name="notes" class="form-textarea">${App.escapeHtml(p.notes || '')}</textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="pf-cancel">${I18N.t('cancel')}</button>
+          <button type="submit" class="btn btn-primary">${I18N.t('save')}</button>
+        </div>
+      </form>`;
+
+    App.openModal(I18N.t(titleKey), html, (body) => {
+      body.querySelector('#pf-cancel').addEventListener('click', App.closeModal);
+      body.querySelector('#person-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const name = form.elements.name.value.trim();
+        if (!name) {
+          App.showToast(I18N.t('requiredName'), true);
+          return;
+        }
+
+        const record = {
+          id: isEdit ? p.id : App.generateId(type.slice(0, 3)),
+          name,
+          phone: form.elements.phone.value.trim(),
+          notes: form.elements.notes.value.trim(),
+          createdAt: p.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        if (type === 'customer') {
+          record.address = form.elements.address.value.trim();
+          record.measurements = collectMeasurements(form);
+        } else {
+          record.specialty = form.elements.specialty.value.trim();
+        }
+
+        await DB.put(STORE_MAP[type], record);
+        App.showToast(I18N.t('savedOk'));
+        await App.refreshAll();
+
+        if (typeof onSaved === 'function') {
+          onSaved(record);
+        } else {
+          App.closeModal();
+        }
+      });
+    });
+  }
+
+  async function openPersonDetail(type, id) {
+    const store = STORE_MAP[type];
+    const [person, orders] = await Promise.all([DB.get(store, id), DB.getAll('orders')]);
+    if (!person) return;
+
+    const linked = orders.filter((o) => {
+      if (!o) return false;
+      if (type === 'customer') return o.customerId === id;
+      if (type === 'karigar') return o.karigarId === id;
+      return o.tailorId === id;
+    });
+
+    const waNum = App.formatWaPhone(person.phone);
+    const measurements = person.measurements || {};
+    const measurementEntries = MEASUREMENT_FIELDS
+      .filter((f) => String(measurements[f.key] || '').trim() !== '')
+      .map((f) => `<div class="detail-kv"><span>${I18N.t(f.labelKey)}</span><strong>${App.escapeHtml(measurements[f.key])}</strong></div>`)
+      .join('');
+
+    const ordersHtml =
+      linked.length > 0
+        ? linked
+            .map((o) => {
+              const bal = Math.max(0, (Number(o.totalAmount) || 0) - (Number(o.advanceAmount) || 0));
+              return `
+              <div class="linked-order-row" data-jump-order="${App.escapeHtml(o.id)}">
+                <div>
+                  <strong>${App.escapeHtml(o.orderCode || '')} — ${App.escapeHtml(o.designName || o.garmentType || '')}</strong>
+                  <div class="card-sub">${I18N.t(`stage${cap(o.status || 'new')}`)} ${o.deliveryDate ? `• ${App.escapeHtml(o.deliveryDate)}` : ''}</div>
+                </div>
+                <span class="amount-text money-value">${App.formatMoney(bal)}</span>
+              </div>`;
+            })
+            .join('')
+        : `<p class="card-sub">${I18N.t('noCustomerOrders')}</p>`;
+
+    const html = `
+      <div class="detail-section">
+        <div class="detail-kv-grid">
+          <div class="detail-kv"><span>${I18N.t('fieldName')}</span><strong>${App.escapeHtml(person.name)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('fieldPhone')}</span><strong>${App.escapeHtml(person.phone || '—')}</strong></div>
+          ${
+            type === 'customer'
+              ? `<div class="detail-kv"><span>${I18N.t('fieldAddress')}</span><strong>${App.escapeHtml(person.address || '—')}</strong></div>`
+              : `<div class="detail-kv"><span>${I18N.t('fieldSpecialty')}</span><strong>${App.escapeHtml(person.specialty || '—')}</strong></div>`
+          }
+          <div class="detail-kv"><span>${I18N.t('ordersCountLabel')}</span><strong>${linked.length}</strong></div>
+        </div>
+        ${person.notes ? `<p class="card-sub" style="margin-top:8px;">${App.escapeHtml(person.notes)}</p>` : ''}
+      </div>
+
+      ${
+        type === 'customer' && (measurementEntries || measurements.dupattaNotes)
+          ? `<div class="detail-section">
+              <h4 class="detail-section-title">${I18N.t('orderMeasurementsTitle')}</h4>
+              <div class="detail-kv-grid">${measurementEntries}</div>
+              ${measurements.dupattaNotes ? `<p class="card-sub" style="margin-top:8px;"><strong>${I18N.t('mDupattaNotes')}:</strong> ${App.escapeHtml(measurements.dupattaNotes)}</p>` : ''}
+            </div>`
+          : ''
+      }
+
+      <div class="detail-section">
+        <h4 class="detail-section-title">${I18N.t('linkedOrdersTitle')} (${linked.length})</h4>
+        ${ordersHtml}
+      </div>
+
+      <div class="form-stack">
+        ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('whatsapp')}</a>` : ''}
+        ${type === 'customer' ? `<button type="button" id="pd-new-order" class="btn btn-primary">+ ${I18N.t('newOrderForCustomer')}</button>` : ''}
+        <div class="form-actions">
+          <button type="button" id="pd-edit" class="btn btn-outline">${I18N.t('edit')}</button>
+          <button type="button" id="pd-delete" class="btn btn-danger">${I18N.t('delete')}</button>
+        </div>
+      </div>`;
+
+    App.openModal(person.name, html, (body) => {
+      body.querySelectorAll('[data-jump-order]').forEach((row) => {
+        row.addEventListener('click', () => {
+          if (window.CarnationOrders) {
+            window.CarnationOrders.openOrderDetail(row.dataset.jumpOrder);
+          }
+        });
+      });
+
+      const newOrderBtn = body.querySelector('#pd-new-order');
+      if (newOrderBtn) {
+        newOrderBtn.addEventListener('click', () => {
+          if (window.CarnationOrders) {
+            window.CarnationOrders.openOrderForm({ prefillCustomerId: person.id });
+          }
+        });
+      }
+
+      body.querySelector('#pd-edit').addEventListener('click', () => {
+        openPersonForm(type, person);
+      });
+
+      body.querySelector('#pd-delete').addEventListener('click', async () => {
+        if (!window.confirm(I18N.t('confirmDelete'))) return;
+        await DB.delete(store, person.id);
+        App.closeModal();
+        App.showToast(I18N.t('deletedOk'));
+        await App.refreshAll();
+      });
+    });
+  }
+
+  function cap(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'New';
+  }
+
+  function wireCardClicks(container) {
+    container.querySelectorAll('[data-open-person]').forEach((card) => {
+      card.addEventListener('click', () => {
+        openPersonDetail(card.dataset.openPerson, card.dataset.personId);
+      });
+    });
+    container.querySelectorAll('[data-new-order-for]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.CarnationOrders) {
+          window.CarnationOrders.openOrderForm({ prefillCustomerId: btn.dataset.newOrderFor });
+        }
+      });
+    });
+  }
+
+  async function render() {
+    const custEl = document.getElementById('customers-list');
+    const karEl = document.getElementById('karigars-list');
+    const talEl = document.getElementById('tailors-list');
+    if (!custEl || !karEl || !talEl) return;
+
+    const [customers, artisans, tailors, orders] = await Promise.all([
+      DB.getAll('customers'),
+      DB.getAll('artisans'),
+      DB.getAll('tailors'),
+      DB.getAll('orders')
+    ]);
+
+    const cBadge = document.getElementById('count-customers');
+    const kBadge = document.getElementById('count-karigars');
+    const tBadge = document.getElementById('count-tailors');
+    if (cBadge) cBadge.textContent = String(customers.length);
+    if (kBadge) kBadge.textContent = String(artisans.length);
+    if (tBadge) tBadge.textContent = String(tailors.length);
+
+    const cQuery = (document.getElementById('customers-search')?.value || '').trim().toLowerCase();
+    const kQuery = (document.getElementById('karigars-search')?.value || '').trim().toLowerCase();
+    const tQuery = (document.getElementById('tailors-search')?.value || '').trim().toLowerCase();
+
+    const fCust = customers
+      .filter((p) => !cQuery || `${p.name} ${p.phone || ''} ${p.address || ''}`.toLowerCase().includes(cQuery))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const fKar = artisans
+      .filter((p) => !kQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''}`.toLowerCase().includes(kQuery))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const fTal = tailors
+      .filter((p) => !tQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''}`.toLowerCase().includes(tQuery))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+    custEl.innerHTML = fCust.length
+      ? fCust.map((p) => buildPersonCard('customer', p, orders.filter((o) => o && o.customerId === p.id))).join('')
+      : renderEmptyState('noCustomersTitle', 'noCustomersDesc');
+
+    karEl.innerHTML = fKar.length
+      ? fKar.map((p) => buildPersonCard('karigar', p, orders.filter((o) => o && o.karigarId === p.id))).join('')
+      : renderEmptyState('noKarigarsTitle', 'noKarigarsDesc');
+
+    talEl.innerHTML = fTal.length
+      ? fTal.map((p) => buildPersonCard('tailor', p, orders.filter((o) => o && o.tailorId === p.id))).join('')
+      : renderEmptyState('noTailorsTitle', 'noTailorsDesc');
+
+    wireCardClicks(custEl);
+    wireCardClicks(karEl);
+    wireCardClicks(talEl);
+  }
+
+  function bindStaticControls() {
+    document.getElementById('btn-add-customer')?.addEventListener('click', () => openPersonForm('customer'));
+    document.getElementById('btn-add-karigar')?.addEventListener('click', () => openPersonForm('karigar'));
+    document.getElementById('btn-add-tailor')?.addEventListener('click', () => openPersonForm('tailor'));
+    document.getElementById('customers-search')?.addEventListener('input', render);
+    document.getElementById('karigars-search')?.addEventListener('input', render);
+    document.getElementById('tailors-search')?.addEventListener('input', render);
+  }
+
+  document.addEventListener('DOMContentLoaded', bindStaticControls);
+
+  window.CarnationPeople = {
+    MEASUREMENT_FIELDS,
+    render,
+    openPersonForm,
+    openCustomerForm: (existing, onSaved) => openPersonForm('customer', existing, onSaved),
+    openPersonDetail,
+    renderMeasurementInputs,
+    collectMeasurements
+  };
+})();

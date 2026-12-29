@@ -4,6 +4,21 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.1.0] — 2026-12-29 (Phase 2: People, Design Library, Orders & Sticky Header/Stats)
+### Added
+- **People Module (`js/people.js`):** Full CRUD for **Customers** (with saved garment measurements & WhatsApp button), **Karigars**, and **Tailors** — tapping any person shows all linked orders and balances.
+- **Design Library (`js/designs.js`):** Save signature designs with compressed photos stored in IndexedDB, pre-costing estimates, and 1-tap **"Use in Order"** action.
+- **Orders Core (`js/orders.js`):** Full Order creation/edit (`CRN-0001` auto-numbering), clickable 6-stage pipeline filter (`New` → `Fabric` → `Karigar` → `Tailor` → `Ready` → `Delivered`), **auto-fill saved measurements** when picking a customer, **auto-fill design photo/price** when picking a design, inline quick-add customer `+`, overdue indicator, and 1-tap stage switcher in Order Detail view.
+- **Reusable Bottom-Sheet Modal & Shared App API (`window.CarnationApp`):** Added image compression (`compressImage`), `escapeHtml`, `formatMoney`, `openModal`/`closeModal`, and `refreshAll()`.
+- **Prominent `+ New Order` Quick Action** on the Dashboard.
+
+### Changed
+- **Embossed Sticky Top Header:** Upgraded `.app-header` and `.icon-btn` with velvet gradient, gold bottom border, inner bevel, and elevation shadow.
+- **Sticky Dashboard 4-Card Bar:** Made `.stats-grid` stay pinned right below the top bar while scrolling, smoothly compacting (`.is-stuck`) so lower cards glide cleanly underneath. Changed `overflow-x: hidden` to `overflow-x: clip` for reliable mobile sticky behavior.
+- Bumped Service Worker cache to `carnation-v1.1.0` and precached `people.js`, `designs.js`, and `orders.js`.
+
+---
+
 ## [v1.0.3] — 2026-12-29 (Luxury Dark Dashboard, Drawer & Gestures)
 ### Added
 - **Hamburger Menu Drawer:** Added slide-out navigation drawer with all 5 tabs, quick Dark/Light theme toggle, Urdu/EN language switch, Privacy toggle, JSON backup shortcut, and version footer.

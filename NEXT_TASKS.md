@@ -18,21 +18,21 @@
 
 ---
 
-## Phase 2 — People, Design Library & Orders Core
-- [ ] Build **People** module (`js/people.js`):
-  - [ ] Customers CRUD (name, phone/WhatsApp, address, saved garment measurements)
-  - [ ] Karigars CRUD (name, phone, craft specialty: Zardozi, Adda, Paint, etc.)
-  - [ ] Tailors CRUD (name, phone, specialty/notes)
-  - [ ] Person profile view showing linked orders & pending balance
-- [ ] Build **Design Library** inside Khata & Designs (`js/designs.js`):
-  - [ ] Add/edit/delete designs with compressed photo (stored in IndexedDB)
-  - [ ] Store default garment type, craft, fabric & pre-costing estimate
-- [ ] Build **Orders Core** (`js/orders.js`):
-  - [ ] `+ New Order` form (auto-numbered, e.g., `CRN-0001`)
-  - [ ] Auto-fill saved measurements when selecting a Customer
-  - [ ] Auto-fill photo & estimate when selecting a Design
-  - [ ] 6-stage pipeline filter & quick status advancement (`New` → `Fabric` → `Karigar` → `Tailor` → `Ready` → `Delivered`)
-  - [ ] Assign Karigar, Tailor, deadlines, fabric & vendor notes, total/advance/balance
+## Phase 2 — People, Design Library & Orders Core (`v1.1.0`)
+- [x] Build **People** module (`js/people.js`):
+  - [x] Customers CRUD (name, phone/WhatsApp, address, saved garment measurements)
+  - [x] Karigars CRUD (name, phone, craft specialty: Zardozi, Adda, Paint, etc.)
+  - [x] Tailors CRUD (name, phone, specialty/notes)
+  - [x] Person profile view showing linked orders & pending balance
+- [x] Build **Design Library** inside Khata & Designs (`js/designs.js`):
+  - [x] Add/edit/delete designs with compressed photo (stored in IndexedDB)
+  - [x] Store default garment type, craft, fabric & pre-costing estimate
+- [x] Build **Orders Core** (`js/orders.js`):
+  - [x] `+ New Order` form (auto-numbered, e.g., `CRN-0001`)
+  - [x] Auto-fill saved measurements when selecting a Customer
+  - [x] Auto-fill photo & estimate when selecting a Design
+  - [x] 6-stage pipeline filter & quick status advancement (`New` → `Fabric` → `Karigar` → `Tailor` → `Ready` → `Delivered`)
+  - [x] Assign Karigar, Tailor, deadlines, fabric & vendor notes, total/advance/balance
 - [ ] Master data quick lists in Settings (Garment types, Crafts, Fabrics, Trims)
 
 ---
@@ -75,3 +75,4 @@
 - [x] `v1.0.1` — موبائل Chrome پر Light mode کے لیے `color-scheme` فکس شامل کر دیا گیا۔
 - [x] `v1.0.2` — ڈیش بورڈ سے اضافی "Welcome Carnation" بینر مکمل ہٹا دیا گیا تاکہ 4 کارڈز سیدھا اوپر نظر آئیں۔
 - [x] `v1.0.3` — ڈارک تھیم کو ڈیفالٹ بنا دیا گیا، ڈیش بورڈ کے 4 کارڈز بڑے اور ایمبوزڈ کر دیے گئے، ہیم برگر مینیو ڈراؤر، فلوٹنگ بیک اور اسکرول-ٹو-ٹاپ بٹنز، اور سوائپ جیسچرز شامل کر دیے گئے۔
+- [x] `v1.1.0` — اوپر والی ہیڈر لائن کو مزید ایمبوز کر دیا گیا اور ڈیش بورڈ کے 4 کارڈز کو اسکرول کرنے پر بھی اوپر **اسٹکی (Sticky)** رکھ کر ہلکا کمپیکٹ کر دیا گیا۔
