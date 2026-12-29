@@ -25,7 +25,12 @@
     const d = existing || {};
     const code = isEdit ? (d.code || '') : await nextDesignCode();
     const excludeId = isEdit ? d.id : null;
-    const preloadedDesigns = (await DB.getAll('designs')).filter((x) => x && x.id !== excludeId);
+    const [allDesigns, allOrders] = await Promise.all([
+      DB.getAll('designs'),
+      isEdit ? DB.getAll('orders') : Promise.resolve([])
+    ]);
+    const preloadedDesigns = allDesigns.filter((x) => x && x.id !== excludeId);
+    const linkedOrders = isEdit ? allOrders.filter((o) => o && o.designId === d.id) : [];
     let currentPhoto = d.photo || '';
 
     const html = `
@@ -168,6 +173,15 @@
           <label class="form-label" for="df-notes">${I18N.t('fieldNotes')}</label>
           <textarea id="df-notes" name="notes" class="form-textarea">${App.escapeHtml(d.notes || '')}</textarea>
         </div>
+
+        ${
+          linkedOrders.length > 0
+            ? `<label class="checkbox-row">
+                <input type="checkbox" name="syncLinkedOrders" checked>
+                <span>${I18N.t('syncDesignToOrders')} (${linkedOrders.length})</span>
+              </label>`
+            : ''
+        }
 
         <div class="form-actions">
           <button type="button" class="btn btn-outline" id="df-cancel">${I18N.t('cancel')}</button>
@@ -313,6 +327,25 @@
           };
 
           await DB.put('designs', record);
+
+          if (isEdit && linkedOrders.length > 0 && form.querySelector('[name="syncLinkedOrders"]')?.checked) {
+            for (const ord of linkedOrders) {
+              ord.designName = record.name;
+              if (
+                d.garmentType &&
+                record.garmentType &&
+                App.normalizeText(ord.garmentType) === App.normalizeText(d.garmentType)
+              ) {
+                ord.garmentType = record.garmentType;
+              }
+              if (window.CarnationFabric) {
+                ord.customizations = window.CarnationFabric.computeCustomizations(record, ord);
+              }
+              ord.updatedAt = new Date().toISOString();
+              await DB.put('orders', ord);
+            }
+          }
+
           App.closeModal();
           App.showToast(I18N.t('savedOk'));
           await App.refreshAll();

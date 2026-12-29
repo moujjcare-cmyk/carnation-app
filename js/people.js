@@ -354,11 +354,17 @@
             .map((o) => {
               const rb = roleBalance(o);
               const bal = Math.max(0, rb.agreed - rb.paid);
+              const roleDate =
+                type === 'karigar'
+                  ? (o.karigarDeadline || o.deliveryDate || '')
+                  : type === 'tailor'
+                    ? (o.tailorDeadline || o.deliveryDate || '')
+                    : (o.deliveryDate || '');
               return `
               <div class="linked-order-row" data-jump-order="${App.escapeHtml(o.id)}">
                 <div>
                   <strong>${App.escapeHtml(o.orderCode || '')} — ${App.escapeHtml(o.designName || o.garmentType || '')}</strong>
-                  <div class="card-sub">${I18N.t(`stage${cap(o.status || 'new')}`)} ${o.deliveryDate ? `• ${App.escapeHtml(o.deliveryDate)}` : ''}</div>
+                  <div class="card-sub">${I18N.t(`stage${cap(o.status || 'new')}`)} ${roleDate ? `• ${App.escapeHtml(roleDate)}` : ''}</div>
                 </div>
                 <span class="amount-text money-value">${App.formatMoney(bal)}</span>
               </div>`;

@@ -4,6 +4,15 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.5.1] — 2026-12-29 (Quick Fix: Design-to-Order Sync, Role Deadlines & Card Wrap)
+### Fixed
+- **Sync Edited Design Name to Linked Orders (`js/designs.js`):** Editing a Design linked to orders now shows a checked-by-default `"Also update design name on linked orders (N)"` option. Saving updates `designName` (and matching `garmentType`) and recomputes `customizations` on all linked orders automatically.
+- **Role-Specific Deadlines in Person Profiles (`js/people.js`):** Karigar profiles now show `karigarDeadline` (e.g., `2027-01-15`) and Tailor profiles show `tailorDeadline` (e.g., `2027-01-18`) instead of always displaying the Customer delivery date (`2027-01-31`).
+- **Design Card Text Wrap (`css/style.css`):** Added `overflow-wrap: break-word` and cleaner line-height on `.design-card-title` / `.design-card-meta` so longer labels wrap cleanly on 2-column mobile cards.
+- Bumped Service Worker cache to `carnation-v1.5.1`.
+
+---
+
 ## [v1.5.0] — 2026-12-29 (Phase 4B: Auto-Linked Khata, Working Capital Cashbox, Color-Coded Payment History, Slip Proof & Delivery Alerts)
 ### Added
 - **Auto-Linked Khata & Working Capital Cashbox (`js/khata.js`):**
