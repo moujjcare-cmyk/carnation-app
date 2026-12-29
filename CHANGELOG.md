@@ -4,6 +4,23 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.5.0] — 2026-12-29 (Phase 4B: Auto-Linked Khata, Working Capital Cashbox, Color-Coded Payment History, Slip Proof & Delivery Alerts)
+### Added
+- **Auto-Linked Khata & Working Capital Cashbox (`js/khata.js`):**
+  - Full Khata tab replacing placeholder: **Live Cash in Hand** (`Opening Capital + Total In − Total Out`), 4 color-coded KPI balance cards (**Customer Receivable**, **Karigar Payable**, **Tailor Payable**, **Fabric Due**), search, party filter chips, and **+ Record Payment / Expense** modal supporting Order-linked payments, General Expenses, and Capital Top-Ups.
+  - Idempotent **legacy reconciliation** (`ensureOrderLedgerSynced`): existing order payments (`CRN-0001`, etc.) auto-seed into `ledger` with zero double-counting.
+  - **Payment Method tracking** (`Cash`, `JazzCash`, `EasyPaisa`, `Bank Transfer`, `Other`) and **Order Work Stage at Payment** snapshot saved on every transaction.
+  - **1-tap WhatsApp Payment Receipts** with role-safe totals (Customer receipt includes current Work Stage; Karigar/Tailor receipts exclude customer info & selling price).
+- **Color-Coded Financial Rows (`js/orders.js`, `css/style.css`):** Distinct accent bars & soft tints differentiate **Customer (Emerald)**, **Fabric (Sky Blue)**, **Karigar (Gold)**, **Tailor (Plum)**, **Expense (Rose)**, and **Capital (Teal)** across Order Detail, Khata, and Person Profiles.
+- **Role-Safe Payment Proof & Stage on All 3 Slips (`js/slips.js`):**
+  - **Customer Slip** now includes **Current Work Stage** and customer's own payment history with method (`JazzCash`, `Bank`, etc.).
+  - **Karigar & Tailor Slips** now include ONLY their own **Rate / Paid So Far / Remaining Due** + their own payment history with method (strictly zero cross-party or selling-price leakage).
+- **Person Profile Balances & Payment Log (`js/people.js`):** Shows accurate per-role Agreed / Paid / Remaining summary and recent payment history for every Customer, Karigar, and Tailor.
+- **Dashboard Live Cashbox Bar & 7-Day Delivery Alerts (`index.html`, `js/app.js`):** Shows Live Cash in Hand (honoring Privacy mode) and upcoming/overdue deadlines (`deliveryDate`, `karigarDeadline`, `tailorDeadline`) tapping straight into the Order.
+- Bumped Service Worker cache to `carnation-v1.5.0` and precached `js/khata.js`.
+
+---
+
 ## [v1.4.1] — 2026-12-29 (Phase 4A Mobile UX Polish)
 ### Fixed & Improved
 - **Prominent Customer Advance & 1-Tap Quick Payments (`js/orders.js`):** Moved **Total Price**, **Customer Advance Received**, and the live **Cost / Balance / Profit** bar right up to the top of the Order Form in a gold-bordered highlight box. Added a 1-tap **`Update Advances`** button inside Order Detail Financial Summary to update Customer Advance, Fabric Paid, Karigar Advance, and Tailor Advance in seconds without scrolling the full Edit Order form.

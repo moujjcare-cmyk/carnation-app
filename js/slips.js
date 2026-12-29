@@ -35,8 +35,59 @@
       </div>`;
   }
 
+  function formatStage(s) {
+    if (window.CarnationKhata && typeof window.CarnationKhata.stageLabel === 'function') {
+      return window.CarnationKhata.stageLabel(s);
+    }
+    const map = {
+      new: 'stageNew',
+      fabric: 'stageFabric',
+      karigar: 'stageKarigar',
+      tailor: 'stageTailor',
+      ready: 'stageReady',
+      delivered: 'stageDelivered'
+    };
+    return I18N.t(map[s] || 'stageNew');
+  }
+
+  function formatMethod(m) {
+    if (window.CarnationKhata && typeof window.CarnationKhata.methodLabel === 'function') {
+      return window.CarnationKhata.methodLabel(m);
+    }
+    const map = {
+      cash: 'methodCash',
+      jazzcash: 'methodJazzCash',
+      easypaisa: 'methodEasyPaisa',
+      bank: 'methodBank',
+      other: 'methodOther'
+    };
+    return I18N.t(map[m] || 'methodCash');
+  }
+
+  function buildRolePayments(payments, role) {
+    if (!Array.isArray(payments) || !payments.length) return [];
+    return payments
+      .filter((p) => p && p.partyType === role && Number(p.amount) > 0)
+      .slice()
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''))
+      .map((p) => ({
+        date: p.date || '',
+        amount: App.formatMoney(p.amount),
+        method: formatMethod(p.method),
+        stage: role === 'customer' && p.stageAtPayment ? formatStage(p.stageAtPayment) : '',
+        note: p.note || ''
+      }));
+  }
+
+  function formatPaymentLine(p) {
+    const stagePart = p.stage ? ` • ${p.stage}` : '';
+    const notePart = p.note ? ` — ${p.note}` : '';
+    return `${p.date || '—'} — ${p.amount} (${p.method}${stagePart})${notePart}`;
+  }
+
   function buildSlipData(role, context) {
     const { order, customer, karigar, tailor } = context;
+    const payments = Array.isArray(context.payments) ? context.payments : [];
     const diary = Array.isArray(order.diary) ? order.diary : [];
     const total = Number(order.totalAmount) || 0;
     const advance = Number(order.advanceAmount) || 0;
@@ -89,6 +140,7 @@
         targetPhone: customer ? App.formatWaPhone(customer.phone) : '',
         fields: [
           { label: I18N.t('customerLabel'), value: customer ? customer.name : '—' },
+          { label: I18N.t('orderStageLabel'), value: formatStage(order.status || 'new') },
           { label: I18N.t('orderDeliveryDateLabel'), value: order.deliveryDate || '—' },
           { label: I18N.t('orderDesignNameLabel'), value: order.designName || '—' },
           { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
@@ -101,6 +153,7 @@
         dupattaNotes: '',
         customizations,
         fabricSummary,
+        rolePayments: buildRolePayments(payments, 'customer'),
         instructions,
         photos: order.photo ? [order.photo] : []
       };
@@ -116,27 +169,36 @@
           if (e.photo) photos.push(e.photo);
         }
       });
+      const kFields = [
+        { label: I18N.t('orderDesignNameLabel'), value: order.designName || '—' },
+        { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
+        { label: I18N.t('orderColorLabel'), value: order.color || '—' },
+        { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
+        { label: I18N.t('slipDeadline'), value: order.karigarDeadline || order.deliveryDate || '—' }
+      ];
+      const karRate = Number(order.karigarRate) || 0;
+      const karAdv = Number(order.karigarAdvance) || 0;
+      if (karRate > 0 || karAdv > 0) {
+        kFields.push({ label: I18N.t('orderKarigarRateLabel'), value: App.formatMoney(karRate) });
+        kFields.push({ label: I18N.t('slipPaidSoFar'), value: App.formatMoney(karAdv) });
+        kFields.push({ label: I18N.t('slipRemainingDue'), value: App.formatMoney(Math.max(0, karRate - karAdv)) });
+      }
       return {
         headerTitle: I18N.t('slipKarigarHeader'),
         privacyNote: I18N.t('slipPrivacyNoteKarigar'),
         targetPhone: karigar ? App.formatWaPhone(karigar.phone) : '',
-        fields: [
-          { label: I18N.t('orderDesignNameLabel'), value: order.designName || '—' },
-          { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
-          { label: I18N.t('orderColorLabel'), value: order.color || '—' },
-          { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
-          { label: I18N.t('slipDeadline'), value: order.karigarDeadline || order.deliveryDate || '—' }
-        ],
+        fields: kFields,
         measurements: [],
         dupattaNotes: '',
         customizations,
         fabricSummary,
+        rolePayments: buildRolePayments(payments, 'karigar'),
         instructions,
         photos
       };
     }
 
-    // Tailor Slip — Strict privacy: NO customer phone, NO selling price/advance/balance, NO karigar rate, NO fabric rates/vendors
+    // Tailor Slip — Strict privacy: NO customer name/phone, NO selling price/advance/balance, NO karigar rate, NO fabric rates/vendors
     const People = window.CarnationPeople;
     const mObj = order.measurements || {};
     const measurements = People
@@ -155,20 +217,30 @@
       }
     });
 
+    const tFields = [
+      { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
+      { label: I18N.t('orderColorLabel'), value: order.color || '—' },
+      { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
+      { label: I18N.t('slipDeadline'), value: order.tailorDeadline || order.deliveryDate || '—' }
+    ];
+    const talRate = Number(order.tailorRate) || 0;
+    const talAdv = Number(order.tailorAdvance) || 0;
+    if (talRate > 0 || talAdv > 0) {
+      tFields.push({ label: I18N.t('orderTailorRateLabel'), value: App.formatMoney(talRate) });
+      tFields.push({ label: I18N.t('slipPaidSoFar'), value: App.formatMoney(talAdv) });
+      tFields.push({ label: I18N.t('slipRemainingDue'), value: App.formatMoney(Math.max(0, talRate - talAdv)) });
+    }
+
     return {
       headerTitle: I18N.t('slipTailorHeader'),
       privacyNote: I18N.t('slipPrivacyNoteTailor'),
       targetPhone: tailor ? App.formatWaPhone(tailor.phone) : '',
-      fields: [
-        { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
-        { label: I18N.t('orderColorLabel'), value: order.color || '—' },
-        { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
-        { label: I18N.t('slipDeadline'), value: order.tailorDeadline || order.deliveryDate || '—' }
-      ],
+      fields: tFields,
       measurements,
       dupattaNotes: mObj.dupattaNotes || '',
       customizations,
       fabricSummary,
+      rolePayments: buildRolePayments(payments, 'tailor'),
       instructions,
       photos
     };
@@ -189,6 +261,14 @@
     data.fields.forEach((f) => {
       lines.push(`• *${f.label}:* ${f.value}`);
     });
+
+    if (Array.isArray(data.rolePayments) && data.rolePayments.length) {
+      lines.push('');
+      lines.push(`*${I18N.t('slipPaymentHistoryTitle')}:*`);
+      data.rolePayments.forEach((p) => {
+        lines.push(`• ${formatPaymentLine(p)}`);
+      });
+    }
 
     if (Array.isArray(data.customizations) && data.customizations.length) {
       lines.push('');
@@ -254,6 +334,15 @@
         <div class="slip-kv-grid">
           ${data.fields.map((f) => `<div class="slip-kv"><span>${App.escapeHtml(f.label)}</span><strong>${App.escapeHtml(f.value)}</strong></div>`).join('')}
         </div>
+
+        ${
+          Array.isArray(data.rolePayments) && data.rolePayments.length
+            ? `<div class="slip-section">
+                <h5>${I18N.t('slipPaymentHistoryTitle')}</h5>
+                <ul class="slip-notes-list">${data.rolePayments.map((p) => `<li>${App.escapeHtml(formatPaymentLine(p))}</li>`).join('')}</ul>
+              </div>`
+            : ''
+        }
 
         ${
           Array.isArray(data.customizations) && data.customizations.length

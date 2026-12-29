@@ -77,6 +77,7 @@ carnation-app/
 │   ├── app.js          # App controller (tabs, theme, privacy, working capital, backup, SW)
 │   ├── masterdata.js   # Pre-fed smart combos with inline Add/Edit/Delete
 │   ├── fabric.js       # Garment yardage calculator & Master Design customization diff
+│   ├── khata.js        # Auto-Linked Khata, Working Capital Cashbox & Payment History
 │   ├── people.js       # Customers, Karigars & Tailors CRUD
 │   ├── designs.js      # Master Design Blueprint Library
 │   ├── diary.js        # Order Instructions & Diary Timeline
@@ -95,7 +96,7 @@ carnation-app/
 ### Technical Rules
 - **NO root-relative paths** (`/`): Every URL/asset path must be relative (`./...`) so GitHub Pages (`/carnation-app/`) works seamlessly online and offline.
 - **No `localStorage` for heavy data or photos:** Always use `IndexedDB` (`CarnationDB`).
-- **Keep files modular:** Future phases add focused modules (e.g., `js/khata.js`, `js/compare.js`) rather than bloating one giant file.
+- **Keep files modular:** Future phases add focused modules (e.g., `js/compare.js`) rather than bloating one giant file.
 
 ---
 
@@ -117,5 +118,5 @@ carnation-app/
 - **UI/UX Style (v1.0.3):** Default **Dark Theme** (Light mode optional in Settings/Drawer), restrained velvet-burgundy & champagne-gold palette, larger embossed Dashboard stat cards, Hamburger slide-out drawer, floating Back + Scroll-to-Top buttons, Android Back (`popstate`) support, and horizontal swipe gestures.
 - **Fabric Breakdown Calculator (v1.4.0 / 4A):** Every garment type has editable approximate yardage presets (`Anarkali`, `Lehenga`, `Maxi/Pishwas`, `Sharara/Gharara`, `Shalwar Kameez`, `Saree`, `Kaftan`, `Sherwani`, `Waistcoat`). Piece-by-piece `qty × rate` automatically feeds `fabricCost`, `Total Cost`, and `Est. Profit`.
 - **Master Design Blueprint & Customization Diff (v1.4.0 / 4A):** Designs store a reusable recipe (default color, lead time, fabric recipe, estimated fabric/karigar/tailor costs). Creating an order clones the recipe without altering the master design, and automatically computes and highlights **Customizations from Master Design** (color, garment, fabric, yardage, plus custom notes). Non-price customizations and qty-only fabric breakdowns appear on Karigar/Tailor slips.
-- **Two-Sided Order Payments & Working Capital (v1.4.0 / 4A → 4B):** Orders track Customer Advance Received separately from Fabric Paid, Karigar Advance, and Tailor Advance. **Working Capital / Opening Cash** is stored in `meta.workingCapital` (Settings card in `4A`) and will automatically feed the live cashbox balance inside the Auto-Linked Khata (`4B`).
+- **Auto-Linked Khata, Cashbox, Payment Methods & Work Stage Proof (v1.5.0 / 4B):** Every payment (Customer In, Fabric Out, Karigar Out, Tailor Out, Expense, Capital Top-Up) is recorded in `ledger` with **Payment Method** (`Cash / JazzCash / EasyPaisa / Bank / Other`), date, note, and **Order Work Stage at Payment**. Existing order totals auto-reconcile idempotently. Distinct color coding separates Customer (Emerald), Fabric (Sky Blue), Karigar (Gold), and Tailor (Plum). Each of the 3 slips displays ONLY that role's own payment summary & method proof (with Customer Slip showing current Work Stage). Dashboard shows live Cash in Hand & next-7-day/overdue delivery alerts.
 - **Dedicated Comparison & Rate Book System (Planned 4C):** Standalone 3-tab module comparing **Fabric & Market Rates** (lowest rate highlighted), **Karigars** (avg rate, completed orders, timeliness, notes), and **Tailors** — populated automatically from order history plus optional manual market quotes.

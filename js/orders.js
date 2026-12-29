@@ -714,6 +714,17 @@
 
           await DB.put('orders', record);
 
+          if (window.CarnationKhata) {
+            const cObj = customers.find((c) => c.id === customerId);
+            const kObj = artisans.find((k) => k.id === record.karigarId);
+            const tObj = tailors.find((t) => t.id === record.tailorId);
+            await window.CarnationKhata.syncOrderEditToLedger(record, {
+              customerName: cObj ? cObj.name : '',
+              karigarName: kObj ? kObj.name : '',
+              tailorName: tObj ? tObj.name : ''
+            });
+          }
+
           if (!isEdit && generatedNum) {
             await DB.setMeta('lastOrderNum', generatedNum);
           }
@@ -742,14 +753,19 @@
   }
 
   async function openOrderDetail(orderId) {
-    const [order, customers, artisans, tailors] = await Promise.all([
+    if (window.CarnationKhata) {
+      await window.CarnationKhata.ensureOrderLedgerSynced();
+    }
+    const [order, customers, artisans, tailors, allLedger] = await Promise.all([
       DB.get('orders', orderId),
       DB.getAll('customers'),
       DB.getAll('artisans'),
-      DB.getAll('tailors')
+      DB.getAll('tailors'),
+      DB.getAll('ledger')
     ]);
     if (!order) return;
 
+    const orderPayments = allLedger.filter((t) => t && t.orderId === order.id);
     const customer = customers.find((c) => c.id === order.customerId);
     const karigar = artisans.find((k) => k.id === order.karigarId);
     const tailor = tailors.find((t) => t.id === order.tailorId);
@@ -840,9 +856,9 @@
       <div class="detail-section">
         <div class="card-header-row" style="margin-bottom:8px;">
           <h4 class="detail-section-title" style="margin:0;">${I18N.t('financeSummaryTitle')}</h4>
-          <button type="button" id="od-quick-payments" class="btn btn-gold btn-sm">${I18N.t('quickUpdatePaymentsBtn')}</button>
+          <button type="button" id="od-quick-payments" class="btn btn-gold btn-sm">+ ${I18N.t('recordPaymentBtn')}</button>
         </div>
-        <div class="finance-split-card">
+        <div class="finance-split-card party-customer">
           <div class="finance-split-label">${I18N.t('customerInflowTitle')}</div>
           <div class="detail-kv-grid">
             <div class="detail-kv"><span>${I18N.t('orderTotalLabel')}</span><strong class="money-value">${App.formatMoney(total)}</strong></div>
@@ -852,15 +868,15 @@
         </div>
         <div class="finance-split-card" style="margin-top:8px;">
           <div class="finance-split-label">${I18N.t('outgoingCostsTitle')}</div>
-          <div class="finance-out-row">
-            <span>${I18N.t('fabricCostLabel')}</span>
+          <div class="finance-out-row party-fabric">
+            <span>${I18N.t('partyFabric')}</span>
             <strong class="money-value">${App.formatMoney(fabricCost)} • ${I18N.t('paidShort')}: ${App.formatMoney(fabricPaid)} • ${I18N.t('dueShort')}: ${App.formatMoney(fabricDue)}</strong>
           </div>
-          <div class="finance-out-row">
+          <div class="finance-out-row party-karigar">
             <span>${I18N.t('orderKarigarLabel')}</span>
             <strong class="money-value">${App.formatMoney(karigarRate)} • ${I18N.t('paidShort')}: ${App.formatMoney(karigarAdv)} • ${I18N.t('dueShort')}: ${App.formatMoney(karigarDue)}</strong>
           </div>
-          <div class="finance-out-row">
+          <div class="finance-out-row party-tailor">
             <span>${I18N.t('orderTailorLabel')}</span>
             <strong class="money-value">${App.formatMoney(tailorRate)} • ${I18N.t('paidShort')}: ${App.formatMoney(tailorAdv)} • ${I18N.t('dueShort')}: ${App.formatMoney(tailorDue)}</strong>
           </div>
@@ -869,6 +885,7 @@
           <div class="detail-kv"><span>${I18N.t('totalCostLabel')}</span><strong class="money-value">${App.formatMoney(totalCost)}</strong></div>
           <div class="detail-kv"><span>${I18N.t('estProfitLabel')}</span><strong class="money-value" style="color:${profit >= 0 ? 'var(--success)' : '#E05263'};">${App.formatMoney(profit)}</strong></div>
         </div>
+        ${window.CarnationKhata ? window.CarnationKhata.renderOrderHistoryHtml(order, orderPayments) : ''}
       </div>
 
       ${
@@ -902,59 +919,27 @@
 
     App.openModal(order.orderCode || I18N.t('orderDetailTitle'), html, (body) => {
       if (window.CarnationSlips) {
-        window.CarnationSlips.mountButtons(body, { order, customer, karigar, tailor });
+        window.CarnationSlips.mountButtons(body, { order, customer, karigar, tailor, payments: orderPayments });
       }
       if (window.CarnationDiary) {
         window.CarnationDiary.mount(body, order, () => openOrderDetail(order.id));
       }
+      if (window.CarnationKhata) {
+        window.CarnationKhata.mountOrderHistory(body, order, { customer, karigar, tailor }, () => openOrderDetail(order.id));
+      }
 
       body.querySelector('#od-quick-payments')?.addEventListener('click', () => {
-        const qpHtml = `
-          <form id="qp-form" class="form-stack">
-            <div class="form-field">
-              <label class="form-label" for="qp-cust-adv">${I18N.t('orderAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${I18N.t('totalAmountShort')}: ${App.formatMoney(total)} • ${I18N.t('balanceShort')}: ${App.formatMoney(balance)})</span></label>
-              <input id="qp-cust-adv" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${advance > 0 ? advance : ''}">
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="qp-fab-paid">${I18N.t('fabricPaidLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(fabricCost)})</span></label>
-              <input id="qp-fab-paid" name="fabricPaid" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${fabricPaid > 0 ? fabricPaid : ''}">
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="qp-kar-adv">${I18N.t('karigarAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(karigarRate)})</span></label>
-              <input id="qp-kar-adv" name="karigarAdvance" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${karigarAdv > 0 ? karigarAdv : ''}">
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="qp-tal-adv">${I18N.t('tailorAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(tailorRate)})</span></label>
-              <input id="qp-tal-adv" name="tailorAdvance" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${tailorAdv > 0 ? tailorAdv : ''}">
-            </div>
-            <div class="form-actions">
-              <button type="button" class="btn btn-outline" id="qp-cancel">${I18N.t('cancel')}</button>
-              <button type="submit" class="btn btn-primary">${I18N.t('save')}</button>
-            </div>
-          </form>`;
-
-        App.openSubModal(I18N.t('quickPaymentsTitle'), qpHtml, (subBody) => {
-          subBody.querySelector('#qp-cancel')?.addEventListener('click', App.closeSubModal);
-          subBody.querySelector('#qp-form')?.addEventListener('submit', async (ev) => {
-            ev.preventDefault();
-            try {
-              const f = ev.target;
-              order.advanceAmount = Number(f.querySelector('[name="advanceAmount"]')?.value) || 0;
-              order.fabricPaid = Number(f.querySelector('[name="fabricPaid"]')?.value) || 0;
-              order.karigarAdvance = Number(f.querySelector('[name="karigarAdvance"]')?.value) || 0;
-              order.tailorAdvance = Number(f.querySelector('[name="tailorAdvance"]')?.value) || 0;
-              order.updatedAt = new Date().toISOString();
-              await DB.put('orders', order);
-              App.closeSubModal();
-              App.showToast(I18N.t('savedOk'));
-              await App.refreshAll();
-              openOrderDetail(order.id);
-            } catch (err) {
-              console.error('[Quick Payments Save Error]', err);
-              App.showToast(err && err.message ? err.message : 'Save failed', true);
-            }
+        if (window.CarnationKhata) {
+          window.CarnationKhata.openPaymentModal({
+            order,
+            customer,
+            karigar,
+            tailor,
+            defaultPartyType: 'customer',
+            useSubModal: true,
+            onSaved: () => openOrderDetail(order.id)
           });
-        });
+        }
       });
 
       body.querySelectorAll('[data-set-order-stage]').forEach((btn) => {
@@ -976,6 +961,9 @@
       body.querySelector('#od-delete').addEventListener('click', async () => {
         if (!window.confirm(I18N.t('confirmDelete'))) return;
         await DB.delete('orders', order.id);
+        if (window.CarnationKhata) {
+          await window.CarnationKhata.deleteOrderLedgerEntries(order.id);
+        }
         App.closeModal();
         App.showToast(I18N.t('deletedOk'));
         await App.refreshAll();

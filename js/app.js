@@ -328,8 +328,11 @@
 
   async function refreshDashboardAndStorage() {
     try {
-      const [orders, stats] = await Promise.all([
+      const [orders, customers, ledger, wc, stats] = await Promise.all([
         DB.getAll('orders'),
+        DB.getAll('customers'),
+        DB.getAll('ledger'),
+        DB.getMeta('workingCapital', null),
         DB.getStats()
       ]);
 
@@ -351,6 +354,88 @@
       if (elKarigar) elKarigar.textContent = String(withKarigar);
       if (elTailor) elTailor.textContent = String(withTailor);
       if (elBalance) elBalance.textContent = formatMoney(pendingBalance);
+
+      // Dashboard Live Cashbox
+      const elCash = document.getElementById('dash-live-cash');
+      if (elCash && window.CarnationKhata) {
+        const summary = window.CarnationKhata.computeCashboxSummary(wc, orders, ledger);
+        elCash.textContent = formatMoney(summary.liveCash);
+      }
+
+      // Dashboard Upcoming (7 days) & Overdue Delivery Alerts
+      const alertsList = document.getElementById('dashboard-alerts-list');
+      const alertsCount = document.getElementById('dash-alerts-count');
+      if (alertsList) {
+        const custMap = new Map(customers.map((c) => [c.id, c]));
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const dayMs = 86400000;
+        const alerts = [];
+
+        orders.forEach((o) => {
+          if (!o || o.status === 'delivered') return;
+          const checks = [
+            { date: o.deliveryDate, labelKey: 'orderDeliveryDateLabel' },
+            { date: o.karigarDeadline, labelKey: 'orderKarigarDeadlineLabel' },
+            { date: o.tailorDeadline, labelKey: 'orderTailorDeadlineLabel' }
+          ];
+          checks.forEach((chk) => {
+            if (!chk.date) return;
+            const parsed = new Date(`${chk.date}T00:00:00`).getTime();
+            if (Number.isNaN(parsed)) return;
+            const diffDays = Math.round((parsed - todayMidnight) / dayMs);
+            if (diffDays <= 7) {
+              alerts.push({
+                orderId: o.id,
+                orderCode: o.orderCode || '—',
+                title: custMap.get(o.customerId)?.name || o.designName || o.garmentType || '—',
+                date: chk.date,
+                labelKey: chk.labelKey,
+                diffDays
+              });
+            }
+          });
+        });
+
+        alerts.sort((a, b) => a.diffDays - b.diffDays);
+        if (alertsCount) alertsCount.textContent = String(alerts.length);
+
+        if (!alerts.length) {
+          alertsList.innerHTML = `<div class="alerts-all-good">${escapeHtml(I18N.t('dashAlertsAllGood'))}</div>`;
+        } else {
+          alertsList.innerHTML = alerts
+            .slice(0, 6)
+            .map((a) => {
+              let badgeClass = 'alert-badge-soon';
+              let badgeText = '';
+              if (a.diffDays < 0) {
+                badgeClass = 'alert-badge-overdue';
+                badgeText = `${I18N.t('overdueBadge')} (${Math.abs(a.diffDays)}d)`;
+              } else if (a.diffDays === 0) {
+                badgeClass = 'alert-badge-overdue';
+                badgeText = I18N.t('dashDueToday');
+              } else {
+                badgeText = `${I18N.t('dashDueInDays')} ${a.diffDays}d`;
+              }
+              return `
+                <div class="alert-row" data-alert-order="${escapeHtml(a.orderId)}" role="button" tabindex="0">
+                  <div class="alert-main">
+                    <strong>${escapeHtml(a.orderCode)} — ${escapeHtml(a.title)}</strong>
+                    <span>${escapeHtml(I18N.t(a.labelKey))} • ${escapeHtml(a.date)}</span>
+                  </div>
+                  <span class="badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+                </div>`;
+            })
+            .join('');
+          alertsList.querySelectorAll('[data-alert-order]').forEach((row) => {
+            row.addEventListener('click', () => {
+              if (window.CarnationOrders) {
+                window.CarnationOrders.openOrderDetail(row.dataset.alertOrder);
+              }
+            });
+          });
+        }
+      }
 
       const elTotal = document.getElementById('storage-total-records');
       const elUsage = document.getElementById('storage-usage-text');
@@ -386,6 +471,9 @@
     loadWorkingCapital();
     if (window.CarnationMaster && typeof window.CarnationMaster.renderSettingsCard === 'function') {
       window.CarnationMaster.renderSettingsCard();
+    }
+    if (window.CarnationKhata && typeof window.CarnationKhata.render === 'function') {
+      window.CarnationKhata.render();
     }
     if (window.CarnationPeople && typeof window.CarnationPeople.render === 'function') {
       window.CarnationPeople.render();
@@ -866,6 +954,9 @@
       applyPrivacy(savedPrivacy);
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
+      }
+      if (window.CarnationKhata && typeof window.CarnationKhata.ensureOrderLedgerSynced === 'function') {
+        await window.CarnationKhata.ensureOrderLedgerSynced();
       }
       await refreshAll();
     } catch (err) {

@@ -67,17 +67,18 @@
 
 ---
 
-## Phase 4B — Auto-Linked Khata, Working Capital Cashbox & Dashboard Alerts
-- [ ] Build **Auto-Linked Khata / Ledger** (`js/khata.js`):
-  - [ ] Cashbox summary: Opening Cash (Working Capital) + Customer Received − (Fabric Paid + Karigar/Tailor Paid + Manual Expenses) = **Live Cash in Hand**
-  - [ ] Customer advance & balance payments auto-synced with Orders
-  - [ ] Karigar, Tailor & Fabric/Vendor cost payouts (cash/credit due) auto-synced with Orders
-  - [ ] Summary views (Receivable, Payable, Net Profit) honoring Privacy mode
-  - [ ] Simple payment receipt share to WhatsApp
-- [ ] Upgrade **Dashboard**:
-  - [ ] Live counts (Active, With Karigar, With Tailor, Pending Balance)
-  - [ ] Upcoming deliveries (next 7 days) & overdue alerts
-  - [ ] Quick `+ New Order` floating/prominent button
+## Phase 4B — Auto-Linked Khata, Working Capital Cashbox & Dashboard Alerts (`v1.5.0`)
+- [x] Build **Auto-Linked Khata / Ledger** (`js/khata.js`):
+  - [x] Cashbox summary: Opening Cash (Working Capital) + Customer Received − (Fabric Paid + Karigar/Tailor Paid + Manual Expenses) = **Live Cash in Hand**
+  - [x] Customer advance & balance payments auto-synced with Orders (with Payment Method: Cash/JazzCash/EasyPaisa/Bank/Other & Work Stage at Payment)
+  - [x] Karigar, Tailor & Fabric/Vendor cost payouts (cash/credit due) auto-synced with Orders + idempotent legacy seed
+  - [x] Color-coded financial rows & summary views (Customer Emerald, Fabric Sky Blue, Karigar Gold, Tailor Plum) honoring Privacy mode
+  - [x] Simple payment receipt share to WhatsApp + role-safe own payment proof on all 3 Slips (`js/slips.js`)
+  - [x] Accurate per-role balance & payment history on Person Profiles (`js/people.js`)
+- [x] Upgrade **Dashboard**:
+  - [x] Live counts (Active, With Karigar, With Tailor, Pending Balance) + Cashbox bar
+  - [x] Upcoming deliveries (next 7 days) & overdue alerts (`deliveryDate`, `karigarDeadline`, `tailorDeadline`)
+  - [x] Quick `+ New Order` floating/prominent button
 - [ ] Full **Legacy JSON Import** (optional mapper for old `Carnation By Hina` v51 backup if needed)
 - [ ] End-to-end mobile & offline verification on GitHub Pages
 
@@ -106,6 +107,6 @@
 - [x] `v1.3.0` — **لائیو ٹائپ-اَہیڈ ڈپلیکیٹ الرٹ** (2-3 حروف یا فون کے 4 ہندسوں پر فوراً موجودہ ریکارڈ دکھائیں) تمام فارمز (کسٹمر، کاریگر، درزی، ڈیزائن، آرڈر، ماسٹر لسٹیں) میں شامل + مکمل **مرحلہ 3 (آرڈر ڈائری اور 3 الگ واٹس ایپ/پرنٹ پرچیاں)**۔
 - [x] `v1.4.0` — **مرحلہ 4A مکمل:** کپڑے کا **گز × ریٹ کیلکولیٹر** (گارمنٹ ٹیمپلیٹس کے ساتھ)، **ماسٹر ڈیزائن بلیو پرنٹ و تبدیلیوں کا موازنہ (Customization Diff)**، دو طرفہ ادائیگیاں (**کپڑا ادا / کاریگر ایڈوانس / درزی ایڈوانس**)، اور سیٹنگز میں **ورکنگ کیپیٹل / ابتدائی نقد بیلنس** شامل۔
 - [x] `v1.4.1` — **موبائل UI پالش:** کسٹمر ایڈوانس اور قیمت والا باکس فارم کے اوپر منتقل + آرڈر ڈیٹیل میں **1-ٹَیپ ایڈوانس/ادائیگی اپڈیٹ** بٹن، فیبرک کیلکولیٹر کا ڈبل ہیڈر ختم اور سمری بیج اوپر منتقل، وینڈر آٹو سنک + مختصر ڈراپ ڈاؤن لیبل، کاریگر/درزی کے 2-کالم گرڈ، اور `Lenhagh` جیسے املا پر بھی لہنگا پری سیٹ میچ۔
-- [ ] *(مرحلہ 4B میں شامل)* **ورکنگ کیپیٹل کیش باکس** (ابتدائی بیلنس + گاہک وصولیاں − ادائیگیاں = موجودہ کیش) اور مکمل آٹو لنک کھاتہ۔
+- [x] `v1.5.0` — **مرحلہ 4B مکمل:** **آٹو لنک کھاتہ و ورکنگ کیپیٹل کیش باکس** (`js/khata.js`)، **رنگ دار فنانشل قطاریں** (گاہک سبز، فیبرک نیلا، کاریگر گولڈ، درزی جامنی)، **ادائیگی کا ذریعہ (`Cash / JazzCash / EasyPaisa / Bank / Other`)** اور **ادائیگی کے وقت کام کا مرحلہ**، تینوں پرچیوں میں صرف متعلقہ پارٹی کا پیمنٹ ثبوت (مکمل رازداری کے ساتھ)، واٹس ایپ رسید، پروفائل بیلنس/ہسٹری، اور **ڈیش بورڈ ڈلیوری الرٹس**۔
 - [ ] *(مرحلہ 4C میں شامل)* **الگ کمپیریزن اور ریٹ بُک سسٹم** (کپڑا/مارکیٹ ریٹس، کاریگر کمپیریزن، درزی کمپیریزن)۔
 - [ ] *(مستقبل کا اختیاری خیال)* اگر صارف چاہے تو ڈیزائن تصویر اپلوڈ کرتے ہی AI سے خودکار تفصیل تجویز کرنے والا آن لائن آپشن۔

@@ -304,7 +304,14 @@
 
   async function openPersonDetail(type, id) {
     const store = STORE_MAP[type];
-    const [person, orders] = await Promise.all([DB.get(store, id), DB.getAll('orders')]);
+    if (window.CarnationKhata) {
+      await window.CarnationKhata.ensureOrderLedgerSynced();
+    }
+    const [person, orders, ledger] = await Promise.all([
+      DB.get(store, id),
+      DB.getAll('orders'),
+      DB.getAll('ledger')
+    ]);
     if (!person) return;
 
     const linked = orders.filter((o) => {
@@ -313,6 +320,26 @@
       if (type === 'karigar') return o.karigarId === id;
       return o.tailorId === id;
     });
+
+    const linkedIds = new Set(linked.map((o) => o.id));
+    let sumAgreed = 0;
+    let sumPaid = 0;
+    const roleBalance = (o) => {
+      if (type === 'karigar') return { agreed: Number(o.karigarRate) || 0, paid: Number(o.karigarAdvance) || 0 };
+      if (type === 'tailor') return { agreed: Number(o.tailorRate) || 0, paid: Number(o.tailorAdvance) || 0 };
+      return { agreed: Number(o.totalAmount) || 0, paid: Number(o.advanceAmount) || 0 };
+    };
+    linked.forEach((o) => {
+      const rb = roleBalance(o);
+      sumAgreed += rb.agreed;
+      sumPaid += rb.paid;
+    });
+    const sumDue = Math.max(0, sumAgreed - sumPaid);
+    const partyCss = type === 'karigar' ? 'party-karigar' : type === 'tailor' ? 'party-tailor' : 'party-customer';
+
+    const personPayments = (ledger || [])
+      .filter((tx) => tx && tx.partyType === type && (tx.partyId === id || (tx.orderId && linkedIds.has(tx.orderId))))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
 
     const waNum = App.formatWaPhone(person.phone);
     const measurements = person.measurements || {};
@@ -325,7 +352,8 @@
       linked.length > 0
         ? linked
             .map((o) => {
-              const bal = Math.max(0, (Number(o.totalAmount) || 0) - (Number(o.advanceAmount) || 0));
+              const rb = roleBalance(o);
+              const bal = Math.max(0, rb.agreed - rb.paid);
               return `
               <div class="linked-order-row" data-jump-order="${App.escapeHtml(o.id)}">
                 <div>
@@ -337,6 +365,37 @@
             })
             .join('')
         : `<p class="card-sub">${I18N.t('noCustomerOrders')}</p>`;
+
+    const paymentsHtml =
+      personPayments.length > 0 && window.CarnationKhata
+        ? `<div class="detail-section">
+            <h4 class="detail-section-title">${I18N.t('paymentHistoryTitle')} (${personPayments.length})</h4>
+            <div class="tx-stack">
+              ${personPayments
+                .slice(0, 12)
+                .map((tx) => {
+                  const meta = window.CarnationKhata.partyMeta(tx.partyType);
+                  const sign = meta.direction === 'in' ? '+' : '−';
+                  return `
+                    <div class="tx-row ${meta.cssClass}">
+                      <div class="tx-main">
+                        <div class="tx-top">
+                          <span class="tx-party-label">${tx.orderCode ? `<strong>${App.escapeHtml(tx.orderCode)}</strong>` : App.escapeHtml(I18N.t(meta.labelKey))}</span>
+                          <strong class="tx-amount money-value ${meta.direction === 'in' ? 'is-in' : 'is-out'}">${sign} ${App.formatMoney(tx.amount)}</strong>
+                        </div>
+                        <div class="tx-badges">
+                          <span class="method-pill">${App.escapeHtml(window.CarnationKhata.methodLabel(tx.method))}</span>
+                          ${tx.stageAtPayment ? `<span class="meta-tag">${App.escapeHtml(window.CarnationKhata.stageLabel(tx.stageAtPayment))}</span>` : ''}
+                          <span class="tx-date">${App.escapeHtml(tx.date || '')}</span>
+                        </div>
+                        ${tx.note ? `<div class="tx-note">${App.escapeHtml(tx.note)}</div>` : ''}
+                      </div>
+                    </div>`;
+                })
+                .join('')}
+            </div>
+          </div>`
+        : '';
 
     const html = `
       <div class="detail-section">
@@ -354,6 +413,19 @@
       </div>
 
       ${
+        sumAgreed > 0 || sumPaid > 0
+          ? `<div class="finance-split-card ${partyCss}" style="margin-bottom:12px;">
+              <div class="finance-split-label">${I18N.t('personFinanceSummary')}</div>
+              <div class="detail-kv-grid">
+                <div class="detail-kv"><span>${I18N.t('agreedShort')}</span><strong class="money-value">${App.formatMoney(sumAgreed)}</strong></div>
+                <div class="detail-kv"><span>${I18N.t('paidShort')}</span><strong class="money-value">${App.formatMoney(sumPaid)}</strong></div>
+                <div class="detail-kv"><span>${I18N.t('dueShort')}</span><strong class="money-value" style="color:var(--gold);">${App.formatMoney(sumDue)}</strong></div>
+              </div>
+            </div>`
+          : ''
+      }
+
+      ${
         type === 'customer' && (measurementEntries || measurements.dupattaNotes)
           ? `<div class="detail-section">
               <h4 class="detail-section-title">${I18N.t('orderMeasurementsTitle')}</h4>
@@ -367,6 +439,8 @@
         <h4 class="detail-section-title">${I18N.t('linkedOrdersTitle')} (${linked.length})</h4>
         ${ordersHtml}
       </div>
+
+      ${paymentsHtml}
 
       <div class="form-stack">
         ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('whatsapp')}</a>` : ''}

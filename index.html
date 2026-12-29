@@ -157,11 +157,29 @@
         </div>
       </div>
 
+      <!-- Dashboard Live Cashbox Bar -->
+      <div id="dashboard-cashbox-bar" class="card cashbox-mini-card" data-jump-tab="khata" role="button" tabindex="0">
+        <div class="cashbox-mini-left">
+          <span class="cashbox-label" data-i18n="dashCashboxLabel">موجودہ کیش (ورکنگ کیپیٹل + لین دین)</span>
+          <strong id="dash-live-cash" class="cashbox-mini-val money-value">Rs 0</strong>
+        </div>
+        <span class="badge badge-gold" data-i18n="dashOpenKhata">کھاتہ کھولیں</span>
+      </div>
+
+      <!-- Upcoming & Overdue Delivery Alerts -->
+      <div class="card" id="dashboard-alerts-card">
+        <div class="card-header-row" style="margin-bottom:8px;">
+          <h2 class="card-title" data-i18n="dashAlertsTitle">ڈلیوری الرٹس (اگلے 7 دن / لیٹ)</h2>
+          <span class="badge badge-gold" id="dash-alerts-count">0</span>
+        </div>
+        <div id="dashboard-alerts-list"></div>
+      </div>
+
       <!-- In-app live build progress card -->
       <div class="card">
         <div class="card-header-row">
           <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-gold" data-i18n="roadmapBadge">مرحلہ 4A مکمل</span>
+          <span class="badge badge-gold" data-i18n="roadmapBadge">مرحلہ 4B مکمل</span>
         </div>
         <div class="roadmap-list">
           <div class="roadmap-item">
@@ -190,7 +208,7 @@
               <span class="roadmap-dot next">4</span>
               <span data-i18n="phase4Title">مرحلہ 4: فیبرک حساب، کھاتہ، کمپیریزن اور الرٹس</span>
             </div>
-            <span class="badge badge-next" data-i18n="phase4Status">جاری (4A مکمل)</span>
+            <span class="badge badge-next" data-i18n="phase4Status">جاری (4B مکمل)</span>
           </div>
         </div>
       </div>
@@ -300,18 +318,8 @@
         </button>
       </div>
 
-      <div class="card subpanel active" data-subpanel-group="khata" data-subpanel="ledger">
-        <div class="empty-state">
-          <div class="empty-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
-              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
-            </svg>
-          </div>
-          <h3 data-i18n="subKhata">کھاتہ</h3>
-          <p data-i18n="khataTabDesc">گاہک سے وصول طلب، کاریگر/درزی/کپڑے کے واجبات اور منافع کا خودکار حساب (مرحلہ 4)۔</p>
-          <span class="badge badge-pending" data-i18n="comingInPhase4">مرحلہ 4 میں فعال ہو گا</span>
-        </div>
+      <div class="subpanel active" data-subpanel-group="khata" data-subpanel="ledger">
+        <div id="khata-ledger-root"></div>
       </div>
 
       <div class="subpanel" data-subpanel-group="khata" data-subpanel="designs">
@@ -438,7 +446,7 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.4.1 (مرحلہ 4A پالش)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.5.0 (مرحلہ 4B مکمل)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -535,7 +543,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.4.1 (مرحلہ 4A پالش)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.5.0 (مرحلہ 4B مکمل)</span>
     </div>
   </aside>
 
@@ -642,6 +650,7 @@
   <script src="./js/app.js"></script>
   <script src="./js/masterdata.js"></script>
   <script src="./js/fabric.js"></script>
+  <script src="./js/khata.js"></script>
   <script src="./js/people.js"></script>
   <script src="./js/designs.js"></script>
   <script src="./js/diary.js"></script>
