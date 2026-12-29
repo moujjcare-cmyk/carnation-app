@@ -2759,3 +2759,29 @@ button.match-chip:active {
   border-radius: 8px;
   padding: 8px 10px;
 }
+
+/* ==========================================================================
+   v1.4.1: Mobile UX Polish — Summary Badge Group & Prominent Pricing Box
+   ========================================================================== */
+
+.summary-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pricing-highlight-box {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(223, 182, 88, 0.38);
+  background: linear-gradient(145deg, rgba(223, 182, 88, 0.08), rgba(142, 31, 59, 0.08));
+}
+
+.pricing-highlight-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+

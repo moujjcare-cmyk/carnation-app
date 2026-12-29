@@ -247,12 +247,41 @@
           </div>
         </div>
 
+        <div class="pricing-highlight-box">
+          <div class="pricing-highlight-title">${I18N.t('customerPricingTitle')}</div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="of-total">${I18N.t('orderTotalLabel')}</label>
+              <input id="of-total" name="totalAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialTotal) > 0 ? initialTotal : ''}">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="of-advance">${I18N.t('orderAdvanceLabel')}</label>
+              <input id="of-advance" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialAdvance) > 0 ? initialAdvance : ''}">
+            </div>
+          </div>
+
+          <div class="costing-summary-box" style="margin-top:8px;">
+            <div class="costing-stat">
+              <span>${I18N.t('totalCostLabel')}</span>
+              <strong id="of-cost-display" class="money-value">Rs 0</strong>
+            </div>
+            <div class="costing-stat">
+              <span>${I18N.t('orderBalanceLabel')}</span>
+              <strong id="of-balance-display" class="money-value">Rs 0</strong>
+            </div>
+            <div class="costing-stat" id="of-profit-wrap">
+              <span>${I18N.t('estProfitLabel')}</span>
+              <strong id="of-profit-display" class="money-value">Rs 0</strong>
+            </div>
+          </div>
+        </div>
+
         ${
           window.CarnationFabric
-            ? `<details class="collapsible-section" ${initialFabricItems.length > 0 ? 'open' : ''}>
+            ? `<details class="collapsible-section">
                 <summary>
                   <span>${I18N.t('fabricCalcTitle')}</span>
-                  <span>▾</span>
+                  <span class="summary-right-group">${window.CarnationFabric.renderSummaryBadge('of_fab', initialFabricItems)}<span>▾</span></span>
                 </summary>
                 <div class="collapsible-content">
                   ${window.CarnationFabric.renderEditorHtml('of_fab', initialFabricItems)}
@@ -282,11 +311,12 @@
           </div>
         </div>
 
-        <div class="form-grid-3">
-          <div class="form-field">
-            <label class="form-label" for="of-karigar-date">${I18N.t('orderKarigarDeadlineLabel')}</label>
-            <input id="of-karigar-date" name="karigarDeadline" type="date" class="form-input" value="${App.escapeHtml(o.karigarDeadline || '')}">
-          </div>
+        <div class="form-field">
+          <label class="form-label" for="of-karigar-date">${I18N.t('orderKarigarDeadlineLabel')}</label>
+          <input id="of-karigar-date" name="karigarDeadline" type="date" class="form-input" value="${App.escapeHtml(o.karigarDeadline || '')}">
+        </div>
+
+        <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-karigar-rate">${I18N.t('orderKarigarRateLabel')}</label>
             <input id="of-karigar-rate" name="karigarRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialKarigarRate) > 0 ? initialKarigarRate : ''}">
@@ -307,11 +337,12 @@
           </div>
         </div>
 
-        <div class="form-grid-3">
-          <div class="form-field">
-            <label class="form-label" for="of-tailor-date">${I18N.t('orderTailorDeadlineLabel')}</label>
-            <input id="of-tailor-date" name="tailorDeadline" type="date" class="form-input" value="${App.escapeHtml(o.tailorDeadline || '')}">
-          </div>
+        <div class="form-field">
+          <label class="form-label" for="of-tailor-date">${I18N.t('orderTailorDeadlineLabel')}</label>
+          <input id="of-tailor-date" name="tailorDeadline" type="date" class="form-input" value="${App.escapeHtml(o.tailorDeadline || '')}">
+        </div>
+
+        <div class="form-grid-2">
           <div class="form-field">
             <label class="form-label" for="of-tailor-rate">${I18N.t('orderTailorRateLabel')}</label>
             <input id="of-tailor-rate" name="tailorRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialTailorRate) > 0 ? initialTailorRate : ''}">
@@ -322,33 +353,7 @@
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="form-field">
-            <label class="form-label" for="of-total">${I18N.t('orderTotalLabel')}</label>
-            <input id="of-total" name="totalAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialTotal) > 0 ? initialTotal : ''}">
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="of-advance">${I18N.t('orderAdvanceLabel')}</label>
-            <input id="of-advance" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialAdvance) > 0 ? initialAdvance : ''}">
-          </div>
-        </div>
-
-        <div class="costing-summary-box">
-          <div class="costing-stat">
-            <span>${I18N.t('totalCostLabel')}</span>
-            <strong id="of-cost-display" class="money-value">Rs 0</strong>
-          </div>
-          <div class="costing-stat">
-            <span>${I18N.t('orderBalanceLabel')}</span>
-            <strong id="of-balance-display" class="money-value">Rs 0</strong>
-          </div>
-          <div class="costing-stat" id="of-profit-wrap">
-            <span>${I18N.t('estProfitLabel')}</span>
-            <strong id="of-profit-display" class="money-value">Rs 0</strong>
-          </div>
-        </div>
-
-        <details class="collapsible-section" ${Object.keys(initialMeasurements).length > 0 ? 'open' : ''}>
+        <details class="collapsible-section" ${!isEdit && Object.keys(initialMeasurements).length > 0 ? 'open' : ''}>
           <summary>
             <span>${I18N.t('orderMeasurementsTitle')}</span>
             <span>▾</span>
@@ -446,6 +451,15 @@
                     window.CarnationMaster.setSelectValue(fEl, 'fabrics', items[0].fabric);
                   } else {
                     fEl.value = items[0].fabric;
+                  }
+                }
+                const firstVendor = items.find((r) => r && r.vendor)?.vendor || '';
+                const vEl = form.querySelector('[name="vendor"]');
+                if (vEl && !vEl.value && firstVendor) {
+                  if (window.CarnationMaster && vEl.tagName === 'SELECT') {
+                    window.CarnationMaster.setSelectValue(vEl, 'vendors', firstVendor);
+                  } else {
+                    vEl.value = firstVendor;
                   }
                 }
                 updateBalance();
@@ -824,7 +838,10 @@
       </div>
 
       <div class="detail-section">
-        <h4 class="detail-section-title">${I18N.t('financeSummaryTitle')}</h4>
+        <div class="card-header-row" style="margin-bottom:8px;">
+          <h4 class="detail-section-title" style="margin:0;">${I18N.t('financeSummaryTitle')}</h4>
+          <button type="button" id="od-quick-payments" class="btn btn-gold btn-sm">${I18N.t('quickUpdatePaymentsBtn')}</button>
+        </div>
         <div class="finance-split-card">
           <div class="finance-split-label">${I18N.t('customerInflowTitle')}</div>
           <div class="detail-kv-grid">
@@ -890,6 +907,55 @@
       if (window.CarnationDiary) {
         window.CarnationDiary.mount(body, order, () => openOrderDetail(order.id));
       }
+
+      body.querySelector('#od-quick-payments')?.addEventListener('click', () => {
+        const qpHtml = `
+          <form id="qp-form" class="form-stack">
+            <div class="form-field">
+              <label class="form-label" for="qp-cust-adv">${I18N.t('orderAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${I18N.t('totalAmountShort')}: ${App.formatMoney(total)} • ${I18N.t('balanceShort')}: ${App.formatMoney(balance)})</span></label>
+              <input id="qp-cust-adv" name="advanceAmount" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${advance > 0 ? advance : ''}">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="qp-fab-paid">${I18N.t('fabricPaidLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(fabricCost)})</span></label>
+              <input id="qp-fab-paid" name="fabricPaid" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${fabricPaid > 0 ? fabricPaid : ''}">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="qp-kar-adv">${I18N.t('karigarAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(karigarRate)})</span></label>
+              <input id="qp-kar-adv" name="karigarAdvance" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${karigarAdv > 0 ? karigarAdv : ''}">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="qp-tal-adv">${I18N.t('tailorAdvanceLabel')} <span style="color:var(--text-muted); font-weight:600;">(${App.formatMoney(tailorRate)})</span></label>
+              <input id="qp-tal-adv" name="tailorAdvance" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${tailorAdv > 0 ? tailorAdv : ''}">
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" id="qp-cancel">${I18N.t('cancel')}</button>
+              <button type="submit" class="btn btn-primary">${I18N.t('save')}</button>
+            </div>
+          </form>`;
+
+        App.openSubModal(I18N.t('quickPaymentsTitle'), qpHtml, (subBody) => {
+          subBody.querySelector('#qp-cancel')?.addEventListener('click', App.closeSubModal);
+          subBody.querySelector('#qp-form')?.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            try {
+              const f = ev.target;
+              order.advanceAmount = Number(f.querySelector('[name="advanceAmount"]')?.value) || 0;
+              order.fabricPaid = Number(f.querySelector('[name="fabricPaid"]')?.value) || 0;
+              order.karigarAdvance = Number(f.querySelector('[name="karigarAdvance"]')?.value) || 0;
+              order.tailorAdvance = Number(f.querySelector('[name="tailorAdvance"]')?.value) || 0;
+              order.updatedAt = new Date().toISOString();
+              await DB.put('orders', order);
+              App.closeSubModal();
+              App.showToast(I18N.t('savedOk'));
+              await App.refreshAll();
+              openOrderDetail(order.id);
+            } catch (err) {
+              console.error('[Quick Payments Save Error]', err);
+              App.showToast(err && err.message ? err.message : 'Save failed', true);
+            }
+          });
+        });
+      });
 
       body.querySelectorAll('[data-set-order-stage]').forEach((btn) => {
         btn.addEventListener('click', async () => {

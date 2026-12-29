@@ -4,6 +4,17 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.4.1] — 2026-12-29 (Phase 4A Mobile UX Polish)
+### Fixed & Improved
+- **Prominent Customer Advance & 1-Tap Quick Payments (`js/orders.js`):** Moved **Total Price**, **Customer Advance Received**, and the live **Cost / Balance / Profit** bar right up to the top of the Order Form in a gold-bordered highlight box. Added a 1-tap **`Update Advances`** button inside Order Detail Financial Summary to update Customer Advance, Fabric Paid, Karigar Advance, and Tailor Advance in seconds without scrolling the full Edit Order form.
+- **No Duplicate Fabric Calculator Header (`js/fabric.js`, `js/designs.js`, `js/orders.js`):** Removed the redundant inner title/badge inside `.fabric-calc-box` and placed the live summary badge (`16.25 yds • Rs 3,110`) directly inside the collapsed `<summary>` bar. Both Fabric Calculator (and Measurements on Edit) now stay neatly collapsed by default.
+- **Shorter Mobile Combo Placeholders & Auto-Sync Vendor (`js/i18n.js`, `js/orders.js`):** Shortened dropdown placeholders (`Select Vendor`, `Select Fabric`, etc.) so `-- Select Vend` never clips on narrow phones, renamed `"Fabric & Vendor Notes"` to `"Primary Fabric"`, and auto-synced the top **Vendor / Market** combo from Fabric Calculator rows when empty.
+- **Balanced 2-Column Karigar & Tailor Grids (`js/orders.js`):** Replaced cramped 3-column mobile rows with clean `Deadline` + symmetric 2-column `Rate` / `Advance` rows.
+- **Lehenga Typo Preset Match (`js/fabric.js`):** Added `'lehnga'` and `'lenha'` aliases so common spellings still match the Lehenga Choli yardage preset.
+- Bumped Service Worker cache to `carnation-v1.4.1`.
+
+---
+
 ## [v1.4.0] — 2026-12-29 (Phase 4A: Fabric Yardage Calculator, Blueprint Customization Diff, Two-Sided Payments & Working Capital)
 ### Added
 - **Fabric Estimate & Yardage Calculator (`js/fabric.js`):**

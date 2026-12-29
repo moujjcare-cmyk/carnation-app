@@ -18,7 +18,7 @@
       ]
     },
     {
-      match: ['lehenga'],
+      match: ['lehenga', 'lehnga', 'lenha'],
       items: [
         { part: 'Lehenga', yards: 7, unit: 'yds' },
         { part: 'Choli / Blouse', yards: 1.5, unit: 'yds' },
@@ -246,15 +246,15 @@
       </div>`;
   }
 
+  function renderSummaryBadge(prefix, items) {
+    return `<span class="badge badge-gold money-value" id="${esc(prefix)}-summary">${esc(renderSummaryText(cloneItems(items)))}</span>`;
+  }
+
   function renderEditorHtml(prefix, items) {
     const clean = cloneItems(items);
     return `
       <div class="fabric-calc-box" id="${esc(prefix)}-box">
         <div class="fabric-calc-head">
-          <div class="fabric-calc-title-wrap">
-            <strong>${esc(I18N.t('fabricCalcTitle'))}</strong>
-            <span class="badge badge-gold money-value" id="${esc(prefix)}-summary">${esc(renderSummaryText(clean))}</span>
-          </div>
           <div class="fabric-calc-actions">
             <button type="button" class="btn btn-outline btn-sm" id="${esc(prefix)}-preset-btn">${esc(I18N.t('fabricApplyPreset'))}</button>
             <button type="button" class="btn btn-primary btn-sm" id="${esc(prefix)}-add-btn">${esc(I18N.t('fabricAddPiece'))}</button>
@@ -558,6 +558,7 @@
     getPresetForGarment,
     cloneItems,
     calcTotals,
+    renderSummaryBadge,
     renderEditorHtml,
     mountEditor,
     renderReadonlyTable,

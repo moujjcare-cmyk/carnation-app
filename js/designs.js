@@ -126,10 +126,10 @@
 
         ${
           window.CarnationFabric
-            ? `<details class="collapsible-section" ${Array.isArray(d.fabricItems) && d.fabricItems.length > 0 ? 'open' : ''}>
+            ? `<details class="collapsible-section">
                 <summary>
                   <span>${I18N.t('designFabricRecipeTitle')}</span>
-                  <span>▾</span>
+                  <span class="summary-right-group">${window.CarnationFabric.renderSummaryBadge('df_fab', d.fabricItems || [])}<span>▾</span></span>
                 </summary>
                 <div class="collapsible-content">
                   ${window.CarnationFabric.renderEditorHtml('df_fab', d.fabricItems || [])}
