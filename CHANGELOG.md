@@ -1,0 +1,21 @@
+# Changelog (تبدیلیوں کی تاریخ)
+
+All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here.
+
+---
+
+## [v1.0.0] — 2026-12-29 (Phase 1: Foundation)
+### Added
+- Created clean, public GitHub repository `moujjcare-cmyk/carnation-app`.
+- Created living project memory files: `PROJECT_PLAN.md`, `NEXT_TASKS.md`, `CHANGELOG.md`, and `README.md`.
+- Generated bespoke luxury Carnation app icon (burgundy & gold, text-free artwork) and exported:
+  - `icons/icon-192.png` (192×192)
+  - `icons/icon-512.png` (512×512)
+  - `icons/icon-maskable-512.png` (512×512 with safe-zone padding)
+- Built mobile-first 5-tab PWA shell (`Dashboard`, `Orders`, `People`, `Khata & Designs`, `Settings`).
+- Built bilingual engine (`js/i18n.js`) defaulting to **Urdu (RTL)** with 1-tap toggle to **English (LTR)**.
+- Added Light/Dark theme support and Privacy toggle (hides/shows financial numbers).
+- Built `IndexedDB` storage engine (`js/storage.js`, `CarnationDB` v1) with stores for `orders`, `customers`, `artisans`, `tailors`, `designs`, `ledger`, and `meta`.
+- Implemented working **JSON Backup Download** and **JSON Restore Import** in Settings.
+- Added GitHub Pages-safe relative `manifest.json` (`short_name: "Carnation"`) and relative Service Worker (`sw.js`).
+- Added live in-app Phase 1–4 progress checklist on Dashboard so progress is visible right on mobile.

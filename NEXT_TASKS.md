@@ -1,0 +1,73 @@
+# Next Tasks & Live Checklist (کام کی چیک لسٹ)
+
+> **Instructions:** Update `[ ]` → `[x]` as each feature is built and verified.
+> Whenever the user mentions a missing feature, tweak, or reminder mid-chat, **add it immediately under "User Reminders & Missed Items" below**.
+
+---
+
+## Phase 1 — Foundation, Icon, Memory Files & GitHub Pages (`v1.0.0`)
+- [x] Create public GitHub repository `moujjcare-cmyk/carnation-app`
+- [x] Generate luxury text-free Carnation icon (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)
+- [x] Write living memory files (`PROJECT_PLAN.md`, `NEXT_TASKS.md`, `CHANGELOG.md`, `README.md`)
+- [x] Build clean mobile-first 5-tab PWA shell (`index.html`, `css/style.css`, `js/app.js`)
+- [x] Build bilingual Urdu (RTL default) / English (LTR) switcher (`js/i18n.js`)
+- [x] Build `IndexedDB` storage engine (`js/storage.js`) with JSON Export & Import
+- [x] Configure GitHub Pages-safe `manifest.json` (`short_name: "Carnation"`) and relative `sw.js`
+- [x] Verify JS syntax, JSON validity, and PNG dimensions
+- [x] Push to GitHub `main` and enable GitHub Pages
+
+---
+
+## Phase 2 — People, Design Library & Orders Core
+- [ ] Build **People** module (`js/people.js`):
+  - [ ] Customers CRUD (name, phone/WhatsApp, address, saved garment measurements)
+  - [ ] Karigars CRUD (name, phone, craft specialty: Zardozi, Adda, Paint, etc.)
+  - [ ] Tailors CRUD (name, phone, specialty/notes)
+  - [ ] Person profile view showing linked orders & pending balance
+- [ ] Build **Design Library** inside Khata & Designs (`js/designs.js`):
+  - [ ] Add/edit/delete designs with compressed photo (stored in IndexedDB)
+  - [ ] Store default garment type, craft, fabric & pre-costing estimate
+- [ ] Build **Orders Core** (`js/orders.js`):
+  - [ ] `+ New Order` form (auto-numbered, e.g., `CRN-0001`)
+  - [ ] Auto-fill saved measurements when selecting a Customer
+  - [ ] Auto-fill photo & estimate when selecting a Design
+  - [ ] 6-stage pipeline filter & quick status advancement (`New` → `Fabric` → `Karigar` → `Tailor` → `Ready` → `Delivered`)
+  - [ ] Assign Karigar, Tailor, deadlines, fabric & vendor notes, total/advance/balance
+- [ ] Master data quick lists in Settings (Garment types, Crafts, Fabrics, Trims)
+
+---
+
+## Phase 3 — Order Diary Timeline & 3 Role-Based Slips
+- [ ] Build **Order Instructions & Diary Timeline** inside every order:
+  - [ ] Add note with role tag: `Customer` (`گاہک`), `Karigar` (`کاریگر`), `Tailor` (`درزی`), `Date Change` (`ڈیٹ تبدیلی`)
+  - [ ] Pin/Unpin critical instructions to stay visible at top of order
+  - [ ] Attach reference photos / WhatsApp screenshots to notes (IndexedDB + lightbox)
+  - [ ] Voice-to-Text dictation button (Urdu/English Web Speech API where supported)
+  - [ ] Delivery Date History log (old date → new date → reason)
+- [ ] Build **3 Role-Based Slips** (`js/slips.js`) — Share to WhatsApp & Print/PDF:
+  - [ ] **Customer Confirmation Slip** (Order #, design, color, price/advance/balance, delivery date, customer notes)
+  - [ ] **Karigar Work Slip** (Photo, fabric, Karigar-tagged notes, deadline — NO customer name/price)
+  - [ ] **Tailor Slip** (Measurements, style/fit, trims, Tailor-tagged notes, deadline — NO price/Karigar rate)
+- [ ] *(Optional future idea)* Lightweight paste-chat splitter helper (without heavy standalone Vault tab)
+
+---
+
+## Phase 4 — Auto-Linked Khata, Dashboard Alerts & Final Polish
+- [ ] Build **Auto-Linked Khata / Ledger** (`js/khata.js`):
+  - [ ] Customer advance & balance payments auto-synced with Orders
+  - [ ] Karigar, Tailor & Fabric/Vendor cost payouts auto-synced with Orders
+  - [ ] Summary views (Receivable, Payable, Net Profit) honoring Privacy mode
+  - [ ] Simple payment receipt share to WhatsApp
+- [ ] Upgrade **Dashboard**:
+  - [ ] Live counts (Active, With Karigar, With Tailor, Pending Balance)
+  - [ ] Upcoming deliveries (next 7 days) & overdue alerts
+  - [ ] Quick `+ New Order` floating/prominent button
+- [ ] Full **Legacy JSON Import** (optional mapper for old `Carnation By Hina` v51 backup if needed)
+- [ ] End-to-end mobile & offline verification on GitHub Pages
+
+---
+
+## User Reminders & Missed Items (صارف کی یادداشتیں)
+> Any point the user notices is missing or wants adjusted goes right here immediately.
+
+- *(Abhi koi extra reminder darj nahi — jaise jaise aap batayenge, yahan add hota jayega.)*
