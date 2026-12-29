@@ -528,6 +528,12 @@
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
       }
+      if (window.CarnationDesigns && typeof window.CarnationDesigns.syncLinkedOrders === 'function') {
+        await window.CarnationDesigns.syncLinkedOrders();
+      }
+      if (window.CarnationKhata && typeof window.CarnationKhata.ensureOrderLedgerSynced === 'function') {
+        await window.CarnationKhata.ensureOrderLedgerSynced();
+      }
       await refreshAll();
 
       showToast(`${I18N.t('toastImportSuccess')} (${importedCount})`);
@@ -954,6 +960,9 @@
       applyPrivacy(savedPrivacy);
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
+      }
+      if (window.CarnationDesigns && typeof window.CarnationDesigns.syncLinkedOrders === 'function') {
+        await window.CarnationDesigns.syncLinkedOrders();
       }
       if (window.CarnationKhata && typeof window.CarnationKhata.ensureOrderLedgerSynced === 'function') {
         await window.CarnationKhata.ensureOrderLedgerSynced();

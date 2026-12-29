@@ -331,6 +331,7 @@
           if (isEdit && linkedOrders.length > 0 && form.querySelector('[name="syncLinkedOrders"]')?.checked) {
             for (const ord of linkedOrders) {
               ord.designName = record.name;
+              ord.customDesignName = false;
               if (
                 d.garmentType &&
                 record.garmentType &&
@@ -439,6 +440,24 @@
     });
   }
 
+  async function syncLinkedOrders() {
+    try {
+      const [designs, orders] = await Promise.all([DB.getAll('designs'), DB.getAll('orders')]);
+      const designMap = new Map(designs.filter((d) => d && d.id).map((d) => [d.id, d]));
+      for (const ord of orders) {
+        if (!ord || !ord.designId || ord.customDesignName) continue;
+        const d = designMap.get(ord.designId);
+        if (d && d.name && ord.designName !== d.name) {
+          ord.designName = d.name;
+          ord.updatedAt = new Date().toISOString();
+          await DB.put('orders', ord);
+        }
+      }
+    } catch (err) {
+      console.warn('[CarnationDesigns] syncLinkedOrders warning:', err);
+    }
+  }
+
   function bindStaticControls() {
     document.getElementById('btn-new-design')?.addEventListener('click', () => openDesignForm());
     document.getElementById('designs-search')?.addEventListener('input', render);
@@ -448,6 +467,7 @@
 
   window.CarnationDesigns = {
     render,
-    openDesignForm
+    openDesignForm,
+    syncLinkedOrders
   };
 })();

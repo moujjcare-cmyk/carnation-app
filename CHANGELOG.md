@@ -4,6 +4,12 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.5.2] — 2026-12-29 (Auto-Sync Linked Order Design Name on Startup)
+### Fixed
+- **Automatic Startup Design-to-Order Sync (`js/designs.js`, `js/app.js`, `js/orders.js`):** Added `CarnationDesigns.syncLinkedOrders()` running automatically on app startup and after JSON backup import. Any order linked via `designId` (without an intentional `customDesignName` override) automatically updates its `designName` to match the Master Design — immediately fixing `Blus chip` → `Blue chip` on existing orders with zero manual re-saving required.
+
+---
+
 ## [v1.5.1] — 2026-12-29 (Quick Fix: Design-to-Order Sync, Role Deadlines & Card Wrap)
 ### Fixed
 - **Sync Edited Design Name to Linked Orders (`js/designs.js`):** Editing a Design linked to orders now shows a checked-by-default `"Also update design name on linked orders (N)"` option. Saving updates `designName` (and matching `garmentType`) and recomputes `customizations` on all linked orders automatically.

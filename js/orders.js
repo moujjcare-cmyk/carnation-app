@@ -705,10 +705,17 @@
             updatedAt: new Date().toISOString()
           };
 
-          if (designId && window.CarnationFabric) {
+          if (designId) {
             const masterDesign = designs.find((x) => x.id === designId);
             if (masterDesign) {
-              record.customizations = window.CarnationFabric.computeCustomizations(masterDesign, record);
+              record.customDesignName = Boolean(
+                designName &&
+                masterDesign.name &&
+                App.normalizeText(designName) !== App.normalizeText(masterDesign.name)
+              );
+              if (window.CarnationFabric) {
+                record.customizations = window.CarnationFabric.computeCustomizations(masterDesign, record);
+              }
             }
           }
 
