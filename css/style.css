@@ -2444,6 +2444,318 @@ button.match-chip:active {
   }
 }
 
+/* ==========================================================================
+   v1.4.0: Fabric Yardage Calculator, Blueprint Diff, 2-Sided Finance & WC
+   ========================================================================== */
 
+.badge-gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid rgba(223, 182, 88, 0.42);
+}
 
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
 
+@media (max-width: 390px) {
+  .form-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.master-banner {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.fabric-calc-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fabric-calc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fabric-calc-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.fabric-calc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fabric-calc-actions .btn {
+  flex: 1;
+  min-width: 120px;
+}
+
+.fabric-calc-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.fabric-rows-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fabric-row {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fabric-row-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fabric-part-input {
+  flex: 1;
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+
+.fabric-row-cost {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.fabric-remove-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 82, 99, 0.35);
+  background: rgba(224, 82, 99, 0.12);
+  color: #E05263;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fabric-row-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.fabric-row-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 0.78fr 1fr;
+  gap: 7px;
+}
+
+.fabric-row .form-select,
+.fabric-row .form-input {
+  min-height: 38px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.fabric-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fabric-mini-field span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.fabric-readonly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fabric-ro-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.fabric-ro-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fabric-ro-main span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.fabric-ro-nums {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.fabric-ro-qty {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fabric-ro-cost {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.fabric-ro-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+  font-size: 12.5px;
+  color: var(--gold);
+}
+
+.customizations-box {
+  background: linear-gradient(145deg, rgba(223, 182, 88, 0.14), rgba(142, 31, 59, 0.08));
+  border: 1px solid rgba(223, 182, 88, 0.45);
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.customizations-title {
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.custom-diff-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(223, 182, 88, 0.25);
+  font-size: 12.5px;
+}
+
+.custom-diff-item:last-of-type {
+  border-bottom: none;
+}
+
+.custom-diff-label {
+  color: var(--text-muted);
+}
+
+.custom-diff-val {
+  color: var(--text);
+  text-align: end;
+}
+
+.custom-diff-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.finance-split-card {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.finance-split-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 7px;
+}
+
+.finance-out-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 12px;
+}
+
+.finance-out-row:last-child {
+  border-bottom: none;
+}
+
+.finance-out-row span {
+  color: var(--text-muted);
+}
+
+.wc-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 390px) {
+  .wc-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.slip-custom-section {
+  background: #FFF9EB;
+  border: 1px solid #E5C97B;
+  border-radius: 8px;
+  padding: 8px 10px;
+}

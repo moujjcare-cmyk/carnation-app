@@ -74,7 +74,14 @@ carnation-app/
 ├── js/
 │   ├── storage.js      # IndexedDB wrapper (CarnationDB) + JSON export/import
 │   ├── i18n.js         # Bilingual dictionary (ur default / en)
-│   └── app.js          # App controller (tabs, theme, privacy, backup, SW)
+│   ├── app.js          # App controller (tabs, theme, privacy, working capital, backup, SW)
+│   ├── masterdata.js   # Pre-fed smart combos with inline Add/Edit/Delete
+│   ├── fabric.js       # Garment yardage calculator & Master Design customization diff
+│   ├── people.js       # Customers, Karigars & Tailors CRUD
+│   ├── designs.js      # Master Design Blueprint Library
+│   ├── diary.js        # Order Instructions & Diary Timeline
+│   ├── slips.js        # 3 Role-Based Slips (privacy-filtered)
+│   └── orders.js       # Orders core & 6-stage pipeline
 ├── icons/
 │   ├── icon-192.png
 │   ├── icon-512.png
@@ -88,7 +95,7 @@ carnation-app/
 ### Technical Rules
 - **NO root-relative paths** (`/`): Every URL/asset path must be relative (`./...`) so GitHub Pages (`/carnation-app/`) works seamlessly online and offline.
 - **No `localStorage` for heavy data or photos:** Always use `IndexedDB` (`CarnationDB`).
-- **Keep files modular:** Future phases add focused modules (e.g., `js/people.js`, `js/orders.js`, `js/slips.js`, `js/khata.js`) rather than bloating one giant file.
+- **Keep files modular:** Future phases add focused modules (e.g., `js/khata.js`, `js/compare.js`) rather than bloating one giant file.
 
 ---
 
@@ -106,5 +113,9 @@ carnation-app/
 - **Default Language:** Urdu (`ur`, RTL) with 1-tap toggle to English (`en`, LTR).
 - **AI Vault Tab:** Removed as a heavy standalone tab; replaced by Order-Centric **Instructions & Diary Timeline** + **3 Role-Based Slips** (optional lightweight AI chat-splitter can be considered later if needed).
 - **Database:** `IndexedDB` (`CarnationDB`, v1) with JSON backup/restore.
-- **Build Strategy:** 4 clean phases across multiple sessions.
+- **Build Strategy:** 4 clean phases across multiple sessions (Phase 4 split into **4A**, **4B**, **4C** for clean incremental delivery).
 - **UI/UX Style (v1.0.3):** Default **Dark Theme** (Light mode optional in Settings/Drawer), restrained velvet-burgundy & champagne-gold palette, larger embossed Dashboard stat cards, Hamburger slide-out drawer, floating Back + Scroll-to-Top buttons, Android Back (`popstate`) support, and horizontal swipe gestures.
+- **Fabric Breakdown Calculator (v1.4.0 / 4A):** Every garment type has editable approximate yardage presets (`Anarkali`, `Lehenga`, `Maxi/Pishwas`, `Sharara/Gharara`, `Shalwar Kameez`, `Saree`, `Kaftan`, `Sherwani`, `Waistcoat`). Piece-by-piece `qty × rate` automatically feeds `fabricCost`, `Total Cost`, and `Est. Profit`.
+- **Master Design Blueprint & Customization Diff (v1.4.0 / 4A):** Designs store a reusable recipe (default color, lead time, fabric recipe, estimated fabric/karigar/tailor costs). Creating an order clones the recipe without altering the master design, and automatically computes and highlights **Customizations from Master Design** (color, garment, fabric, yardage, plus custom notes). Non-price customizations and qty-only fabric breakdowns appear on Karigar/Tailor slips.
+- **Two-Sided Order Payments & Working Capital (v1.4.0 / 4A → 4B):** Orders track Customer Advance Received separately from Fabric Paid, Karigar Advance, and Tailor Advance. **Working Capital / Opening Cash** is stored in `meta.workingCapital` (Settings card in `4A`) and will automatically feed the live cashbox balance inside the Auto-Linked Khata (`4B`).
+- **Dedicated Comparison & Rate Book System (Planned 4C):** Standalone 3-tab module comparing **Fabric & Market Rates** (lowest rate highlighted), **Karigars** (avg rate, completed orders, timeliness, notes), and **Tailors** — populated automatically from order history plus optional manual market quotes.

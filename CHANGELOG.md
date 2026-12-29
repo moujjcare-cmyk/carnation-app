@@ -4,6 +4,22 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.4.0] — 2026-12-29 (Phase 4A: Fabric Yardage Calculator, Blueprint Customization Diff, Two-Sided Payments & Working Capital)
+### Added
+- **Fabric Estimate & Yardage Calculator (`js/fabric.js`):**
+  - Garment-specific approximate yardage presets (`Anarkali`, `Lehenga`, `Maxi/Pishwas`, `Sharara/Gharara`, `Shalwar Kameez`, `Saree`, `Kaftan`, `Sherwani`, `Waistcoat`).
+  - Dynamic piece-by-piece breakdown (part, fabric, vendor/market, qty, `yds`/`m`, rate/unit, auto cost) that automatically feeds `fabricCost`, `Total Cost`, and `Est. Profit`.
+- **Master Design Blueprint & Customization Diff (`js/designs.js`, `js/orders.js`):**
+  - Designs now store default color, lead time days, standard fabric recipe, and estimated fabric/karigar/tailor costs (auto-summing into estimated cost).
+  - Selecting a Design in `+ New Order` displays a **Master Blueprint banner**, clones the recipe safely without changing the original design, and auto-computes **Customizations from Master Design** (garment, color, fabric, total yards, and price).
+  - Added **Customer Customizations / Changes** notes field on Orders.
+- **Privacy-Safe Slips Upgrade (`js/slips.js`):** All 3 role-based slips now include non-price **Customizations** and qty-only **Fabric Breakdown** (strictly excluding `rate`, `cost`, `vendor`, `paidAmount`, and price diffs from Karigar & Tailor slips).
+- **Two-Sided Order Payments (`js/orders.js`):** Added **Fabric Paid**, **Karigar Advance**, and **Tailor Advance** inputs, clarified **Customer Advance Received**, and upgraded Order Detail with a split **Receivables vs Outgoing Costs & Advances** panel showing Cost / Paid / Due per party.
+- **Working Capital / Opening Cash (`index.html`, `js/app.js`):** Added a Settings card saving `meta.workingCapital` (`openingCash`, `note`) with privacy-aware badge, ready to auto-link with the Khata cashbox in Phase 4B.
+- Bumped Service Worker cache to `carnation-v1.4.0` and precached `js/fabric.js`.
+
+---
+
 ## [v1.3.0] — 2026-12-29 (Phase 3: Live Duplicate Hints, Order Diary Timeline & 3 Role-Based Slips)
 ### Added
 - **Live Type-Ahead Duplicate / Match Hints (`CarnationApp.attachLiveMatchHint`):** Shows existing matching items inline as you type (2+ characters / 4+ phone digits) across ALL forms: **Master Data lists** (tap chip to pick immediately!), **Customers**, **Karigars**, **Tailors**, **Designs** (name & code), and **Orders** (order #).

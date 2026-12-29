@@ -356,12 +356,34 @@
       const elUsage = document.getElementById('storage-usage-text');
       if (elTotal) elTotal.textContent = String(stats.totalRecords);
       if (elUsage) elUsage.textContent = formatBytes(stats.dataBytes);
+
+      await loadWorkingCapital();
     } catch (err) {
       console.warn('[Carnation] Stats refresh warning:', err);
     }
   }
 
+  async function loadWorkingCapital() {
+    try {
+      const wc = (await DB.getMeta('workingCapital', null)) || { openingCash: 0, note: '' };
+      const openingCash = Number(wc.openingCash) || 0;
+      const badge = document.getElementById('wc-current-badge');
+      const amountInp = document.getElementById('wc-amount-input');
+      const noteInp = document.getElementById('wc-note-input');
+      if (badge) badge.textContent = formatMoney(openingCash);
+      if (amountInp && document.activeElement !== amountInp) {
+        amountInp.value = openingCash > 0 ? String(openingCash) : '';
+      }
+      if (noteInp && document.activeElement !== noteInp) {
+        noteInp.value = wc.note || '';
+      }
+    } catch (err) {
+      console.warn('[Carnation] Working capital load warning:', err);
+    }
+  }
+
   function refreshModules() {
+    loadWorkingCapital();
     if (window.CarnationMaster && typeof window.CarnationMaster.renderSettingsCard === 'function') {
       window.CarnationMaster.renderSettingsCard();
     }
@@ -506,6 +528,25 @@
     const settingsPrivacyBtn = document.getElementById('settings-privacy-btn');
     if (headerPrivacyBtn) headerPrivacyBtn.addEventListener('click', togglePrivacy);
     if (settingsPrivacyBtn) settingsPrivacyBtn.addEventListener('click', togglePrivacy);
+
+    // Working Capital / Opening Cash Save
+    const saveWcBtn = document.getElementById('btn-save-wc');
+    if (saveWcBtn) {
+      saveWcBtn.addEventListener('click', async () => {
+        try {
+          const amountInp = document.getElementById('wc-amount-input');
+          const noteInp = document.getElementById('wc-note-input');
+          const openingCash = Math.max(0, Number(amountInp?.value) || 0);
+          const note = (noteInp?.value || '').trim();
+          await DB.setMeta('workingCapital', { openingCash, note, updatedAt: new Date().toISOString() });
+          await loadWorkingCapital();
+          showToast(I18N.t('savedOk'));
+        } catch (err) {
+          console.error('[Working Capital Save Error]', err);
+          showToast(err && err.message ? err.message : 'Save failed', true);
+        }
+      });
+    }
 
     // JSON Backup & Restore
     const quickBackup = document.getElementById('quick-backup-btn');

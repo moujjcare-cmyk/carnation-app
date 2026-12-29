@@ -161,7 +161,7 @@
       <div class="card">
         <div class="card-header-row">
           <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-success" data-i18n="roadmapBadge">مرحلہ 3 مکمل</span>
+          <span class="badge badge-gold" data-i18n="roadmapBadge">مرحلہ 4A مکمل</span>
         </div>
         <div class="roadmap-list">
           <div class="roadmap-item">
@@ -188,9 +188,9 @@
           <div class="roadmap-item">
             <div class="roadmap-item-left">
               <span class="roadmap-dot next">4</span>
-              <span data-i18n="phase4Title">مرحلہ 4: خودکار کھاتہ، الرٹس اور فائنل پالش</span>
+              <span data-i18n="phase4Title">مرحلہ 4: فیبرک حساب، کھاتہ، کمپیریزن اور الرٹس</span>
             </div>
-            <span class="badge badge-next" data-i18n="phase4Status">اگلا مرحلہ</span>
+            <span class="badge badge-next" data-i18n="phase4Status">جاری (4A مکمل)</span>
           </div>
         </div>
       </div>
@@ -375,6 +375,25 @@
       </div>
 
       <div class="card">
+        <div class="card-header-row" style="margin-bottom: 4px;">
+          <h3 class="card-title" data-i18n="workingCapitalTitle">ورکنگ کیپیٹل / ابتدائی بیلنس</h3>
+          <span class="badge badge-gold money-value" id="wc-current-badge">Rs 0</span>
+        </div>
+        <p class="card-sub" data-i18n="workingCapitalSub">کاروبار میں پہلے سے موجود نقد رقم درج کریں — مرحلہ 4B میں یہ کھاتے سے خودکار جڑ جائے گی۔</p>
+        <div class="wc-row">
+          <div class="form-field">
+            <label class="form-label" for="wc-amount-input" data-i18n="workingCapitalAmountLabel">ابتدائی نقد رقم (Rs)</label>
+            <input id="wc-amount-input" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="wc-note-input" data-i18n="fieldNotes">نوٹس</label>
+            <input id="wc-note-input" type="text" class="form-input" data-i18n-placeholder="workingCapitalNotePlaceholder" placeholder="مثلاً کیش ان ہینڈ / بینک بیلنس">
+          </div>
+        </div>
+        <button type="button" id="btn-save-wc" class="btn btn-gold btn-sm" style="margin-top:10px; width:100%;" data-i18n="save">محفوظ کریں</button>
+      </div>
+
+      <div class="card">
         <h3 class="card-title" data-i18n="masterDataTitle">ڈراپ ڈاؤن لسٹیں (Master Lists)</h3>
         <p class="card-sub" data-i18n="masterDataSub">گارمنٹس، کڑھائی، کپڑا، رنگ، درزی خاصیت اور وینڈر لسٹیں یہاں سے ایڈ، ایڈٹ یا ڈیلیٹ کریں۔</p>
         <div id="settings-master-grid" class="master-grid"></div>
@@ -419,7 +438,7 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.3.0 (مرحلہ 3 مکمل)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.4.0 (مرحلہ 4A مکمل)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -516,7 +535,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.3.0 (مرحلہ 3 مکمل)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.4.0 (مرحلہ 4A مکمل)</span>
     </div>
   </aside>
 
@@ -622,6 +641,7 @@
   <script src="./js/i18n.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/masterdata.js"></script>
+  <script src="./js/fabric.js"></script>
   <script src="./js/people.js"></script>
   <script src="./js/designs.js"></script>
   <script src="./js/diary.js"></script>

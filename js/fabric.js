@@ -1,0 +1,569 @@
+/**
+ * Carnation By Hina — Fabric Yardage Calculator & Master Design Customization Diff (v1.4.0)
+ * Provides garment-based yardage presets, interactive per-piece fabric breakdown,
+ * privacy-safe slip summaries, and automatic diffing from Master Design Blueprints.
+ */
+(function () {
+  const I18N = window.CarnationI18n;
+  const App = window.CarnationApp;
+
+  const GARMENT_PRESETS = [
+    {
+      match: ['anarkali'],
+      items: [
+        { part: 'Shirt / Frock', yards: 9, unit: 'yds' },
+        { part: 'Dupatta', yards: 2.75, unit: 'yds' },
+        { part: 'Trouser / Churidar', yards: 2.5, unit: 'yds' },
+        { part: 'Lining', yards: 4, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['lehenga'],
+      items: [
+        { part: 'Lehenga', yards: 7, unit: 'yds' },
+        { part: 'Choli / Blouse', yards: 1.5, unit: 'yds' },
+        { part: 'Dupatta', yards: 2.75, unit: 'yds' },
+        { part: 'Lining / Can-Can', yards: 5, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['maxi', 'gown', 'pishwas'],
+      items: [
+        { part: 'Gown / Pishwas', yards: 8, unit: 'yds' },
+        { part: 'Dupatta', yards: 2.75, unit: 'yds' },
+        { part: 'Trouser', yards: 2.5, unit: 'yds' },
+        { part: 'Lining', yards: 4, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['sharara', 'gharara'],
+      items: [
+        { part: 'Shirt', yards: 2.75, unit: 'yds' },
+        { part: 'Sharara / Gharara', yards: 5.5, unit: 'yds' },
+        { part: 'Dupatta', yards: 2.75, unit: 'yds' },
+        { part: 'Lining', yards: 3, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['shalwar', 'kameez', '3-piece', 'suit'],
+      items: [
+        { part: 'Kameez', yards: 3, unit: 'yds' },
+        { part: 'Shalwar / Trouser', yards: 2.5, unit: 'yds' },
+        { part: 'Dupatta', yards: 2.5, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['saree', 'sari'],
+      items: [
+        { part: 'Saree', yards: 6, unit: 'yds' },
+        { part: 'Blouse', yards: 1.25, unit: 'yds' },
+        { part: 'Petticoat / Lining', yards: 2.5, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['kaftan'],
+      items: [
+        { part: 'Kaftan', yards: 4, unit: 'yds' },
+        { part: 'Trouser', yards: 2.5, unit: 'yds' },
+        { part: 'Lining', yards: 2, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['sherwani'],
+      items: [
+        { part: 'Sherwani', yards: 3.5, unit: 'yds' },
+        { part: 'Trouser / Pajama', yards: 2.5, unit: 'yds' },
+        { part: 'Lining', yards: 2.5, unit: 'yds' }
+      ]
+    },
+    {
+      match: ['waistcoat'],
+      items: [
+        { part: 'Waistcoat', yards: 1.75, unit: 'yds' },
+        { part: 'Lining', yards: 1.5, unit: 'yds' }
+      ]
+    }
+  ];
+
+  const DEFAULT_PRESET = [
+    { part: 'Main Piece', yards: 3, unit: 'yds' },
+    { part: 'Dupatta / Secondary', yards: 2.5, unit: 'yds' }
+  ];
+
+  function esc(val) {
+    return App && App.escapeHtml ? App.escapeHtml(val) : String(val ?? '');
+  }
+
+  function norm(val) {
+    return App && App.normalizeText
+      ? App.normalizeText(val)
+      : String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function money(n) {
+    return App && App.formatMoney ? App.formatMoney(n) : `Rs ${Math.round(Number(n) || 0).toLocaleString()}`;
+  }
+
+  function makeId() {
+    return App && App.generateId
+      ? App.generateId('fab')
+      : `fab_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function roundQty(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+
+  function formatQty(n) {
+    const r = roundQty(n);
+    return Number.isInteger(r) ? String(r) : String(r);
+  }
+
+  function getPresetForGarment(garmentType) {
+    const hay = norm(garmentType);
+    const matched = hay
+      ? GARMENT_PRESETS.find((p) => p.match.some((kw) => hay.includes(kw)))
+      : null;
+    const base = matched ? matched.items : DEFAULT_PRESET;
+    return base.map((row) => ({
+      id: makeId(),
+      part: row.part,
+      fabric: '',
+      vendor: '',
+      yards: row.yards,
+      unit: row.unit || 'yds',
+      rate: 0,
+      cost: 0
+    }));
+  }
+
+  function cloneItems(items) {
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter((x) => x && typeof x === 'object')
+      .map((row) => {
+        const yards = Number(row.yards) || 0;
+        const rate = Number(row.rate) || 0;
+        return {
+          id: row.id || makeId(),
+          part: String(row.part || '').trim(),
+          fabric: String(row.fabric || '').trim(),
+          vendor: String(row.vendor || '').trim(),
+          yards,
+          unit: row.unit === 'm' ? 'm' : 'yds',
+          rate,
+          cost: Math.round(yards * rate)
+        };
+      });
+  }
+
+  function calcTotals(items) {
+    if (!Array.isArray(items) || !items.length) {
+      return { totalYards: 0, totalCost: 0, count: 0 };
+    }
+    let totalYards = 0;
+    let totalCost = 0;
+    let count = 0;
+    items.forEach((row) => {
+      if (!row) return;
+      const yards = Number(row.yards) || 0;
+      const rate = Number(row.rate) || 0;
+      const cost = row.cost !== undefined && rate === 0 && yards === 0
+        ? Number(row.cost) || 0
+        : Math.round(yards * rate);
+      totalYards += yards;
+      totalCost += cost;
+      if (row.part || row.fabric || yards > 0 || rate > 0) count += 1;
+    });
+    return {
+      totalYards: roundQty(totalYards),
+      totalCost: Math.round(totalCost),
+      count
+    };
+  }
+
+  function buildMasterOptions(listKey, selectedVal, placeholder) {
+    const masterList =
+      window.CarnationMaster && typeof window.CarnationMaster.getList === 'function'
+        ? [...window.CarnationMaster.getList(listKey)]
+        : [];
+    const current = String(selectedVal || '').trim();
+    if (current && !masterList.some((x) => norm(x) === norm(current))) {
+      masterList.unshift(current);
+    }
+    let html = `<option value="">${esc(placeholder)}</option>`;
+    masterList.forEach((item) => {
+      const sel = norm(item) === norm(current) && current !== '' ? 'selected' : '';
+      html += `<option value="${esc(item)}" ${sel}>${esc(item)}</option>`;
+    });
+    return html;
+  }
+
+  function renderSummaryText(items) {
+    const totals = calcTotals(items);
+    const unitLabel = I18N.t('fabricUnitYds');
+    return `${formatQty(totals.totalYards)} ${unitLabel} • ${money(totals.totalCost)}`;
+  }
+
+  function renderRowHtml(row) {
+    const yardsVal = Number(row.yards) > 0 ? row.yards : '';
+    const rateVal = Number(row.rate) > 0 ? row.rate : '';
+    const cost = Math.round((Number(row.yards) || 0) * (Number(row.rate) || 0));
+    const unit = row.unit === 'm' ? 'm' : 'yds';
+
+    return `
+      <div class="fabric-row" data-fab-id="${esc(row.id || makeId())}">
+        <div class="fabric-row-top">
+          <input type="text" class="form-input fabric-part-input" data-f="part" placeholder="${esc(I18N.t('fabricPiecePlaceholder'))}" value="${esc(row.part || '')}">
+          <span class="fabric-row-cost money-value" data-f-cost>${esc(money(cost))}</span>
+          <button type="button" class="fabric-remove-btn" data-remove-row title="${esc(I18N.t('delete'))}" aria-label="${esc(I18N.t('delete'))}">×</button>
+        </div>
+        <div class="fabric-row-grid-2">
+          <select class="form-select" data-f="fabric">
+            ${buildMasterOptions('fabrics', row.fabric, I18N.t('selectFabric'))}
+          </select>
+          <select class="form-select" data-f="vendor">
+            ${buildMasterOptions('vendors', row.vendor, I18N.t('selectVendor'))}
+          </select>
+        </div>
+        <div class="fabric-row-grid-3">
+          <div class="fabric-mini-field">
+            <span>${esc(I18N.t('fabricYardsLabel'))}</span>
+            <input type="number" step="0.25" min="0" inputmode="decimal" class="form-input" data-f="yards" placeholder="0" value="${esc(yardsVal)}">
+          </div>
+          <div class="fabric-mini-field">
+            <span>&nbsp;</span>
+            <select class="form-select" data-f="unit">
+              <option value="yds" ${unit === 'yds' ? 'selected' : ''}>${esc(I18N.t('fabricUnitYds'))}</option>
+              <option value="m" ${unit === 'm' ? 'selected' : ''}>${esc(I18N.t('fabricUnitM'))}</option>
+            </select>
+          </div>
+          <div class="fabric-mini-field">
+            <span>${esc(I18N.t('fabricRateLabel'))}</span>
+            <input type="number" min="0" inputmode="numeric" class="form-input" data-f="rate" placeholder="0" value="${esc(rateVal)}">
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderEditorHtml(prefix, items) {
+    const clean = cloneItems(items);
+    return `
+      <div class="fabric-calc-box" id="${esc(prefix)}-box">
+        <div class="fabric-calc-head">
+          <div class="fabric-calc-title-wrap">
+            <strong>${esc(I18N.t('fabricCalcTitle'))}</strong>
+            <span class="badge badge-gold money-value" id="${esc(prefix)}-summary">${esc(renderSummaryText(clean))}</span>
+          </div>
+          <div class="fabric-calc-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="${esc(prefix)}-preset-btn">${esc(I18N.t('fabricApplyPreset'))}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="${esc(prefix)}-add-btn">${esc(I18N.t('fabricAddPiece'))}</button>
+          </div>
+        </div>
+        <p class="fabric-calc-hint">${esc(I18N.t('fabricAutoCalcHint'))}</p>
+        <div class="fabric-rows-stack" id="${esc(prefix)}-rows">
+          ${clean.map((row) => renderRowHtml(row)).join('')}
+        </div>
+      </div>`;
+  }
+
+  function mountEditor(container, opts = {}) {
+    const {
+      prefix = 'fab',
+      initialItems = [],
+      getGarmentType = () => '',
+      getDefaultFabric = () => '',
+      getDefaultVendor = () => '',
+      onChange = () => {}
+    } = opts;
+
+    const rowsWrap = container.querySelector(`#${prefix}-rows`);
+    const summaryEl = container.querySelector(`#${prefix}-summary`);
+    const presetBtn = container.querySelector(`#${prefix}-preset-btn`);
+    const addBtn = container.querySelector(`#${prefix}-add-btn`);
+
+    if (!rowsWrap) {
+      return {
+        getItems: () => cloneItems(initialItems),
+        setItems: () => {},
+        getTotalCost: () => calcTotals(initialItems).totalCost,
+        getTotalYards: () => calcTotals(initialItems).totalYards
+      };
+    }
+
+    function readRawRows() {
+      const out = [];
+      rowsWrap.querySelectorAll('.fabric-row').forEach((rowEl) => {
+        const part = rowEl.querySelector('[data-f="part"]')?.value.trim() || '';
+        const fabric = rowEl.querySelector('[data-f="fabric"]')?.value.trim() || '';
+        const vendor = rowEl.querySelector('[data-f="vendor"]')?.value.trim() || '';
+        const yards = Number(rowEl.querySelector('[data-f="yards"]')?.value) || 0;
+        const unit = rowEl.querySelector('[data-f="unit"]')?.value === 'm' ? 'm' : 'yds';
+        const rate = Number(rowEl.querySelector('[data-f="rate"]')?.value) || 0;
+        const cost = Math.round(yards * rate);
+        const costEl = rowEl.querySelector('[data-f-cost]');
+        if (costEl) costEl.textContent = money(cost);
+        out.push({
+          id: rowEl.dataset.fabId || makeId(),
+          part,
+          fabric,
+          vendor,
+          yards,
+          unit,
+          rate,
+          cost
+        });
+      });
+      return out;
+    }
+
+    function getItems() {
+      return readRawRows().filter((r) => r.part || r.fabric || r.vendor || r.yards > 0 || r.rate > 0);
+    }
+
+    function emitChange() {
+      const raw = readRawRows();
+      const cleaned = raw.filter((r) => r.part || r.fabric || r.vendor || r.yards > 0 || r.rate > 0);
+      const totals = calcTotals(cleaned);
+      if (summaryEl) {
+        summaryEl.textContent = `${formatQty(totals.totalYards)} ${I18N.t('fabricUnitYds')} • ${money(totals.totalCost)}`;
+      }
+      onChange({ items: cleaned, totalCost: totals.totalCost, totalYards: totals.totalYards });
+    }
+
+    function bindRowEvents(rowEl) {
+      rowEl.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('input', emitChange);
+        el.addEventListener('change', emitChange);
+      });
+      const removeBtn = rowEl.querySelector('[data-remove-row]');
+      if (removeBtn) {
+        removeBtn.addEventListener('click', () => {
+          rowEl.remove();
+          emitChange();
+        });
+      }
+    }
+
+    function setItems(nextItems) {
+      const cloned = cloneItems(nextItems);
+      rowsWrap.innerHTML = cloned.map((r) => renderRowHtml(r)).join('');
+      rowsWrap.querySelectorAll('.fabric-row').forEach(bindRowEvents);
+      emitChange();
+    }
+
+    rowsWrap.querySelectorAll('.fabric-row').forEach(bindRowEvents);
+
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const temp = document.createElement('div');
+        temp.innerHTML = renderRowHtml({
+          id: makeId(),
+          part: '',
+          fabric: getDefaultFabric() || '',
+          vendor: getDefaultVendor() || '',
+          yards: 0,
+          unit: 'yds',
+          rate: 0
+        });
+        const newRow = temp.firstElementChild;
+        rowsWrap.appendChild(newRow);
+        bindRowEvents(newRow);
+        newRow.querySelector('[data-f="part"]')?.focus();
+        emitChange();
+      });
+    }
+
+    if (presetBtn) {
+      presetBtn.addEventListener('click', () => {
+        const existing = getItems();
+        const hasRates = existing.some((r) => Number(r.rate) > 0);
+        if (hasRates && !window.confirm(I18N.t('confirmReplacePreset'))) {
+          return;
+        }
+        const preset = getPresetForGarment(getGarmentType());
+        const defFabric = String(getDefaultFabric() || '').trim();
+        const defVendor = String(getDefaultVendor() || '').trim();
+        if (preset.length > 0) {
+          if (defFabric) preset[0].fabric = defFabric;
+          if (defVendor) preset[0].vendor = defVendor;
+        }
+        setItems(preset);
+        if (App && App.showToast) {
+          App.showToast(I18N.t('fabricPresetApplied'));
+        }
+      });
+    }
+
+    // Initial summary sync without overwriting manual cost if rows are empty
+    const initTotals = calcTotals(getItems());
+    if (summaryEl) {
+      summaryEl.textContent = `${formatQty(initTotals.totalYards)} ${I18N.t('fabricUnitYds')} • ${money(initTotals.totalCost)}`;
+    }
+
+    return {
+      getItems,
+      setItems,
+      getTotalCost: () => calcTotals(getItems()).totalCost,
+      getTotalYards: () => calcTotals(getItems()).totalYards
+    };
+  }
+
+  function renderReadonlyTable(items, opts = {}) {
+    const showPrices = opts.showPrices !== false;
+    const clean = cloneItems(items).filter((r) => r.part || r.fabric || r.yards > 0);
+    if (!clean.length) return '';
+
+    const totals = calcTotals(clean);
+    const unitLabel = I18N.t('fabricUnitYds');
+
+    const rowsHtml = clean
+      .map((r) => {
+        const qtyUnit = `${formatQty(r.yards)} ${r.unit === 'm' ? I18N.t('fabricUnitM') : unitLabel}`;
+        const metaParts = [r.fabric].filter(Boolean);
+        if (showPrices && r.vendor) metaParts.push(r.vendor);
+        return `
+          <div class="fabric-ro-row">
+            <div class="fabric-ro-main">
+              <strong>${esc(r.part || '—')}</strong>
+              ${metaParts.length ? `<span>${esc(metaParts.join(' • '))}</span>` : ''}
+            </div>
+            <div class="fabric-ro-nums">
+              <span class="fabric-ro-qty">${esc(qtyUnit)}</span>
+              ${
+                showPrices && (r.rate > 0 || r.cost > 0)
+                  ? `<span class="fabric-ro-cost money-value">${esc(money(r.cost))}</span>`
+                  : ''
+              }
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    return `
+      <div class="fabric-readonly-list">
+        ${rowsHtml}
+        <div class="fabric-ro-total">
+          <span>${esc(I18N.t('fabricTotalYardsLabel'))}: <strong>${esc(formatQty(totals.totalYards))} ${esc(unitLabel)}</strong></span>
+          ${showPrices ? `<strong class="money-value">${esc(money(totals.totalCost))}</strong>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // Strictly NO rates, costs, or vendors — safe for Karigar & Tailor slips
+  function summarizeForSlipText(items) {
+    if (!Array.isArray(items) || !items.length) return [];
+    return items
+      .filter((r) => r && (r.part || r.fabric || Number(r.yards) > 0))
+      .map((r) => {
+        const unit = r.unit === 'm' ? I18N.t('fabricUnitM') : I18N.t('fabricUnitYds');
+        const qty = Number(r.yards) > 0 ? ` (${formatQty(r.yards)} ${unit})` : '';
+        const fabricPart = r.fabric ? `: ${r.fabric}` : '';
+        return `- ${r.part || 'Fabric'}${fabricPart}${qty}`;
+      });
+  }
+
+  function computeCustomizations(design, order) {
+    if (!design || !order) return [];
+    const diffs = [];
+
+    if (design.garmentType && order.garmentType && norm(design.garmentType) !== norm(order.garmentType)) {
+      diffs.push({
+        field: 'garmentType',
+        labelKey: 'orderGarmentTypeLabel',
+        from: design.garmentType,
+        to: order.garmentType,
+        internalOnly: false
+      });
+    }
+
+    if (design.defaultColor && order.color && norm(design.defaultColor) !== norm(order.color)) {
+      diffs.push({
+        field: 'color',
+        labelKey: 'orderColorLabel',
+        from: design.defaultColor,
+        to: order.color,
+        internalOnly: false
+      });
+    }
+
+    if (design.fabricNotes && order.fabricNotes && norm(design.fabricNotes) !== norm(order.fabricNotes)) {
+      diffs.push({
+        field: 'fabricNotes',
+        labelKey: 'orderFabricLabel',
+        from: design.fabricNotes,
+        to: order.fabricNotes,
+        internalOnly: false
+      });
+    }
+
+    const dHasFab = Array.isArray(design.fabricItems) && design.fabricItems.length > 0;
+    const oHasFab = Array.isArray(order.fabricItems) && order.fabricItems.length > 0;
+    if (dHasFab && oHasFab) {
+      const dYards = calcTotals(design.fabricItems).totalYards;
+      const oYards = calcTotals(order.fabricItems).totalYards;
+      if (Math.abs(oYards - dYards) >= 0.25) {
+        const unitLabel = I18N.t('fabricUnitYds');
+        diffs.push({
+          field: 'fabricYards',
+          labelKey: 'fabricTotalYardsLabel',
+          from: `${formatQty(dYards)} ${unitLabel}`,
+          to: `${formatQty(oYards)} ${unitLabel}`,
+          internalOnly: false
+        });
+      }
+    }
+
+    const dPrice = Number(design.estPrice) || 0;
+    const oPrice = Number(order.totalAmount) || 0;
+    if (dPrice > 0 && oPrice > 0 && dPrice !== oPrice) {
+      diffs.push({
+        field: 'totalAmount',
+        labelKey: 'orderTotalLabel',
+        from: money(dPrice),
+        to: money(oPrice),
+        internalOnly: true
+      });
+    }
+
+    return diffs;
+  }
+
+  function renderCustomizationsBox(order) {
+    if (!order) return '';
+    const diffs = Array.isArray(order.customizations) ? order.customizations : [];
+    const note = String(order.customizationNotes || '').trim();
+    if (!diffs.length && !note) return '';
+
+    const diffHtml = diffs
+      .map(
+        (d) => `
+        <div class="custom-diff-item ${d.internalOnly ? 'money-value' : ''}">
+          <span class="custom-diff-label">${esc(I18N.t(d.labelKey))}</span>
+          <strong class="custom-diff-val">${esc(d.from)} → ${esc(d.to)}</strong>
+        </div>`
+      )
+      .join('');
+
+    return `
+      <div class="customizations-box">
+        <h4 class="customizations-title">${esc(I18N.t('customizationsTitle'))}</h4>
+        ${diffHtml}
+        ${note ? `<p class="custom-diff-note">${esc(note)}</p>` : ''}
+      </div>`;
+  }
+
+  window.CarnationFabric = {
+    GARMENT_PRESETS,
+    getPresetForGarment,
+    cloneItems,
+    calcTotals,
+    renderEditorHtml,
+    mountEditor,
+    renderReadonlyTable,
+    summarizeForSlipText,
+    computeCustomizations,
+    renderCustomizationsBox,
+    formatQty
+  };
+})();

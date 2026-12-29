@@ -45,6 +45,32 @@
     const instructions = [];
     const photos = [];
 
+    // Safe non-price customizations (never include internalOnly price diffs)
+    const customizations = [];
+    if (Array.isArray(order.customizations)) {
+      order.customizations.forEach((c) => {
+        if (c && !c.internalOnly && c.from !== undefined && c.to !== undefined) {
+          customizations.push(`${I18N.t(c.labelKey)}: ${c.from} → ${c.to}`);
+        }
+      });
+    }
+    if (order.customizationNotes && String(order.customizationNotes).trim()) {
+      customizations.push(String(order.customizationNotes).trim());
+    }
+
+    // Safe fabric yardage summary (STRICTLY NO rate, cost, vendor, or paidAmount)
+    const fabricSummary =
+      Array.isArray(order.fabricItems) && order.fabricItems.length > 0
+        ? order.fabricItems
+            .filter((it) => it && (it.part || it.fabric || Number(it.yards) > 0))
+            .map((it) => ({
+              part: it.part || '',
+              fabric: it.fabric || '',
+              yards: Number(it.yards) || 0,
+              unit: it.unit === 'm' ? 'm' : 'yds'
+            }))
+        : [];
+
     if (role === 'customer') {
       if (order.notes) instructions.push(order.notes);
       diary.forEach((e) => {
@@ -73,13 +99,15 @@
         ],
         measurements: [],
         dupattaNotes: '',
+        customizations,
+        fabricSummary,
         instructions,
         photos: order.photo ? [order.photo] : []
       };
     }
 
     if (role === 'karigar') {
-      // Strict privacy: NO customer name/phone, NO selling price/balance/advance, NO tailor rate
+      // Strict privacy: NO customer name/phone, NO selling price/balance/advance, NO tailor rate, NO fabric rates/vendors
       if (order.photo) photos.push(order.photo);
       diary.forEach((e) => {
         if (!e) return;
@@ -101,12 +129,14 @@
         ],
         measurements: [],
         dupattaNotes: '',
+        customizations,
+        fabricSummary,
         instructions,
         photos
       };
     }
 
-    // Tailor Slip — Strict privacy: NO customer phone, NO selling price/advance/balance, NO karigar rate
+    // Tailor Slip — Strict privacy: NO customer phone, NO selling price/advance/balance, NO karigar rate, NO fabric rates/vendors
     const People = window.CarnationPeople;
     const mObj = order.measurements || {};
     const measurements = People
@@ -137,9 +167,18 @@
       ],
       measurements,
       dupattaNotes: mObj.dupattaNotes || '',
+      customizations,
+      fabricSummary,
       instructions,
       photos
     };
+  }
+
+  function formatFabricLine(it) {
+    const unitLabel = it.unit === 'm' ? I18N.t('fabricUnitM') : I18N.t('fabricUnitYds');
+    const qty = Number(it.yards) > 0 ? ` (${it.yards} ${unitLabel})` : '';
+    const fab = it.fabric ? `: ${it.fabric}` : '';
+    return `${it.part || 'Fabric'}${fab}${qty}`;
   }
 
   function buildWhatsAppText(order, data) {
@@ -150,6 +189,22 @@
     data.fields.forEach((f) => {
       lines.push(`• *${f.label}:* ${f.value}`);
     });
+
+    if (Array.isArray(data.customizations) && data.customizations.length) {
+      lines.push('');
+      lines.push(`*${I18N.t('slipCustomizationsTitle')}:*`);
+      data.customizations.forEach((txt) => {
+        lines.push(`★ ${txt}`);
+      });
+    }
+
+    if (Array.isArray(data.fabricSummary) && data.fabricSummary.length) {
+      lines.push('');
+      lines.push(`*${I18N.t('slipFabricBreakdownTitle')}:*`);
+      data.fabricSummary.forEach((it) => {
+        lines.push(`- ${formatFabricLine(it)}`);
+      });
+    }
 
     if (data.measurements.length || data.dupattaNotes) {
       lines.push('');
@@ -199,6 +254,24 @@
         <div class="slip-kv-grid">
           ${data.fields.map((f) => `<div class="slip-kv"><span>${App.escapeHtml(f.label)}</span><strong>${App.escapeHtml(f.value)}</strong></div>`).join('')}
         </div>
+
+        ${
+          Array.isArray(data.customizations) && data.customizations.length
+            ? `<div class="slip-section slip-custom-section">
+                <h5>${I18N.t('slipCustomizationsTitle')}</h5>
+                <ul class="slip-notes-list">${data.customizations.map((t) => `<li><strong>${App.escapeHtml(t)}</strong></li>`).join('')}</ul>
+              </div>`
+            : ''
+        }
+
+        ${
+          Array.isArray(data.fabricSummary) && data.fabricSummary.length
+            ? `<div class="slip-section">
+                <h5>${I18N.t('slipFabricBreakdownTitle')}</h5>
+                <ul class="slip-notes-list">${data.fabricSummary.map((it) => `<li>${App.escapeHtml(formatFabricLine(it))}</li>`).join('')}</ul>
+              </div>`
+            : ''
+        }
 
         ${
           data.measurements.length || data.dupattaNotes

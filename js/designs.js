@@ -90,12 +90,22 @@
 
         <div class="form-grid-2">
           <div class="form-field">
-            <label class="form-label" for="df-price">${I18N.t('designPriceLabel')}</label>
-            <input id="df-price" name="estPrice" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estPrice) > 0 ? d.estPrice : ''}">
+            <label class="form-label" for="df-color">${I18N.t('designDefaultColorLabel')}</label>
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'df-color',
+                    name: 'defaultColor',
+                    listKey: 'colors',
+                    value: d.defaultColor || '',
+                    placeholder: I18N.t('selectColor')
+                  })
+                : `<input id="df-color" name="defaultColor" type="text" class="form-input" value="${App.escapeHtml(d.defaultColor || '')}">`
+            }
           </div>
           <div class="form-field">
-            <label class="form-label" for="df-cost">${I18N.t('designCostLabel')}</label>
-            <input id="df-cost" name="estCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estCost) > 0 ? d.estCost : ''}">
+            <label class="form-label" for="df-days">${I18N.t('designEstDaysLabel')}</label>
+            <input id="df-days" name="estDays" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estDays) > 0 ? d.estDays : ''}">
           </div>
         </div>
 
@@ -112,6 +122,46 @@
                 })
               : `<input id="df-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(d.fabricNotes || '')}">`
           }
+        </div>
+
+        ${
+          window.CarnationFabric
+            ? `<details class="collapsible-section" ${Array.isArray(d.fabricItems) && d.fabricItems.length > 0 ? 'open' : ''}>
+                <summary>
+                  <span>${I18N.t('designFabricRecipeTitle')}</span>
+                  <span>▾</span>
+                </summary>
+                <div class="collapsible-content">
+                  ${window.CarnationFabric.renderEditorHtml('df_fab', d.fabricItems || [])}
+                </div>
+              </details>`
+            : ''
+        }
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label class="form-label" for="df-fabric-cost">${I18N.t('designEstFabricLabel')}</label>
+            <input id="df-fabric-cost" name="estFabricCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estFabricCost) > 0 ? d.estFabricCost : ''}">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="df-karigar-rate">${I18N.t('designEstKarigarLabel')}</label>
+            <input id="df-karigar-rate" name="estKarigarRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estKarigarRate) > 0 ? d.estKarigarRate : ''}">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="df-tailor-rate">${I18N.t('designEstTailorLabel')}</label>
+            <input id="df-tailor-rate" name="estTailorRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estTailorRate) > 0 ? d.estTailorRate : ''}">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label" for="df-price">${I18N.t('designPriceLabel')}</label>
+            <input id="df-price" name="estPrice" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estPrice) > 0 ? d.estPrice : ''}">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="df-cost">${I18N.t('designCostLabel')}</label>
+            <input id="df-cost" name="estCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estCost) > 0 ? d.estCost : ''}">
+          </div>
         </div>
 
         <div class="form-field">
@@ -150,6 +200,39 @@
           }
         );
       }
+
+      const fabCostEl = body.querySelector('#df-fabric-cost');
+      const karCostEl = body.querySelector('#df-karigar-rate');
+      const talCostEl = body.querySelector('#df-tailor-rate');
+      const totalCostEl = body.querySelector('#df-cost');
+
+      const syncEstCostSum = () => {
+        const sum =
+          (Number(fabCostEl?.value) || 0) +
+          (Number(karCostEl?.value) || 0) +
+          (Number(talCostEl?.value) || 0);
+        if (sum > 0 && totalCostEl) {
+          totalCostEl.value = String(Math.round(sum));
+        }
+      };
+      [fabCostEl, karCostEl, talCostEl].forEach((el) => {
+        if (el) el.addEventListener('input', syncEstCostSum);
+      });
+
+      const fabricCtrl = window.CarnationFabric
+        ? window.CarnationFabric.mountEditor(body, {
+            prefix: 'df_fab',
+            initialItems: d.fabricItems || [],
+            getGarmentType: () => body.querySelector('#df-garment')?.value || '',
+            getDefaultFabric: () => body.querySelector('#df-fabric')?.value || '',
+            onChange: ({ totalCost, items }) => {
+              if (items.length > 0 && fabCostEl) {
+                fabCostEl.value = totalCost > 0 ? String(totalCost) : '';
+                syncEstCostSum();
+              }
+            }
+          })
+        : null;
 
       const photoInput = body.querySelector('#df-photo-input');
       const previewWrap = body.querySelector('#df-preview-wrap');
@@ -202,14 +285,26 @@
             return;
           }
 
+          const estFabricCost = Number(form.querySelector('[name="estFabricCost"]')?.value) || 0;
+          const estKarigarRate = Number(form.querySelector('[name="estKarigarRate"]')?.value) || 0;
+          const estTailorRate = Number(form.querySelector('[name="estTailorRate"]')?.value) || 0;
+          const manualEstCost = Number(form.querySelector('[name="estCost"]')?.value) || 0;
+          const sumBreakdown = estFabricCost + estKarigarRate + estTailorRate;
+
           const record = {
             id: isEdit ? d.id : App.generateId('dsn'),
             code: codeVal,
             name,
             garmentType: form.querySelector('[name="garmentType"]').value.trim(),
             craft: form.querySelector('[name="craft"]').value.trim(),
+            defaultColor: form.querySelector('[name="defaultColor"]')?.value.trim() || '',
+            estDays: Number(form.querySelector('[name="estDays"]')?.value) || 0,
+            fabricItems: fabricCtrl ? fabricCtrl.getItems() : [],
+            estFabricCost,
+            estKarigarRate,
+            estTailorRate,
             estPrice: Number(form.querySelector('[name="estPrice"]').value) || 0,
-            estCost: Number(form.querySelector('[name="estCost"]').value) || 0,
+            estCost: manualEstCost > 0 ? manualEstCost : sumBreakdown,
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
             notes: form.querySelector('[name="notes"]').value.trim(),
             photo: currentPhoto,
@@ -239,7 +334,7 @@
 
     const query = (document.getElementById('designs-search')?.value || '').trim().toLowerCase();
     const filtered = designs
-      .filter((d) => !query || `${d.name} ${d.code || ''} ${d.garmentType || ''} ${d.craft || ''}`.toLowerCase().includes(query))
+      .filter((d) => !query || `${d.name} ${d.code || ''} ${d.garmentType || ''} ${d.craft || ''} ${d.defaultColor || ''}`.toLowerCase().includes(query))
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
     if (!filtered.length) {
@@ -253,8 +348,17 @@
     }
 
     grid.innerHTML = filtered
-      .map(
-        (d) => `
+      .map((d) => {
+        const fabYards =
+          window.CarnationFabric && Array.isArray(d.fabricItems) && d.fabricItems.length
+            ? window.CarnationFabric.calcTotals(d.fabricItems).totalYards
+            : 0;
+        const chips = [];
+        if (d.defaultColor) chips.push(`<span class="meta-tag">${App.escapeHtml(d.defaultColor)}</span>`);
+        if (fabYards > 0) chips.push(`<span class="meta-tag">${window.CarnationFabric.formatQty(fabYards)} ${I18N.t('fabricUnitYds')}</span>`);
+        if (Number(d.estDays) > 0) chips.push(`<span class="meta-tag">${d.estDays}d</span>`);
+
+        return `
       <div class="design-card">
         <div class="design-thumb-wrap">
           ${d.photo ? `<img src="${d.photo}" alt="${App.escapeHtml(d.name)}">` : placeholderSvg}
@@ -263,6 +367,7 @@
         <div class="design-card-body">
           <h4 class="design-card-title">${App.escapeHtml(d.name)}</h4>
           <div class="design-card-meta">${App.escapeHtml([d.garmentType, d.craft].filter(Boolean).join(' • ') || '—')}</div>
+          ${chips.length ? `<div class="card-meta-row" style="margin-top:4px;">${chips.join('')}</div>` : ''}
           ${Number(d.estPrice) > 0 ? `<div class="amount-text money-value">${App.formatMoney(d.estPrice)}</div>` : ''}
           <div class="design-card-actions">
             <button type="button" class="btn btn-primary btn-sm" data-use-design="${App.escapeHtml(d.id)}">${I18N.t('useInOrder')}</button>
@@ -272,8 +377,8 @@
             </div>
           </div>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join('');
 
     grid.querySelectorAll('[data-use-design]').forEach((btn) => {

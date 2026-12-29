@@ -52,10 +52,26 @@
 
 ---
 
-## Phase 4 — Auto-Linked Khata, Dashboard Alerts & Final Polish
+## Phase 4A — Fabric Calculator, Blueprint Diff, Two-Sided Payments & Working Capital (`v1.4.0`)
+- [x] Build **Fabric Estimate & Yardage Calculator** (`js/fabric.js`):
+  - [x] Garment yardage presets (`Anarkali`, `Lehenga`, `Maxi/Pishwas`, `Sharara/Gharara`, `Shalwar Kameez`, `Saree`, `Kaftan`, `Sherwani`, `Waistcoat`)
+  - [x] Editable per-piece breakdown (part, fabric, vendor/market, qty, yds/m, rate/unit, auto cost)
+  - [x] Auto-syncs total fabric cost into Order `fabricCost`, `Total Cost` & `Est. Profit`
+- [x] Upgrade **Master Design Blueprint & Customization Diff** (`js/designs.js`, `js/orders.js`):
+  - [x] Designs save default color, lead time days, standard fabric recipe, and est. fabric/karigar/tailor costs
+  - [x] Selecting a design in Order clones the recipe without modifying the master design
+  - [x] Automatic **Customizations from Master Design** diff box + custom notes saved on Order
+  - [x] Safe non-price customizations & qty-only fabric breakdown included on all 3 role-based slips (`js/slips.js`)
+- [x] Add **Two-Sided Order Payments** (`fabricPaid`, `karigarAdvance`, `tailorAdvance`, clarified Customer Advance Received) + split Finance Summary in Order Detail
+- [x] Add **Working Capital / Opening Cash** setting (`meta.workingCapital`) in Settings ready for Phase 4B cashbox auto-linking
+
+---
+
+## Phase 4B — Auto-Linked Khata, Working Capital Cashbox & Dashboard Alerts
 - [ ] Build **Auto-Linked Khata / Ledger** (`js/khata.js`):
+  - [ ] Cashbox summary: Opening Cash (Working Capital) + Customer Received − (Fabric Paid + Karigar/Tailor Paid + Manual Expenses) = **Live Cash in Hand**
   - [ ] Customer advance & balance payments auto-synced with Orders
-  - [ ] Karigar, Tailor & Fabric/Vendor cost payouts auto-synced with Orders
+  - [ ] Karigar, Tailor & Fabric/Vendor cost payouts (cash/credit due) auto-synced with Orders
   - [ ] Summary views (Receivable, Payable, Net Profit) honoring Privacy mode
   - [ ] Simple payment receipt share to WhatsApp
 - [ ] Upgrade **Dashboard**:
@@ -64,6 +80,15 @@
   - [ ] Quick `+ New Order` floating/prominent button
 - [ ] Full **Legacy JSON Import** (optional mapper for old `Carnation By Hina` v51 backup if needed)
 - [ ] End-to-end mobile & offline verification on GitHub Pages
+
+---
+
+## Phase 4C — Dedicated Comparison & Rate Book System (`js/compare.js`)
+- [ ] Build 3-tab **Comparison & Rate Book** module (auto-fed from Order history + optional manual market quotes):
+  - [ ] **Fabric & Market Rate Compare:** Select fabric → compare rates across Azam Cloth Market / Liberty / vendors with lowest rate highlighted
+  - [ ] **Karigar Compare:** Compare artisans by craft (avg rate, completed orders, on-time vs late, quality notes)
+  - [ ] **Tailor Compare:** Compare tailors by garment type (stitching rate, turnaround, notes)
+- [ ] Inline quick **"View Past Rates"** helper inside Order Form for Fabric & Karigar selection
 
 ---
 
@@ -79,3 +104,7 @@
 - [x] `v1.1.1` — **اہم فکس:** کسٹمر اور آرڈر فارم میں `name="length"` کا `form.elements.length` سے ٹکراؤ ختم کر دیا گیا، سیو/منسوخ بٹن موبائل فارم کے نیچے **اسٹکی** کر دیے گئے، اور ٹوسٹ میسج کا `z-index` فارم سے اوپر کر دیا گیا۔
 - [x] `v1.2.0` — **پہلے سے بھری ڈراپ ڈاؤن لسٹیں (Add/Edit/Delete)**، تمام انٹریز پر **ڈپلیکیٹ چیک**، آرڈر میں **کپڑا لاگت + کل لاگت + بقایا + منافع**، کاریگر/درزی کا **`+` فوری ایڈ بٹن**، اور واٹس ایپ بٹن / کسٹمر لیبل فکس مکمل۔
 - [x] `v1.3.0` — **لائیو ٹائپ-اَہیڈ ڈپلیکیٹ الرٹ** (2-3 حروف یا فون کے 4 ہندسوں پر فوراً موجودہ ریکارڈ دکھائیں) تمام فارمز (کسٹمر، کاریگر، درزی، ڈیزائن، آرڈر، ماسٹر لسٹیں) میں شامل + مکمل **مرحلہ 3 (آرڈر ڈائری اور 3 الگ واٹس ایپ/پرنٹ پرچیاں)**۔
+- [x] `v1.4.0` — **مرحلہ 4A مکمل:** کپڑے کا **گز × ریٹ کیلکولیٹر** (گارمنٹ ٹیمپلیٹس کے ساتھ)، **ماسٹر ڈیزائن بلیو پرنٹ و تبدیلیوں کا موازنہ (Customization Diff)**، دو طرفہ ادائیگیاں (**کپڑا ادا / کاریگر ایڈوانس / درزی ایڈوانس**)، اور سیٹنگز میں **ورکنگ کیپیٹل / ابتدائی نقد بیلنس** شامل۔
+- [ ] *(مرحلہ 4B میں شامل)* **ورکنگ کیپیٹل کیش باکس** (ابتدائی بیلنس + گاہک وصولیاں − ادائیگیاں = موجودہ کیش) اور مکمل آٹو لنک کھاتہ۔
+- [ ] *(مرحلہ 4C میں شامل)* **الگ کمپیریزن اور ریٹ بُک سسٹم** (کپڑا/مارکیٹ ریٹس، کاریگر کمپیریزن، درزی کمپیریزن)۔
+- [ ] *(مستقبل کا اختیاری خیال)* اگر صارف چاہے تو ڈیزائن تصویر اپلوڈ کرتے ہی AI سے خودکار تفصیل تجویز کرنے والا آن لائن آپشن۔
