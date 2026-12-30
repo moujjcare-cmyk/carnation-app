@@ -521,6 +521,10 @@
       const stageWrap = body.querySelector('#pm-stage-wrap');
       const stageSel = body.querySelector('#pm-stage');
 
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#pm-note'), { head: 'payment', allowManage: !useSubModal });
+      }
+
       const getActiveOrder = () => {
         if (isFixedOrder) return order;
         const oid = orderSel ? orderSel.value : '';
@@ -607,6 +611,9 @@
           };
 
           await DB.put('ledger', tx);
+          if (window.CarnationNotes && tx.note) {
+            await window.CarnationNotes.autoLearn('payment', tx.note);
+          }
           if (activeOrd) {
             await recalcOrderFromLedger(activeOrd.id);
           }

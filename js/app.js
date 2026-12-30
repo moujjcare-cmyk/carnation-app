@@ -492,6 +492,9 @@
     if (window.CarnationMaster && typeof window.CarnationMaster.renderSettingsCard === 'function') {
       window.CarnationMaster.renderSettingsCard();
     }
+    if (window.CarnationNotes && typeof window.CarnationNotes.renderSettingsCard === 'function') {
+      window.CarnationNotes.renderSettingsCard();
+    }
     if (window.CarnationKhata && typeof window.CarnationKhata.render === 'function') {
       window.CarnationKhata.render();
     }
@@ -553,6 +556,9 @@
       applyTheme(savedTheme);
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
+      }
+      if (window.CarnationNotes && typeof window.CarnationNotes.init === 'function') {
+        await window.CarnationNotes.init();
       }
       if (window.CarnationPeople && typeof window.CarnationPeople.initVendors === 'function') {
         await window.CarnationPeople.initVendors();
@@ -1020,6 +1026,9 @@
       applyPrivacy(savedPrivacy);
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
+      }
+      if (window.CarnationNotes && typeof window.CarnationNotes.init === 'function') {
+        await window.CarnationNotes.init();
       }
       if (window.CarnationPeople && typeof window.CarnationPeople.initVendors === 'function') {
         await window.CarnationPeople.initVendors();

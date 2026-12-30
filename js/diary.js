@@ -197,6 +197,10 @@
     const voiceLabel = section.querySelector('#diary-voice-label');
     const entriesWrap = section.querySelector('#diary-entries-wrap');
 
+    if (window.CarnationNotes && textInput) {
+      window.CarnationNotes.attach(section, textInput, { head: 'order', allowManage: true });
+    }
+
     // Role tag picker
     section.querySelectorAll('#diary-tag-picker .tag-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -320,6 +324,9 @@
 
       order.updatedAt = new Date().toISOString();
       await DB.put('orders', order);
+      if (window.CarnationNotes && text) {
+        await window.CarnationNotes.autoLearn('order', text);
+      }
       await App.refreshAll();
       if (typeof onOrderUpdated === 'function') onOrderUpdated(order);
     });

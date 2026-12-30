@@ -207,6 +207,9 @@
 
     App.openModal(I18N.t(isEdit ? 'editDesignTitle' : 'addDesignTitle'), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#df-notes'), { head: 'order', allowManage: true });
+      }
 
       if (App.attachLiveMatchHint) {
         App.attachLiveMatchHint(
@@ -345,6 +348,9 @@
           };
 
           await DB.put('designs', record);
+          if (window.CarnationNotes && record.notes) {
+            await window.CarnationNotes.autoLearn('order', record.notes);
+          }
 
           if (isEdit && linkedOrders.length > 0 && form.querySelector('[name="syncLinkedOrders"]')?.checked) {
             for (const ord of linkedOrders) {

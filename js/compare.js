@@ -655,6 +655,9 @@
     App.openSubModal(tr('compareAddQuoteTitle'), html, (body) => {
       const dynamicWrap = body.querySelector('#qt-dynamic-fields');
       const form = body.querySelector('#quote-form');
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#qt-note'), { head: 'payment', allowManage: false });
+      }
 
       body.querySelectorAll('#qt-cat-tabs [data-qcat]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -708,6 +711,9 @@
           const existing = await loadQuotes();
           existing.push(quote);
           await saveQuotes(existing);
+          if (window.CarnationNotes && note) {
+            await window.CarnationNotes.autoLearn('payment', note);
+          }
 
           App.closeSubModal();
           App.showToast(tr('savedOk'));

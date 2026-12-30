@@ -414,6 +414,10 @@
 
     App.openModal(I18N.t(isEdit ? 'orderFormEditTitle' : 'orderFormNewTitle'), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#of-custom-notes'), { head: 'order', allowManage: true });
+        window.CarnationNotes.attach(body, body.querySelector('#of-notes'), { head: 'order', allowManage: true });
+      }
 
       if (App.attachLiveMatchHint) {
         App.attachLiveMatchHint(
@@ -813,6 +817,10 @@
           }
 
           await DB.put('orders', record);
+          if (window.CarnationNotes) {
+            if (record.customizationNotes) await window.CarnationNotes.autoLearn('order', record.customizationNotes);
+            if (record.notes) await window.CarnationNotes.autoLearn('order', record.notes);
+          }
 
           if (window.CarnationKhata) {
             const cObj = customers.find((c) => c.id === customerId);

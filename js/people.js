@@ -211,6 +211,9 @@
 
     App.openModal(I18N.t(titleKey), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#pf-notes'), { head: type, allowManage: true });
+      }
 
       if (App.attachLiveMatchHint) {
         const formatPersonLabel = (item) => `${item.name}${item.phone ? ' (' + item.phone + ')' : ''}`;
@@ -286,6 +289,9 @@
           }
 
           await DB.put(storeName, record);
+          if (window.CarnationNotes && record.notes) {
+            await window.CarnationNotes.autoLearn(type, record.notes);
+          }
           App.showToast(I18N.t('savedOk'));
           await App.refreshAll();
 
@@ -833,6 +839,9 @@
 
     opener(I18N.t(isEdit ? 'editVendorTitle' : 'addVendorTitle'), html, (body) => {
       if (!useSubModal && window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+      if (window.CarnationNotes) {
+        window.CarnationNotes.attach(body, body.querySelector('#vf-notes'), { head: 'vendor', allowManage: !useSubModal });
+      }
 
       if (App.attachLiveMatchHint) {
         App.attachLiveMatchHint(body.querySelector('#vf-name'), body.querySelector('#vf-name-hint'), {
@@ -898,6 +907,9 @@
             : [...vendorsCache, record];
           vendorsCache = nextList;
           await DB.setMeta('vendorsCatalog', vendorsCache);
+          if (window.CarnationNotes && record.notes) {
+            await window.CarnationNotes.autoLearn('vendor', record.notes);
+          }
 
           syncVendorSelects(null, null);
           App.showToast(I18N.t('savedOk'));

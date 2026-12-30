@@ -4,6 +4,20 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.6.2] — 2026-12-30 (Smart Reusable Note Bank — Zero-Clutter Multi-Select, Type-Ahead & Auto-Learn)
+### Added
+- **Smart Reusable Note Bank (`js/notes.js`, `meta.noteBank`):**
+  - 6 separate pre-fed heads: **Customer**, **Karigar**, **Tailor**, **Vendor**, **Order / Diary**, and **Payment** — automatically included in JSON Backup/Restore.
+  - Zero-clutter design: NO permanent chips cluttering forms; each Notes field gets a compact label-row toolbar (**`Quick Notes ▾`**, **`+`**, and **`⚙`**).
+  - **Multi-Select Tray (collapsed by default):** Opens on demand so you can tap 1, 2, 3, or 4+ qualities (`✓` toggle ON/OFF cleanly, comma-separated).
+  - **Live Type-Ahead Suggestions:** Appears only when typing 2+ characters in the current phrase matching saved notes for that head.
+  - **Auto-Learn Short Phrases:** Saving a form silently adds short new comma-separated phrases (3–45 chars, trailing-dot deduped so `"Good tailor."` matches `"Good tailor"`) into that head's bank. Long one-off notes stay clean unless saved manually with **`+`**.
+  - **Saved Quick Notes Card in Settings** + inline **`⚙`** Add/Edit/Delete sub-modal manager with live duplicate hints.
+- Wired across **Customers, Karigars, Tailors, Vendors, Design Library, Order Customizations, Order Notes, Order Diary, Khata Payments, and Rate Quotes**.
+- Bumped Service Worker cache to `carnation-v1.6.2` and precached `./js/notes.js`.
+
+---
+
 ## [v1.6.1] — 2026-12-30 (Structured Vendors & Fabric Varieties / Grams)
 ### Added & Improved
 - **Structured Vendors / Shopkeepers (`js/people.js`, `index.html`):**
