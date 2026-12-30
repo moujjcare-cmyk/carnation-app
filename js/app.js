@@ -75,9 +75,12 @@
     return digits;
   }
 
-  function compressImage(file, maxDim = 900, quality = 0.72) {
+  function compressImage(file, maxDim = 800, quality = 0.72) {
+    if (window.CarnationPhotos && typeof window.CarnationPhotos.compressFile === 'function') {
+      return window.CarnationPhotos.compressFile(file, { maxDim, quality }).then((r) => r.dataUrl);
+    }
     return new Promise((resolve, reject) => {
-      if (!file || !file.type || !file.type.startsWith('image/')) {
+      if (!file || (file.type && !file.type.startsWith('image/'))) {
         reject(new Error('INVALID_IMAGE'));
         return;
       }
@@ -101,6 +104,8 @@
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
           try {
             resolve(canvas.toDataURL('image/jpeg', quality));

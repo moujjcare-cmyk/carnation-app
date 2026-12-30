@@ -3667,5 +3667,333 @@ button.match-chip:active {
   margin-bottom: 10px;
 }
 
+/* ---------- Multi-Photo Picker, Gallery & Lightbox (v1.6.4) ---------- */
+
+.multi-photo-box {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+}
+
+.photo-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.photo-count-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border: 1px solid rgba(223, 182, 88, 0.32);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.photo-thumbs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 74px;
+  align-items: center;
+}
+
+.photo-empty-slot {
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-thumb-item {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 182, 88, 0.38);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.photo-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.photo-thumb-remove {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(18, 9, 14, 0.82);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.photo-cover-badge {
+  position: absolute;
+  bottom: 3px;
+  inset-inline-start: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #1A0E14;
+  background: var(--gold);
+  padding: 1px 6px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.photo-thumb-cover {
+  position: absolute;
+  bottom: 3px;
+  inset-inline-start: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 182, 88, 0.65);
+  background: rgba(18, 9, 14, 0.78);
+  color: var(--gold);
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.photo-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.photo-action-btn {
+  flex: 1;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.photo-meta-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.diary-attach-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: thin;
+}
+
+.diary-photos-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.diary-photos-row .diary-photo-thumb {
+  margin-top: 0;
+}
+
+.detail-gallery {
+  margin-bottom: 12px;
+}
+
+.detail-gallery-hero-wrap {
+  position: relative;
+  cursor: pointer;
+}
+
+.detail-gallery-hero {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.detail-gallery-badge {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 10px;
+  background: rgba(18, 9, 14, 0.78);
+  color: #fff;
+  border: 1px solid rgba(223, 182, 88, 0.45);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.detail-gallery-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 8px;
+  scrollbar-width: thin;
+}
+
+.detail-gallery-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.detail-gallery-thumb.is-cover {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(223, 182, 88, 0.4);
+}
+
+.item-thumb-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.photo-count-badge {
+  position: absolute;
+  bottom: 3px;
+  inset-inline-end: 3px;
+  background: rgba(18, 9, 14, 0.82);
+  color: #fff;
+  border: 1px solid rgba(223, 182, 88, 0.55);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.design-photo-count {
+  bottom: 8px;
+  inset-inline-end: 8px;
+}
+
+.slip-photos-grid img {
+  cursor: pointer;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-lightbox.open {
+  display: flex;
+}
+
+.photo-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 5, 8, 0.94);
+}
+
+.photo-lightbox-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+}
+
+.photo-lightbox-close {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  inset-inline-end: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(25, 13, 19, 0.85);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.photo-lightbox-img {
+  max-width: 100%;
+  max-height: calc(100% - 92px);
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+.photo-lightbox-nav {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: rgba(25, 13, 19, 0.88);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.photo-lightbox-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.photo-lightbox-counter {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold);
+  min-width: 48px;
+  text-align: center;
+}
+
+
 
 

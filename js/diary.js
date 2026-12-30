@@ -85,7 +85,16 @@
         </div>
         ${entry.newDate ? `<div class="card-sub" style="margin:0;"><strong>${App.escapeHtml(entry.oldDate || '—')} → ${App.escapeHtml(entry.newDate)}</strong></div>` : ''}
         ${entry.text ? `<p class="diary-entry-text">${App.escapeHtml(entry.text)}</p>` : ''}
-        ${entry.photo ? `<img src="${entry.photo}" alt="${I18N.t('photoPreviewTitle')}" class="diary-photo-thumb" data-zoom-photo="${App.escapeHtml(entry.id)}">` : ''}
+        ${(() => {
+          const ePhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(entry) : (entry.photo ? [entry.photo] : []);
+          if (!ePhotos.length) return '';
+          return `<div class="diary-photos-row">${ePhotos
+            .map(
+              (src, idx) =>
+                `<img src="${src}" alt="${I18N.t('photoPreviewTitle')}" class="diary-photo-thumb" data-zoom-entry="${App.escapeHtml(entry.id)}" data-zoom-idx="${idx}">`
+            )
+            .join('')}</div>`;
+        })()}
         <div class="diary-entry-actions">
           <button type="button" class="btn btn-outline btn-sm" data-diary-pin="${App.escapeHtml(entry.id)}">${entry.pinned ? I18N.t('unpinBtn') : I18N.t('pinBtn')}</button>
           <button type="button" class="btn btn-danger btn-sm" data-diary-del="${App.escapeHtml(entry.id)}">${I18N.t('delete')}</button>
@@ -135,10 +144,15 @@
 
           <textarea id="diary-text" class="form-textarea" placeholder="${App.escapeHtml(I18N.t('diaryPlaceholder'))}"></textarea>
 
-          <div id="diary-photo-preview-wrap" class="hidden" style="display:flex; align-items:center; gap:8px;">
-            <img id="diary-photo-preview" class="photo-preview" alt="Attachment">
-            <button type="button" id="diary-photo-clear" class="btn btn-danger btn-sm">${I18N.t('removePhoto')}</button>
-          </div>
+          ${
+            window.CarnationPhotos
+              ? window.CarnationPhotos.renderPickerHtml({
+                  idPrefix: 'diary-photo',
+                  max: 6,
+                  variant: 'inline'
+                })
+              : ''
+          }
 
           <div class="diary-tools-row">
             <button type="button" id="diary-voice-btn" class="btn btn-outline btn-sm voice-btn">
@@ -149,13 +163,20 @@
               <span id="diary-voice-label">${I18N.t('voiceStart')}</span>
             </button>
 
-            <button type="button" id="diary-photo-btn" class="btn btn-outline btn-sm">
+            <button type="button" id="diary-photo-camera-btn" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              <span>${I18N.t('takePhotoCamera')}</span>
+            </button>
+
+            <button type="button" id="diary-photo-gallery-btn" class="btn btn-outline btn-sm">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-4.5-4.5L5 21"></path>
               </svg>
-              <span>${I18N.t('choosePhoto')}</span>
+              <span>${I18N.t('chooseFromGallery')}</span>
             </button>
-            <input type="file" id="diary-photo-input" accept="image/*" class="hidden">
 
             <label class="checkbox-row" style="margin-inline-start:auto; font-size:12px;">
               <input type="checkbox" id="diary-pin-check">
@@ -182,7 +203,6 @@
     if (!section) return;
 
     let selectedTag = 'customer';
-    let attachedPhoto = '';
     let recognition = null;
     let isRecording = false;
 
@@ -190,12 +210,17 @@
     const newDateInput = section.querySelector('#diary-new-date');
     const textInput = section.querySelector('#diary-text');
     const pinCheck = section.querySelector('#diary-pin-check');
-    const photoInput = section.querySelector('#diary-photo-input');
-    const photoWrap = section.querySelector('#diary-photo-preview-wrap');
-    const photoImg = section.querySelector('#diary-photo-preview');
     const voiceBtn = section.querySelector('#diary-voice-btn');
     const voiceLabel = section.querySelector('#diary-voice-label');
     const entriesWrap = section.querySelector('#diary-entries-wrap');
+    const photoPicker = window.CarnationPhotos
+      ? window.CarnationPhotos.mountPicker(section, {
+          idPrefix: 'diary-photo',
+          initialPhotos: [],
+          max: 6,
+          variant: 'inline'
+        })
+      : null;
 
     if (window.CarnationNotes && textInput) {
       window.CarnationNotes.attach(section, textInput, { head: 'order', allowManage: true });
@@ -260,33 +285,13 @@
       }
     });
 
-    // Photo Attach
-    section.querySelector('#diary-photo-btn').addEventListener('click', () => photoInput.click());
-    photoInput.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        attachedPhoto = await App.compressImage(file, 900, 0.72);
-        photoImg.src = attachedPhoto;
-        photoWrap.classList.remove('hidden');
-      } catch (_) {
-        App.showToast(I18N.t('toastImageError'), true);
-      }
-      e.target.value = '';
-    });
-
-    section.querySelector('#diary-photo-clear').addEventListener('click', () => {
-      attachedPhoto = '';
-      photoImg.src = '';
-      photoWrap.classList.add('hidden');
-    });
-
     // Add Diary Note
     section.querySelector('#diary-add-btn').addEventListener('click', async () => {
       const text = textInput.value.trim();
       const newDate = selectedTag === 'date' ? newDateInput.value : '';
+      const attachedPhotos = photoPicker ? photoPicker.getPhotos() : [];
 
-      if (!text && !attachedPhoto && !(selectedTag === 'date' && newDate)) {
+      if (!text && attachedPhotos.length === 0 && !(selectedTag === 'date' && newDate)) {
         App.showToast(I18N.t('diaryNoteRequired'), true);
         return;
       }
@@ -295,11 +300,14 @@
       if (!Array.isArray(order.dateHistory)) order.dateHistory = [];
 
       const oldDate = order.deliveryDate || '';
+      const photoFields = window.CarnationPhotos
+        ? window.CarnationPhotos.toFields(attachedPhotos)
+        : { photos: attachedPhotos, photo: attachedPhotos[0] || '' };
       const entry = {
         id: App.generateId('dry'),
         tag: selectedTag,
         text,
-        photo: attachedPhoto,
+        ...photoFields,
         pinned: Boolean(pinCheck.checked),
         oldDate: selectedTag === 'date' && newDate ? oldDate : '',
         newDate: selectedTag === 'date' && newDate ? newDate : '',
@@ -354,14 +362,21 @@
         });
       });
 
-      entriesWrap.querySelectorAll('[data-zoom-photo]').forEach((img) => {
+      entriesWrap.querySelectorAll('[data-zoom-entry]').forEach((img) => {
         img.addEventListener('click', () => {
-          const entry = (order.diary || []).find((x) => x.id === img.dataset.zoomPhoto);
-          if (!entry || !entry.photo) return;
-          App.openSubModal(
-            I18N.t('photoPreviewTitle'),
-            `<img src="${entry.photo}" alt="Zoom" style="width:100%; border-radius:12px; display:block;">`
-          );
+          const entry = (order.diary || []).find((x) => x.id === img.dataset.zoomEntry);
+          if (!entry) return;
+          const ePhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(entry) : (entry.photo ? [entry.photo] : []);
+          if (!ePhotos.length) return;
+          const idx = Number(img.dataset.zoomIdx) || 0;
+          if (window.CarnationPhotos) {
+            window.CarnationPhotos.openLightbox(ePhotos, idx);
+          } else {
+            App.openSubModal(
+              I18N.t('photoPreviewTitle'),
+              `<img src="${ePhotos[idx] || ePhotos[0]}" alt="Zoom" style="width:100%; border-radius:12px; display:block;">`
+            );
+          }
         });
       });
     };

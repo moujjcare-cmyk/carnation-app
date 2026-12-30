@@ -76,7 +76,11 @@
     const selectedCustomer = customers.find((c) => c.id === prefillCustomerId) || null;
     const selectedDesign = designs.find((d) => d.id === prefillDesignId) || null;
 
-    let currentPhoto = o.photo || (selectedDesign ? selectedDesign.photo || '' : '');
+    const Photos = window.CarnationPhotos;
+    const designInitialPhotos = selectedDesign ? (Photos ? Photos.getList(selectedDesign) : (selectedDesign.photo ? [selectedDesign.photo] : [])) : [];
+    const ownInitialPhotos = Photos ? Photos.getList(o) : (o.photo ? [o.photo] : []);
+    const initialPhotos = ownInitialPhotos.length > 0 ? ownInitialPhotos : designInitialPhotos;
+    let lastAppliedDesignPhotos = ownInitialPhotos.length > 0 ? [] : [...designInitialPhotos];
     const initialMeasurements =
       o.measurements && Object.keys(o.measurements).length > 0
         ? o.measurements
@@ -164,19 +168,21 @@
           <div id="of-master-banner" class="master-banner ${selectedDesign ? '' : 'hidden'}">${App.escapeHtml(buildMasterBannerText(selectedDesign))}</div>
         </div>
 
-        <div class="photo-upload-box">
-          <div id="of-preview-wrap">
-            ${currentPhoto ? `<img src="${currentPhoto}" alt="Order" class="photo-preview">` : `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderIcon}</div>`}
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-            <label class="form-label">${I18N.t('orderPhotoLabel')}</label>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="of-choose-photo" class="btn btn-outline btn-sm">${I18N.t('choosePhoto')}</button>
-              <button type="button" id="of-remove-photo" class="btn btn-danger btn-sm ${currentPhoto ? '' : 'hidden'}">${I18N.t('removePhoto')}</button>
-            </div>
-            <input type="file" id="of-photo-input" accept="image/*" class="hidden">
-          </div>
-        </div>
+        ${
+          Photos
+            ? Photos.renderPickerHtml({
+                idPrefix: 'of-photo',
+                labelKey: 'orderPhotoLabel',
+                photos: initialPhotos,
+                max: 8,
+                variant: 'box'
+              })
+            : `<div class="photo-upload-box">
+                <div id="of-preview-wrap">
+                  ${initialPhotos[0] ? `<img src="${initialPhotos[0]}" alt="Order" class="photo-preview">` : `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderIcon}</div>`}
+                </div>
+              </div>`
+        }
 
         <div class="form-grid-2">
           <div class="form-field">
@@ -443,9 +449,14 @@
       const profitDisplay = body.querySelector('#of-profit-display');
       const profitWrap = body.querySelector('#of-profit-wrap');
       const masterBanner = body.querySelector('#of-master-banner');
-      const photoInput = body.querySelector('#of-photo-input');
-      const previewWrap = body.querySelector('#of-preview-wrap');
-      const removeBtn = body.querySelector('#of-remove-photo');
+      const photoPicker = Photos
+        ? Photos.mountPicker(body, {
+            idPrefix: 'of-photo',
+            initialPhotos,
+            max: 8,
+            variant: 'box'
+          })
+        : null;
 
       const updateBalance = () => {
         const fabricCost = Number(fabricCostInput.value) || 0;
@@ -542,7 +553,7 @@
         measurements: People ? People.collectMeasurements(form) : {},
         customizationNotes: form.querySelector('[name="customizationNotes"]')?.value || '',
         notes: form.querySelector('[name="notes"]').value,
-        photo: currentPhoto
+        ...(Photos && photoPicker ? Photos.toFields(photoPicker.getPhotos()) : { photos: initialPhotos, photo: initialPhotos[0] || '' })
       });
 
       // Auto-fill measurements when customer changes
@@ -633,10 +644,29 @@
           notesEl.value = d.notes;
         }
         updateBalance();
-        if (d.photo) {
-          currentPhoto = d.photo;
-          previewWrap.innerHTML = `<img src="${currentPhoto}" alt="Order" class="photo-preview">`;
-          removeBtn.classList.remove('hidden');
+        if (Photos && photoPicker) {
+          const dPhotos = Photos.getList(d);
+          if (dPhotos.length > 0) {
+            const cur = photoPicker.getPhotos();
+            const isOnlyPrevDesign =
+              cur.length === 0 ||
+              (cur.length === lastAppliedDesignPhotos.length &&
+                cur.every((src, i) => src === lastAppliedDesignPhotos[i]));
+            if (isOnlyPrevDesign) {
+              photoPicker.setPhotos(dPhotos);
+            } else {
+              const seen = new Set(cur);
+              const merged = [...cur];
+              dPhotos.forEach((src) => {
+                if (!seen.has(src) && merged.length < 8) {
+                  seen.add(src);
+                  merged.push(src);
+                }
+              });
+              photoPicker.setPhotos(merged);
+            }
+            lastAppliedDesignPhotos = [...dPhotos];
+          }
         }
         App.showToast(I18N.t('autoFilledDesign'));
       });
@@ -703,28 +733,6 @@
           }
         });
       }
-
-      // Photo upload & compress
-      body.querySelector('#of-choose-photo').addEventListener('click', () => photoInput.click());
-      photoInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          currentPhoto = await App.compressImage(file, 900, 0.72);
-          previewWrap.innerHTML = `<img src="${currentPhoto}" alt="Order" class="photo-preview">`;
-          removeBtn.classList.remove('hidden');
-        } catch (err) {
-          console.error('[Order photo error]', err);
-          App.showToast(I18N.t('toastImageError'), true);
-        }
-        e.target.value = '';
-      });
-
-      removeBtn.addEventListener('click', () => {
-        currentPhoto = '';
-        previewWrap.innerHTML = `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderIcon}</div>`;
-        removeBtn.classList.add('hidden');
-      });
 
       body.querySelector('#of-cancel').addEventListener('click', App.closeModal);
 
@@ -794,7 +802,7 @@
             measurements,
             customizationNotes: form.querySelector('[name="customizationNotes"]')?.value.trim() || '',
             customizations: [],
-            photo: currentPhoto,
+            ...(Photos && photoPicker ? Photos.toFields(photoPicker.getPhotos()) : { photos: initialPhotos, photo: initialPhotos[0] || '' }),
             notes: form.querySelector('[name="notes"]').value.trim(),
             diary: Array.isArray(o.diary) ? o.diary : [],
             dateHistory,
@@ -918,8 +926,14 @@
         ? window.CarnationFabric.renderReadonlyTable(order.fabricItems, { showPrices: true })
         : '';
 
+    const orderPhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(order) : (order.photo ? [order.photo] : []);
+
     const html = `
-      ${order.photo ? `<img src="${order.photo}" alt="Order" class="detail-photo">` : ''}
+      ${
+        window.CarnationPhotos
+          ? window.CarnationPhotos.renderGalleryHtml(orderPhotos, 'od-photo')
+          : (orderPhotos[0] ? `<img src="${orderPhotos[0]}" alt="Order" class="detail-photo">` : '')
+      }
 
       ${window.CarnationDiary ? window.CarnationDiary.renderPinnedHtml(order) : ''}
 
@@ -1037,6 +1051,9 @@
       </div>`;
 
     App.openModal(order.orderCode || I18N.t('orderDetailTitle'), html, (body) => {
+      if (window.CarnationPhotos && orderPhotos.length) {
+        window.CarnationPhotos.bindGallery(body, orderPhotos, 'od-photo');
+      }
       if (window.CarnationSlips) {
         window.CarnationSlips.mountButtons(body, { order, customer, karigar, tailor, payments: orderPayments });
       }
@@ -1167,13 +1184,17 @@
         const adv = Number(o.advanceAmount) || 0;
         const bal = Math.max(0, total - adv);
         const overdue = isOverdue(o);
+        const oPhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(o) : (o.photo ? [o.photo] : []);
 
         return `
         <div class="item-card ${overdue ? 'order-overdue' : ''}" data-open-order="${App.escapeHtml(o.id)}">
           <div class="item-card-row">
             ${
-              o.photo
-                ? `<img src="${o.photo}" alt="Order" class="item-thumb">`
+              oPhotos.length
+                ? `<div class="item-thumb-wrap">
+                    <img src="${oPhotos[0]}" alt="Order" class="item-thumb">
+                    ${oPhotos.length > 1 ? `<span class="photo-count-badge">${oPhotos.length}</span>` : ''}
+                  </div>`
                 : `<div class="item-thumb-placeholder">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>

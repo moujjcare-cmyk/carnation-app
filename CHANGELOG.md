@@ -4,6 +4,21 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.6.4] — 2026-12-30 (Multi-Photo Support, Direct Camera Capture, Adaptive Compression & Lightbox)
+### Added & Improved
+- **Reusable Multi-Photo Module (`js/photos.js`):**
+  - Backward-compatible helpers (`getList`, `getCover`, `toFields`, `estimateDataUrlBytes`, `formatBytes`) keeping legacy `photo` and new `photos` array seamlessly in sync.
+  - **Adaptive Smart Camera/Gallery Compressor:** Handles large 5–15 MB phone camera shots via `URL.createObjectURL` (with `FileReader` fallback & Android empty MIME type tolerance), white canvas fill, progressive JPEG quality steps (`0.72 → 0.60 → 0.50 → 0.42`) and resize down to ~80–120 KB; processes multiple selections sequentially to prevent mobile RAM spikes.
+  - **Fullscreen Multi-Photo Lightbox (`z-index: 200`):** Tap any photo across Orders, Designs, Diary, or Slips to zoom, swipe left/right, or navigate with `‹ / ›` buttons and `1 / N` counter.
+- **Wired Everywhere:**
+  - **Orders (`js/orders.js`):** Up to 8 photos with direct **Camera** & **Gallery (Multi)** buttons, **Cover (`★`)** promotion, smart replace/merge when switching Master Design, quick-add snapshot preservation, Order Detail gallery strip, and count badges on list cards.
+  - **Design Library (`js/designs.js`):** Up to 8 photos per blueprint, count badges, and tap-to-lightbox on design cards.
+  - **Order Diary (`js/diary.js`):** Up to 6 inline photos per note with direct Camera & Gallery buttons alongside Voice and Pin.
+  - **Role-Based Slips (`js/slips.js`):** Deduplicated multi-photo collections preserving strict privacy (Customer gets only order reference photos; Karigar/Tailor get order + their own/pinned diary photos) + lightbox zoom on slip images.
+- Bumped Service Worker cache to `carnation-v1.6.4` and precached `./js/photos.js` (22 assets total).
+
+---
+
 ## [v1.6.3] — 2026-12-30 (108 Boutique Quick Notes + Single-File Folder Backup, Auto-Save & Weekly Google Drive)
 ### Added & Improved
 - **Expanded Note Bank Defaults (`js/notes.js`):**

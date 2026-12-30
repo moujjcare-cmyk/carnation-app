@@ -31,23 +31,26 @@
     ]);
     const preloadedDesigns = allDesigns.filter((x) => x && x.id !== excludeId);
     const linkedOrders = isEdit ? allOrders.filter((o) => o && o.designId === d.id) : [];
-    let currentPhoto = d.photo || '';
+    const Photos = window.CarnationPhotos;
+    const initialPhotos = Photos ? Photos.getList(d) : (d.photo ? [d.photo] : []);
 
     const html = `
       <form id="design-form" class="form-stack">
-        <div class="photo-upload-box">
-          <div id="df-preview-wrap">
-            ${currentPhoto ? `<img src="${currentPhoto}" alt="Design" class="photo-preview">` : `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderSvg}</div>`}
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-            <label class="form-label">${I18N.t('orderPhotoLabel')}</label>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" id="df-choose-photo" class="btn btn-outline btn-sm">${I18N.t('choosePhoto')}</button>
-              <button type="button" id="df-remove-photo" class="btn btn-danger btn-sm ${currentPhoto ? '' : 'hidden'}">${I18N.t('removePhoto')}</button>
-            </div>
-            <input type="file" id="df-photo-input" accept="image/*" class="hidden">
-          </div>
-        </div>
+        ${
+          Photos
+            ? Photos.renderPickerHtml({
+                idPrefix: 'df-photo',
+                labelKey: 'designPhotosLabel',
+                photos: initialPhotos,
+                max: 8,
+                variant: 'box'
+              })
+            : `<div class="photo-upload-box">
+                <div id="df-preview-wrap">
+                  ${initialPhotos[0] ? `<img src="${initialPhotos[0]}" alt="Design" class="photo-preview">` : `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderSvg}</div>`}
+                </div>
+              </div>`
+        }
 
         <div class="form-grid-2">
           <div class="form-field">
@@ -268,30 +271,14 @@
           })
         : null;
 
-      const photoInput = body.querySelector('#df-photo-input');
-      const previewWrap = body.querySelector('#df-preview-wrap');
-      const removeBtn = body.querySelector('#df-remove-photo');
-
-      body.querySelector('#df-choose-photo').addEventListener('click', () => photoInput.click());
-      photoInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          currentPhoto = await App.compressImage(file, 900, 0.72);
-          previewWrap.innerHTML = `<img src="${currentPhoto}" alt="Design" class="photo-preview">`;
-          removeBtn.classList.remove('hidden');
-        } catch (err) {
-          console.error('[Design photo error]', err);
-          App.showToast(I18N.t('toastImageError'), true);
-        }
-        e.target.value = '';
-      });
-
-      removeBtn.addEventListener('click', () => {
-        currentPhoto = '';
-        previewWrap.innerHTML = `<div class="item-thumb-placeholder" style="width:68px;height:68px;">${placeholderSvg}</div>`;
-        removeBtn.classList.add('hidden');
-      });
+      const photoPicker = Photos
+        ? Photos.mountPicker(body, {
+            idPrefix: 'df-photo',
+            initialPhotos,
+            max: 8,
+            variant: 'box'
+          })
+        : null;
 
       body.querySelector('#df-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#design-form').addEventListener('submit', async (e) => {
@@ -342,7 +329,7 @@
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
             fabricVariety: form.querySelector('[name="fabricVariety"]')?.value.trim() || '',
             notes: form.querySelector('[name="notes"]').value.trim(),
-            photo: currentPhoto,
+            ...(Photos && photoPicker ? Photos.toFields(photoPicker.getPhotos()) : { photos: initialPhotos, photo: initialPhotos[0] || '' }),
             createdAt: d.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
@@ -417,11 +404,14 @@
         if (fabYards > 0) chips.push(`<span class="meta-tag">${window.CarnationFabric.formatQty(fabYards)} ${I18N.t('fabricUnitYds')}</span>`);
         if (Number(d.estDays) > 0) chips.push(`<span class="meta-tag">${d.estDays}d</span>`);
 
+        const dPhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(d) : (d.photo ? [d.photo] : []);
+
         return `
       <div class="design-card">
-        <div class="design-thumb-wrap">
-          ${d.photo ? `<img src="${d.photo}" alt="${App.escapeHtml(d.name)}">` : placeholderSvg}
+        <div class="design-thumb-wrap" ${dPhotos.length ? `data-view-design-photos="${App.escapeHtml(d.id)}" style="cursor:pointer;"` : ''}>
+          ${dPhotos.length ? `<img src="${dPhotos[0]}" alt="${App.escapeHtml(d.name)}">` : placeholderSvg}
           <span class="design-code-badge">${App.escapeHtml(d.code || 'DSN')}</span>
+          ${dPhotos.length > 1 ? `<span class="photo-count-badge design-photo-count">${dPhotos.length}</span>` : ''}
         </div>
         <div class="design-card-body">
           <h4 class="design-card-title">${App.escapeHtml(d.name)}</h4>
@@ -439,6 +429,15 @@
       </div>`;
       })
       .join('');
+
+    grid.querySelectorAll('[data-view-design-photos]').forEach((wrap) => {
+      wrap.addEventListener('click', () => {
+        const d = designs.find((x) => x.id === wrap.dataset.viewDesignPhotos);
+        if (!d || !window.CarnationPhotos) return;
+        const list = window.CarnationPhotos.getList(d);
+        if (list.length) window.CarnationPhotos.openLightbox(list, 0);
+      });
+    });
 
     grid.querySelectorAll('[data-use-design]').forEach((btn) => {
       btn.addEventListener('click', () => {

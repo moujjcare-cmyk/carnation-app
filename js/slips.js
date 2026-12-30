@@ -95,6 +95,19 @@
 
     const instructions = [];
     const photos = [];
+    const photoSeen = new Set();
+    const getPhotosList = (obj) =>
+      window.CarnationPhotos
+        ? window.CarnationPhotos.getList(obj)
+        : (obj && typeof obj.photo === 'string' && obj.photo.trim() ? [obj.photo.trim()] : []);
+    const pushUniquePhotos = (list) => {
+      (Array.isArray(list) ? list : []).forEach((src) => {
+        if (src && !photoSeen.has(src)) {
+          photoSeen.add(src);
+          photos.push(src);
+        }
+      });
+    };
 
     // Safe non-price customizations (never include internalOnly price diffs)
     const customizations = [];
@@ -160,18 +173,18 @@
         fabricSummary,
         rolePayments: buildRolePayments(payments, 'customer'),
         instructions,
-        photos: order.photo ? [order.photo] : []
+        photos: getPhotosList(order)
       };
     }
 
     if (role === 'karigar') {
       // Strict privacy: NO customer name/phone, NO selling price/balance/advance, NO tailor rate, NO fabric rates/vendors
-      if (order.photo) photos.push(order.photo);
+      pushUniquePhotos(getPhotosList(order));
       diary.forEach((e) => {
         if (!e) return;
         if (e.tag === 'karigar' || e.pinned) {
           if (e.text) instructions.push(e.text);
-          if (e.photo) photos.push(e.photo);
+          pushUniquePhotos(getPhotosList(e));
         }
       });
       const kFields = [
@@ -213,12 +226,12 @@
         }))
       : [];
 
-    if (order.photo) photos.push(order.photo);
+    pushUniquePhotos(getPhotosList(order));
     diary.forEach((e) => {
       if (!e) return;
       if (e.tag === 'tailor' || e.pinned) {
         if (e.text) instructions.push(e.text);
-        if (e.photo) photos.push(e.photo);
+        pushUniquePhotos(getPhotosList(e));
       }
     });
 
@@ -395,9 +408,9 @@
         ${
           data.photos.length
             ? `<div class="slip-section">
-                <h5>${I18N.t('photoPreviewTitle')}</h5>
+                <h5>${I18N.t('photoPreviewTitle')} (${data.photos.length})</h5>
                 <div class="slip-photos-grid">
-                  ${data.photos.map((src) => `<img src="${src}" alt="Ref">`).join('')}
+                  ${data.photos.map((src, idx) => `<img src="${src}" alt="Ref ${idx + 1}" data-slip-photo-idx="${idx}">`).join('')}
                 </div>
               </div>`
             : ''
@@ -415,6 +428,14 @@
       </div>`;
 
     App.openSubModal(data.headerTitle, fullHtml, (body) => {
+      body.querySelectorAll('[data-slip-photo-idx]').forEach((img) => {
+        img.addEventListener('click', () => {
+          if (window.CarnationPhotos) {
+            window.CarnationPhotos.openLightbox(data.photos, Number(img.dataset.slipPhotoIdx) || 0);
+          }
+        });
+      });
+
       body.querySelector('#slip-copy-btn').addEventListener('click', async () => {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {

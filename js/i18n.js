@@ -97,7 +97,7 @@
       orderTotalLabel: 'کل قیمت (Rs)',
       orderAdvanceLabel: 'گاہک سے ایڈوانس وصول (Rs)',
       orderBalanceLabel: 'بقایا رقم',
-      orderPhotoLabel: 'ریفرنس تصویر',
+      orderPhotoLabel: 'ریفرنس تصاویر',
       choosePhoto: 'تصویر منتخب کریں',
       removePhoto: 'ہٹائیں',
       orderMeasurementsTitle: 'ناپ (Measurements)',
@@ -251,7 +251,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.6.3 (بھرپور نوٹس اور اسمارٹ بیک اپ)',
+      appInfoVersion: 'ورژن: v1.6.4 (ملٹی فوٹو اور کیمرہ کمپریشن)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
       syncDesignToOrders: 'منسلک آرڈرز پر بھی ڈیزائن کا نام اپڈیٹ کریں',
       customerPricingTitle: 'قیمت اور گاہک ایڈوانس',
@@ -491,7 +491,19 @@
       toastPrivacyOn: 'پرائیویسی موڈ آن — رقم چھپ گئی',
       toastPrivacyOff: 'پرائیویسی موڈ آف — رقم ظاہر ہے',
       toastOfflineReady: 'ایپ آف لائن استعمال کے لیے تیار ہے',
-      toastImageError: 'تصویر پروسیس کرنے میں مسئلہ آیا'
+      toastImageError: 'تصویر پروسیس کرنے میں مسئلہ آیا',
+      designPhotosLabel: 'ڈیزائن کی تصاویر',
+      takePhotoCamera: 'کیمرہ',
+      chooseFromGallery: 'گیلری (کئی)',
+      clearAllPhotos: 'سب ہٹائیں',
+      photoCoverBadge: 'مین',
+      setAsCoverTitle: 'مین تصویر بنائیں',
+      photoCompressing: 'چھوٹی ہو رہی ہے...',
+      photosAddedToast: '{count} تصویر شامل ({before} ← {after})',
+      photoLimitReached: 'زیادہ سے زیادہ {max} تصاویر شامل کی جا سکتی ہیں',
+      photoTotalSizeHint: 'کل سائز',
+      photoEmptyHint: 'کیمرے یا گیلری سے کئی تصاویر لگائیں — آف لائن کے لیے خودکار چھوٹی ہوں گی',
+      diaryPhotosAttachLabel: 'تصاویر منسلک کریں'
     },
 
     en: {
@@ -587,7 +599,7 @@
       orderTotalLabel: 'Total Price (Rs)',
       orderAdvanceLabel: 'Customer Advance Received (Rs)',
       orderBalanceLabel: 'Pending Balance',
-      orderPhotoLabel: 'Reference Photo',
+      orderPhotoLabel: 'Reference Photos',
       choosePhoto: 'Choose Photo',
       removePhoto: 'Remove',
       orderMeasurementsTitle: 'Measurements',
@@ -741,7 +753,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.6.3 (Expanded Notes & Smart Backup)',
+      appInfoVersion: 'Version: v1.6.4 (Multi-Photo & Camera Compression)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
       syncDesignToOrders: 'Also update design name on linked orders',
       customerPricingTitle: 'Customer Pricing & Advance',
@@ -981,7 +993,19 @@
       toastPrivacyOn: 'Privacy mode ON — amounts hidden',
       toastPrivacyOff: 'Privacy mode OFF — amounts visible',
       toastOfflineReady: 'App is ready for offline use',
-      toastImageError: 'Could not process image'
+      toastImageError: 'Could not process image',
+      designPhotosLabel: 'Design Photos',
+      takePhotoCamera: 'Camera',
+      chooseFromGallery: 'Gallery (Multi)',
+      clearAllPhotos: 'Clear All',
+      photoCoverBadge: 'Cover',
+      setAsCoverTitle: 'Set as cover',
+      photoCompressing: 'Compressing...',
+      photosAddedToast: '{count} photo(s) added ({before} → {after})',
+      photoLimitReached: 'Maximum {max} photos allowed',
+      photoTotalSizeHint: 'Total size',
+      photoEmptyHint: 'Add multiple photos from camera or gallery — auto-compressed for offline use',
+      diaryPhotosAttachLabel: 'Attach photos'
     }
   };
 
