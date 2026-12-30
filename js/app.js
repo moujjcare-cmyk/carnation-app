@@ -442,15 +442,19 @@
       if (elTotal) elTotal.textContent = String(stats.totalRecords);
       if (elUsage) elUsage.textContent = formatBytes(stats.dataBytes);
 
-      await loadLastBackupInfo();
+      await loadLastBackupInfo(stats.totalRecords);
       await loadWorkingCapital();
     } catch (err) {
       console.warn('[Carnation] Stats refresh warning:', err);
     }
   }
 
-  async function loadLastBackupInfo() {
+  async function loadLastBackupInfo(totalRecordsHint = null) {
     try {
+      if (window.CarnationBackup && typeof window.CarnationBackup.renderStatusUI === 'function') {
+        await window.CarnationBackup.renderStatusUI(totalRecordsHint);
+        return;
+      }
       const el = document.getElementById('last-backup-info');
       if (!el) return;
       const ts = await DB.getMeta('lastBackupAt', null);
@@ -515,14 +519,19 @@
   async function refreshAll() {
     await refreshDashboardAndStorage();
     refreshModules();
+    if (window.CarnationBackup && typeof window.CarnationBackup.scheduleAutoBackup === 'function') {
+      window.CarnationBackup.scheduleAutoBackup();
+    }
   }
 
   async function handleExportJSON() {
+    if (window.CarnationBackup && typeof window.CarnationBackup.saveLocalBackup === 'function') {
+      return window.CarnationBackup.saveLocalBackup();
+    }
     try {
       const payload = await DB.exportAllJSON();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `carnation-backup-${dateStr}.json`;
+      const filename = 'carnation-backup.json';
 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1029,6 +1038,9 @@
       }
       if (window.CarnationNotes && typeof window.CarnationNotes.init === 'function') {
         await window.CarnationNotes.init();
+      }
+      if (window.CarnationBackup && typeof window.CarnationBackup.init === 'function') {
+        await window.CarnationBackup.init();
       }
       if (window.CarnationPeople && typeof window.CarnationPeople.initVendors === 'function') {
         await window.CarnationPeople.initVendors();

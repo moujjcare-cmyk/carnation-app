@@ -175,6 +175,7 @@
       const metaRows = await this.getAll('meta');
       const meta = {};
       metaRows.forEach((row) => {
+        if (row.key === 'backupFileHandle') return;
         meta[row.key] = row.value;
       });
       return {
@@ -213,6 +214,7 @@
         if (payload.meta && typeof payload.meta === 'object') {
           const metaStore = tx.objectStore('meta');
           Object.entries(payload.meta).forEach(([key, value]) => {
+            if (key === 'backupFileHandle') return;
             metaStore.put({ key, value, updatedAt: new Date().toISOString() });
           });
         }

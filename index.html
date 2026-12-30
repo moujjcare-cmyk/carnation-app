@@ -166,6 +166,9 @@
         <span class="badge badge-gold" data-i18n="dashOpenKhata">کھاتہ کھولیں</span>
       </div>
 
+      <!-- Weekly Google Drive Backup Reminder Banner -->
+      <div id="dashboard-backup-banner" class="card backup-reminder-card hidden"></div>
+
       <!-- Upcoming & Overdue Delivery Alerts -->
       <div class="card" id="dashboard-alerts-card">
         <div class="card-header-row" style="margin-bottom:8px;">
@@ -460,13 +463,35 @@
       <div class="card">
         <h3 class="card-title" data-i18n="backupTitle">ڈیٹا بیک اپ اور ریسٹور</h3>
         <p class="card-sub" data-i18n="backupHint">آپ کا ڈیٹا صرف آپ کے موبائل میں محفوظ ہے — وقفے وقفے سے JSON بیک اپ ڈاؤن لوڈ کرتے رہیں۔</p>
-        <div id="last-backup-info" class="backup-status-line" data-i18n="noBackupYet">ابھی کوئی بیک اپ ڈاؤن لوڈ نہیں ہوا</div>
+        <div class="backup-status-stack">
+          <div id="last-backup-info" class="backup-status-line" data-i18n="noBackupYet">ابھی کوئی بیک اپ ڈاؤن لوڈ نہیں ہوا</div>
+          <div id="last-drive-backup-info" class="backup-status-line" data-i18n="noDriveBackupYet">ابھی گوگل ڈرائیو بیک اپ نہیں ہوا</div>
+        </div>
+        <div id="backup-link-row" class="backup-link-box hidden">
+          <div class="backup-actions" style="flex-direction:row;">
+            <button type="button" class="btn btn-gold btn-sm" id="btn-link-backup-file" style="flex:1;" data-i18n="btnLinkBackupFile">مخصوص بیک اپ فائل لنک کریں</button>
+            <button type="button" class="btn btn-danger btn-sm hidden" id="btn-unlink-backup-file" data-i18n="btnUnlinkBackupFile">فائل لنک ہٹائیں</button>
+          </div>
+          <label class="checkbox-row" style="font-size:12px;">
+            <input type="checkbox" id="chk-autosave-backup" checked>
+            <span data-i18n="autoSaveBackupLabel">ہر تبدیلی پر خودکار بیک اپ اپڈیٹ کریں (آٹو سیو)</span>
+          </label>
+        </div>
+        <div id="backup-mobile-note" class="backup-mobile-hint hidden" data-i18n="backupMobileNote">
+          موبائل میں آپ کا ڈیٹا IndexedDB میں خودکار فوراً محفوظ ہوتا ہے۔ بار بار الگ فائلیں بننے سے بچنے کے لیے مستقل نام carnation-backup.json استعمال ہوتا ہے۔ ہفتے میں ایک بار نیچے بٹن سے Google Drive کے مخصوص فولڈر میں شیئر کر دیں۔
+        </div>
         <div class="backup-actions">
           <button type="button" class="btn btn-primary" id="btn-export-json">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path>
             </svg>
-            <span data-i18n="btnExportJson">JSON بیک اپ ڈاؤن لوڈ کریں</span>
+            <span data-i18n="btnSaveSingleBackup">carnation-backup.json محفوظ کریں</span>
+          </button>
+          <button type="button" class="btn btn-gold" id="btn-drive-backup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span data-i18n="btnDriveBackup">گوگل ڈرائیو / فولڈر میں شیئر کریں</span>
           </button>
           <button type="button" class="btn btn-outline" id="btn-import-json">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -476,6 +501,26 @@
           </button>
           <input type="file" id="import-file-input" accept="application/json,.json" class="hidden">
         </div>
+        <details class="collapsible-section" style="margin-top:10px;">
+          <summary>
+            <span data-i18n="drivePrefsTitle">گوگل ڈرائیو فولڈر سیٹنگز</span>
+            <span>▾</span>
+          </summary>
+          <div class="collapsible-content">
+            <div class="form-field">
+              <label class="form-label" for="backup-drive-folder-name" data-i18n="driveFolderNameLabel">ڈرائیو فولڈر کا نام</label>
+              <input type="text" id="backup-drive-folder-name" class="form-input" value="Carnation Backups">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="backup-drive-url" data-i18n="driveFolderUrlLabel">گوگل ڈرائیو فولڈر لنک (اختیاری)</label>
+              <input type="url" id="backup-drive-url" class="form-input" placeholder="https://drive.google.com/drive/folders/...">
+            </div>
+            <div class="form-actions" style="padding-top:0;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-drive-prefs" data-i18n="save">محفوظ کریں</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-open-drive-folder" data-i18n="driveOpenFolderBtn">ڈرائیو فولڈر کھولیں</button>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="card">
@@ -486,7 +531,7 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.6.2 (اسمارٹ نوٹس بینک)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.6.3 (بھرپور نوٹس اور اسمارٹ بیک اپ)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -595,7 +640,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.6.2 (اسمارٹ نوٹس بینک)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.6.3 (بھرپور نوٹس اور اسمارٹ بیک اپ)</span>
     </div>
   </aside>
 
@@ -700,6 +745,7 @@
   <script src="./js/storage.js"></script>
   <script src="./js/i18n.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/backup.js"></script>
   <script src="./js/masterdata.js"></script>
   <script src="./js/notes.js"></script>
   <script src="./js/fabric.js"></script>

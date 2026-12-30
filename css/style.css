@@ -3568,6 +3568,9 @@ button.match-chip:active {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .note-picker-hint {
@@ -3616,5 +3619,53 @@ button.match-chip:active {
   flex-direction: column;
   gap: 5px;
 }
+
+/* ==========================================================================
+   v1.6.3: Single-File Folder Backup, Auto-Save & Weekly Google Drive Banner
+   ========================================================================== */
+
+.backup-reminder-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(155deg, rgba(223, 182, 88, 0.15) 0%, var(--surface) 100%);
+  border: 1px solid rgba(223, 182, 88, 0.45);
+  border-inline-start: 4px solid var(--gold);
+}
+
+.backup-status-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.backup-status-stack .backup-status-line {
+  margin-bottom: 0;
+}
+
+.backup-link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.backup-mobile-hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+
 
 

@@ -74,7 +74,8 @@ carnation-app/
 ├── js/
 │   ├── storage.js      # IndexedDB wrapper (CarnationDB) + JSON export/import
 │   ├── i18n.js         # Bilingual dictionary (ur default / en)
-│   ├── app.js          # App controller (tabs, theme, privacy, working capital, backup, SW)
+│   ├── app.js          # App controller (tabs, theme, privacy, working capital, SW)
+│   ├── backup.js       # Single-file folder backup, auto-save & weekly Google Drive
 │   ├── masterdata.js   # Pre-fed smart combos with inline Add/Edit/Delete
 │   ├── notes.js        # Smart Reusable Note Bank (zero-clutter per-head multi-select)
 │   ├── fabric.js       # Garment yardage calculator & Master Design customization diff
@@ -126,3 +127,4 @@ carnation-app/
 - **Dedicated Comparison & Rate Book + Offline Guide (v1.6.0 / 4C):** Standalone 3-tab module (`js/compare.js`) comparing **Fabric & Market Rates** (lowest rate highlighted), **Karigars** (avg rate, range, orders, on-time/late, notes), and **Tailors** — populated automatically from order history plus manual quotes (`meta.rateQuotes`), with inline quick-compare helpers inside the Order Form. Paired with a built-in bilingual 8-section offline **User Guide** (`js/guide.js` & `USER_GUIDE.md`), clear Diary tag vs filter labels, and `Last backup` timestamp tracking.
 - **Structured Vendors & Fabric Varieties/Grams (v1.6.1):** Shopkeepers are now stored in `meta.vendorsCatalog` with **Name, Market, Shop #/Address, Phone/WhatsApp, Specialty, Notes** (4th People subtab `Vendors` + inline `+` quick-add in Order Form; duplicate check allows same name in different market or different shop #). Fabric types now pair with **Variety / Grams** (`masterData.fabricVarieties`, e.g., `80 Gram`, `200g Imported`, `Pakistani`) across Fabric Calculator, Designs, Orders, Customization Diff, Role-Safe Slips (qty/variety only — zero vendor/price leakage), and Comparison (grouped fairly per grade).
 - **Smart Reusable Note Bank (v1.6.2):** Per-head note banks (`meta.noteBank`: `customer`, `karigar`, `tailor`, `vendor`, `order`, `payment`) attached to every Notes field with **zero visual clutter** — a collapsed **`Quick Notes ▾`** multi-select tray (toggle 2–4+ qualities cleanly), live type-ahead suggestions while typing, 1-tap **`+`** save, silent **auto-learn** of short reusable phrases (≤ 45 chars, trailing-dot deduped), and **`⚙`** Add/Edit/Delete manager (also in Settings).
+- **Expanded Note Bank & Single-File Smart Backup (v1.6.3):** Expanded `noteBank` defaults to **108 practical Pakistani boutique options** (`SEED_VERSION = 2` non-destructive merge for existing phones) + trailing-period join polish. Added `js/backup.js`: fixed filename `carnation-backup.json`, desktop **File System Access API** single-file link + debounced silent **Auto-Save**, mobile 1-tap **Share to Google Drive / Folder**, saved Drive folder prefs, and **7-day Dashboard reminder banner**.

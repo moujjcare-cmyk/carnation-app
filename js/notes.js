@@ -18,6 +18,8 @@
     { key: 'payment', titleKey: 'noteHeadPayment' }
   ];
 
+  const SEED_VERSION = 2;
+
   const DEFAULTS = {
     customer: [
       'VIP / Regular client',
@@ -25,7 +27,19 @@
       'Prefers fitted style',
       'Strict on delivery date',
       'Overseas client',
-      'Advance on time'
+      'Advance on time',
+      'Requires trial before final delivery',
+      'Prefers modest / covered neckline',
+      'Prefers light weight embroidery',
+      'Bridal / Wedding party client',
+      'Referred client',
+      'WhatsApp approval needed before stitching',
+      'Custom dupatta styling',
+      'Sensitive about exact color shade',
+      'Courier / home delivery needed',
+      'Pick-up from boutique',
+      'Budget conscious',
+      'Repeat measurements confirmed'
     ],
     karigar: [
       'Neat handwork',
@@ -34,7 +48,18 @@
       'Fast delivery',
       'Needs follow-up',
       'Reasonable rate',
-      'Quality check needed'
+      'Quality check needed',
+      'Fine dabka & kora',
+      'Best for zardozi / adda',
+      'Best for resham / thread',
+      'Good gota & tilla work',
+      'Clean finishing on motifs',
+      'Sometimes delays — set early deadline',
+      'Requires material / beads supplied',
+      'Includes material in rate',
+      'Trustworthy / reliable',
+      'Verify motif placement first',
+      'Good for urgent pieces'
     ],
     tailor: [
       'Good tailor',
@@ -43,7 +68,18 @@
       'Good fitting',
       'On time',
       'Gets late — follow up',
-      'Needs extra margin reminder'
+      'Needs extra margin reminder',
+      'Best for shalwar kameez / formal',
+      'Expert in choli / blouse fitting',
+      'Expert in sharara / gharara',
+      'Neat piping & facing',
+      'Good with heavy embroidered fabric',
+      'Can-can & lining specialist',
+      'Clean dupatta edging / finishing',
+      'Needs clear measurement slip',
+      'Double-check armhole & shoulder',
+      'Pressing & final finishing included',
+      'Reasonable stitching rate'
     ],
     vendor: [
       'Cash rate cheaper',
@@ -51,17 +87,43 @@
       'Original / pure fabric',
       'Wholesale rate',
       'Best dye matching',
-      'Check yardage carefully'
+      'Check yardage carefully',
+      'Best for Raw Silk (80g / 200g)',
+      'Best for Organza & Tissue',
+      'Best for Velvet & Jamawar',
+      'Best for Chiffon & Net',
+      'Consistent fabric quality',
+      'Fast restock / order on demand',
+      'Exchange / return possible',
+      'Fixed price — no bargaining',
+      'Verify fabric flaw before cutting',
+      'WhatsApp swatches available'
     ],
     order: [
       'Full sleeves',
+      'Quarter / 3/4 sleeves',
+      'Sleeveless',
       'Lighter dupatta',
+      'Heavy bridal dupatta',
+      '4-side kiran / gota edging',
       'No deep neck',
+      'Boat neck / round neck',
       'Add lining / can-can',
-      'Keep extra margin',
+      'Full lining (shirt + sleeves)',
+      'Keep extra margin (2 inches)',
       'Confirm color shade first',
+      'Dye to match sample',
       'Heavy border on daman',
-      'Urgent delivery'
+      'Light spray / chhatta on shirt',
+      'Matching pouch / potli',
+      'Latkan / tassels required',
+      'Side zip / back zip',
+      'Padded choli / blouse',
+      'Front open / slit style',
+      'Trial fitting required',
+      'Urgent delivery',
+      'Send photo before dispatch',
+      'Customer provided fabric'
     ],
     payment: [
       '1st Installment',
@@ -69,7 +131,15 @@
       'Final Settlement',
       'Advance Paid',
       'Fabric Bill',
-      'Cash Handover'
+      'Cash Handover',
+      'JazzCash / EasyPaisa TID verified',
+      'Bank transfer slip received',
+      'Partial payment',
+      'Balance cleared',
+      'Dyeing / material expense',
+      'Courier / delivery charges',
+      'Wholesale cash quote',
+      'Seasonal / peak rate'
     ]
   };
 
@@ -132,7 +202,7 @@
       parts.splice(idx, 1);
       return parts.join(', ');
     }
-    const base = String(currentText || '').trim().replace(/[,،\s]+$/, '');
+    const base = String(currentText || '').trim().replace(/[,،.۔\s]+$/, '');
     return base ? `${base}, ${cleanPhrase}` : cleanPhrase;
   }
 
@@ -194,10 +264,15 @@
 
   async function init() {
     try {
-      const saved = await DB.getMeta('noteBank', null);
+      const [saved, seedVerRaw] = await Promise.all([
+        DB.getMeta('noteBank', null),
+        DB.getMeta('noteBankSeedVersion', 1)
+      ]);
+      const seedVer = Number(seedVerRaw) || 1;
       if (!saved || typeof saved !== 'object') {
         cache = cloneDefaults();
         await DB.setMeta('noteBank', cache);
+        await DB.setMeta('noteBankSeedVersion', SEED_VERSION);
       } else {
         let changed = false;
         cache = {};
@@ -208,9 +283,24 @@
             cache[k] = [...DEFAULTS[k]];
             changed = true;
           }
+          // One-time non-destructive merge of new v1.6.3 boutique defaults
+          if (seedVer < SEED_VERSION) {
+            const seenNorms = new Set(cache[k].map((item) => normNote(item)));
+            DEFAULTS[k].forEach((defItem) => {
+              const n = normNote(defItem);
+              if (n && !seenNorms.has(n)) {
+                seenNorms.add(n);
+                cache[k].push(defItem);
+                changed = true;
+              }
+            });
+          }
         });
         if (changed) {
           await DB.setMeta('noteBank', cache);
+        }
+        if (seedVer < SEED_VERSION) {
+          await DB.setMeta('noteBankSeedVersion', SEED_VERSION);
         }
       }
     } catch (err) {

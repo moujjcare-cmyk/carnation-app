@@ -4,6 +4,22 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.6.3] — 2026-12-30 (108 Boutique Quick Notes + Single-File Folder Backup, Auto-Save & Weekly Google Drive)
+### Added & Improved
+- **Expanded Note Bank Defaults (`js/notes.js`):**
+  - Expanded from 39 to **108 practical Pakistani haute embroidery & tailoring options** across all 6 heads (`Customer: 18`, `Karigar: 18`, `Tailor: 18`, `Vendor: 16`, `Order/Diary: 24`, `Payment: 14`).
+  - Added one-time non-destructive seed upgrade (`meta.noteBankSeedVersion = 2`) so existing phones receive all new defaults without duplicating or deleting any custom user notes.
+  - Made `.note-picker-tray` smoothly scrollable (`max-height: 220px`) to stay super clean and compact.
+  - Fixed trailing-period punctuation join (`"Good work done."` + `"Add lining / can-can"` → `"Good work done, Add lining / can-can"`).
+- **Single-File Folder Backup, Auto-Save & Weekly Google Drive (`js/backup.js`, `js/storage.js`, `js/app.js`, `index.html`):**
+  - Replaced dated copies (`carnation-backup-YYYY-MM-DD.json`) with a single fixed filename **`carnation-backup.json`**.
+  - **Desktop / Supported Browsers:** Link a single backup file via File System Access API (`showSaveFilePicker` stored in `meta.backupFileHandle`, excluded from JSON export/import) with silent debounced **Auto-Save** on every change.
+  - **Mobile (Android Chrome):** Instant **IndexedDB** auto-save note + 1-tap **Share to Google Drive / Folder** button using Web Share API with files (`navigator.share({ files })`).
+  - **Weekly Google Drive Reminder:** Tracks `meta.lastDriveBackupAt` and shows a sleek Dashboard reminder banner after 7 days with saved Drive folder name (`Carnation Backups`) and optional folder URL.
+- Bumped Service Worker cache to `carnation-v1.6.3` and precached `./js/backup.js`.
+
+---
+
 ## [v1.6.2] — 2026-12-30 (Smart Reusable Note Bank — Zero-Clutter Multi-Select, Type-Ahead & Auto-Learn)
 ### Added
 - **Smart Reusable Note Bank (`js/notes.js`, `meta.noteBank`):**
