@@ -86,6 +86,7 @@
     const initialGarment = o.garmentType || (selectedDesign ? selectedDesign.garmentType : '');
     const initialColor = o.color || (!isEdit && selectedDesign ? selectedDesign.defaultColor || '' : '');
     const initialFabric = o.fabricNotes || (selectedDesign ? selectedDesign.fabricNotes : '');
+    const initialFabricVariety = o.fabricVariety !== undefined ? o.fabricVariety : (selectedDesign ? selectedDesign.fabricVariety || '' : '');
     const initialFabricItems =
       Array.isArray(o.fabricItems) && o.fabricItems.length > 0
         ? (window.CarnationFabric ? window.CarnationFabric.cloneItems(o.fabricItems) : [...o.fabricItems])
@@ -112,7 +113,10 @@
       if (!d) return '';
       const parts = [];
       if (d.defaultColor) parts.push(d.defaultColor);
-      if (d.fabricNotes) parts.push(d.fabricNotes);
+      const fabLabel = window.CarnationFabric
+        ? window.CarnationFabric.formatFabricWithVariety(d.fabricNotes, d.fabricVariety)
+        : (d.fabricNotes || '');
+      if (fabLabel) parts.push(fabLabel);
       if (window.CarnationFabric && Array.isArray(d.fabricItems) && d.fabricItems.length > 0) {
         const y = window.CarnationFabric.calcTotals(d.fabricItems).totalYards;
         if (y > 0) parts.push(`${window.CarnationFabric.formatQty(y)} ${I18N.t('fabricUnitYds')}`);
@@ -232,18 +236,34 @@
             }
           </div>
           <div class="form-field">
-            <label class="form-label" for="of-vendor">${I18N.t('vendorLabel')}</label>
+            <label class="form-label" for="of-fabric-variety">${I18N.t('fabricVarietyLabel')}</label>
             ${
               window.CarnationMaster
                 ? window.CarnationMaster.renderCombo({
-                    id: 'of-vendor',
-                    name: 'vendor',
-                    listKey: 'vendors',
-                    value: o.vendor || '',
-                    placeholder: I18N.t('selectVendor')
+                    id: 'of-fabric-variety',
+                    name: 'fabricVariety',
+                    listKey: 'fabricVarieties',
+                    value: initialFabricVariety,
+                    placeholder: I18N.t('selectVariety')
                   })
-                : `<input id="of-vendor" name="vendor" type="text" class="form-input" value="${App.escapeHtml(o.vendor || '')}">`
+                : `<input id="of-fabric-variety" name="fabricVariety" type="text" class="form-input" value="${App.escapeHtml(initialFabricVariety)}">`
             }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="of-vendor">${I18N.t('vendorLabel')}</label>
+          <div class="inline-select-row">
+            <select id="of-vendor" name="vendor" class="form-select" data-vendor-select>
+              ${
+                People && typeof People.buildVendorOptions === 'function'
+                  ? People.buildVendorOptions(o.vendor || '', I18N.t('selectVendor'))
+                  : (window.CarnationMaster
+                      ? window.CarnationMaster.buildOptions('markets', o.vendor || '', I18N.t('selectVendor'))
+                      : `<option value="">${App.escapeHtml(I18N.t('selectVendor'))}</option>`)
+              }
+            </select>
+            <button type="button" id="of-quick-vendor" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addVendorTitle')}">+</button>
           </div>
         </div>
 
@@ -450,6 +470,7 @@
             initialItems: initialFabricItems,
             getGarmentType: () => form.querySelector('[name="garmentType"]')?.value || '',
             getDefaultFabric: () => form.querySelector('[name="fabricNotes"]')?.value || '',
+            getDefaultVariety: () => form.querySelector('[name="fabricVariety"]')?.value || '',
             getDefaultVendor: () => form.querySelector('[name="vendor"]')?.value || '',
             onChange: ({ totalCost, items }) => {
               if (items.length > 0) {
@@ -462,11 +483,23 @@
                     fEl.value = items[0].fabric;
                   }
                 }
+                const fvEl = form.querySelector('[name="fabricVariety"]');
+                const firstVar = items.find((r) => r && r.variety)?.variety || '';
+                if (fvEl && !fvEl.value && firstVar) {
+                  if (window.CarnationMaster && fvEl.tagName === 'SELECT') {
+                    window.CarnationMaster.setSelectValue(fvEl, 'fabricVarieties', firstVar);
+                  } else {
+                    fvEl.value = firstVar;
+                  }
+                }
                 const firstVendor = items.find((r) => r && r.vendor)?.vendor || '';
                 const vEl = form.querySelector('[name="vendor"]');
                 if (vEl && !vEl.value && firstVendor) {
-                  if (window.CarnationMaster && vEl.tagName === 'SELECT') {
-                    window.CarnationMaster.setSelectValue(vEl, 'vendors', firstVendor);
+                  if (People && typeof People.buildVendorOptions === 'function' && vEl.tagName === 'SELECT') {
+                    vEl.innerHTML = People.buildVendorOptions(firstVendor, I18N.t('selectVendor'));
+                    vEl.value = firstVendor;
+                  } else if (window.CarnationMaster && vEl.tagName === 'SELECT') {
+                    window.CarnationMaster.setSelectValue(vEl, 'markets', firstVendor);
                   } else {
                     vEl.value = firstVendor;
                   }
@@ -487,6 +520,7 @@
         color: form.querySelector('[name="color"]').value,
         deliveryDate: form.querySelector('[name="deliveryDate"]').value,
         fabricNotes: form.querySelector('[name="fabricNotes"]').value,
+        fabricVariety: form.querySelector('[name="fabricVariety"]')?.value || '',
         vendor: form.querySelector('[name="vendor"]').value,
         fabricItems: fabricCtrl ? fabricCtrl.getItems() : [],
         fabricCost: form.querySelector('[name="fabricCost"]').value,
@@ -567,6 +601,14 @@
             fEl.value = d.fabricNotes;
           }
         }
+        const fvEl = form.querySelector('[name="fabricVariety"]');
+        if (d.fabricVariety && fvEl && !fvEl.value) {
+          if (window.CarnationMaster && fvEl.tagName === 'SELECT') {
+            window.CarnationMaster.setSelectValue(fvEl, 'fabricVarieties', d.fabricVariety);
+          } else {
+            fvEl.value = d.fabricVariety;
+          }
+        }
         if (fabricCtrl && Array.isArray(d.fabricItems) && d.fabricItems.length > 0) {
           fabricCtrl.setItems(d.fabricItems);
         }
@@ -593,6 +635,16 @@
           removeBtn.classList.remove('hidden');
         }
         App.showToast(I18N.t('autoFilledDesign'));
+      });
+
+      // Inline quick-add vendor via sub-modal (preserves unsaved Order Form state!)
+      body.querySelector('#of-quick-vendor')?.addEventListener('click', () => {
+        if (!People || typeof People.openVendorForm !== 'function') return;
+        const vSel = form.querySelector('[name="vendor"]');
+        People.openVendorForm(null, (newVendor) => {
+          const label = People.formatVendorLabel(newVendor);
+          People.syncVendorSelects(vSel, label);
+        }, { useSubModal: true });
       });
 
       // Inline quick-add customer, karigar, tailor
@@ -706,6 +758,8 @@
           const designId = form.querySelector('[name="designId"]').value;
           const fabricItems = fabricCtrl ? fabricCtrl.getItems() : [];
           const measurements = People ? People.collectMeasurements(form) : {};
+          const vendorVal = form.querySelector('[name="vendor"]').value.trim();
+          const matchedVendor = People && typeof People.findVendorByValue === 'function' ? People.findVendorByValue(vendorVal) : null;
           const record = {
             id: isEdit ? o.id : App.generateId('ord'),
             orderCode: finalOrderCode,
@@ -717,7 +771,9 @@
             color: form.querySelector('[name="color"]').value.trim(),
             deliveryDate: newDeliveryDate,
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
-            vendor: form.querySelector('[name="vendor"]').value.trim(),
+            fabricVariety: form.querySelector('[name="fabricVariety"]')?.value.trim() || '',
+            vendor: vendorVal,
+            vendorId: matchedVendor ? matchedVendor.id : '',
             fabricItems,
             fabricCost: Number(form.querySelector('[name="fabricCost"]').value) || 0,
             fabricPaid: Number(form.querySelector('[name="fabricPaid"]')?.value) || 0,
@@ -830,6 +886,17 @@
     const waNum = customer ? App.formatWaPhone(customer.phone) : '';
 
     const People = window.CarnationPeople;
+    const fabricDisplay = window.CarnationFabric
+      ? window.CarnationFabric.formatFabricWithVariety(order.fabricNotes, order.fabricVariety)
+      : (order.fabricNotes || '');
+    const vendorObj = People && typeof People.findVendorByValue === 'function'
+      ? People.findVendorByValue(order.vendorId || order.vendor)
+      : null;
+    const vendorWaNum = vendorObj ? App.formatWaPhone(vendorObj.phone) : '';
+    const vendorDisplayHtml = vendorObj
+      ? `${App.escapeHtml(vendorObj.name)}${vendorObj.market || vendorObj.address ? `<div class="vendor-meta-line">${App.escapeHtml([vendorObj.market, vendorObj.address].filter(Boolean).join(' • '))}${vendorWaNum ? ` • <a href="https://wa.me/${vendorWaNum}" target="_blank" rel="noopener" class="vendor-wa-inline">WA</a>` : ''}</div>` : (vendorWaNum ? ` <a href="https://wa.me/${vendorWaNum}" target="_blank" rel="noopener" class="vendor-wa-inline">WA</a>` : '')}`
+      : App.escapeHtml(order.vendor || '');
+
     const measurements = order.measurements || {};
     const mHtml = People
       ? People.MEASUREMENT_FIELDS
@@ -864,8 +931,8 @@
           <div class="detail-kv"><span>${I18N.t('orderDesignNameLabel')}</span><strong>${App.escapeHtml(order.designName || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderGarmentTypeLabel')}</span><strong>${App.escapeHtml(order.garmentType || '—')}</strong></div>
           <div class="detail-kv"><span>${I18N.t('orderColorLabel')}</span><strong>${App.escapeHtml(order.color || '—')}</strong></div>
-          <div class="detail-kv"><span>${I18N.t('orderFabricLabel')}</span><strong>${App.escapeHtml(order.fabricNotes || '—')}</strong></div>
-          ${order.vendor ? `<div class="detail-kv"><span>${I18N.t('vendorLabel')}</span><strong>${App.escapeHtml(order.vendor)}</strong></div>` : ''}
+          <div class="detail-kv"><span>${I18N.t('orderFabricLabel')}</span><strong>${App.escapeHtml(fabricDisplay || '—')}</strong></div>
+          ${order.vendor ? `<div class="detail-kv" style="grid-column:1 / -1;"><span>${I18N.t('vendorLabel')}</span><strong>${vendorDisplayHtml}</strong></div>` : ''}
         </div>
       </div>
 

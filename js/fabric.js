@@ -119,6 +119,13 @@
     return Number.isInteger(r) ? String(r) : String(r);
   }
 
+  function formatFabricWithVariety(fabric, variety) {
+    const f = String(fabric || '').trim();
+    const v = String(variety || '').trim();
+    if (f && v) return `${f} (${v})`;
+    return f || v || '';
+  }
+
   function getPresetForGarment(garmentType) {
     const hay = norm(garmentType);
     const matched = hay
@@ -129,6 +136,7 @@
       id: makeId(),
       part: row.part,
       fabric: '',
+      variety: '',
       vendor: '',
       yards: row.yards,
       unit: row.unit || 'yds',
@@ -148,6 +156,7 @@
           id: row.id || makeId(),
           part: String(row.part || '').trim(),
           fabric: String(row.fabric || '').trim(),
+          variety: String(row.variety || '').trim(),
           vendor: String(row.vendor || '').trim(),
           yards,
           unit: row.unit === 'm' ? 'm' : 'yds',
@@ -222,8 +231,17 @@
           <select class="form-select" data-f="fabric">
             ${buildMasterOptions('fabrics', row.fabric, I18N.t('selectFabric'))}
           </select>
-          <select class="form-select" data-f="vendor">
-            ${buildMasterOptions('vendors', row.vendor, I18N.t('selectVendor'))}
+          <select class="form-select" data-f="variety">
+            ${buildMasterOptions('fabricVarieties', row.variety, I18N.t('selectVariety'))}
+          </select>
+        </div>
+        <div class="fabric-row-vendor">
+          <select class="form-select" data-f="vendor" data-vendor-select>
+            ${
+              window.CarnationPeople && typeof window.CarnationPeople.buildVendorOptions === 'function'
+                ? window.CarnationPeople.buildVendorOptions(row.vendor, I18N.t('selectVendor'))
+                : buildMasterOptions('markets', row.vendor, I18N.t('selectVendor'))
+            }
           </select>
         </div>
         <div class="fabric-row-grid-3">
@@ -273,6 +291,7 @@
       initialItems = [],
       getGarmentType = () => '',
       getDefaultFabric = () => '',
+      getDefaultVariety = () => '',
       getDefaultVendor = () => '',
       onChange = () => {}
     } = opts;
@@ -296,6 +315,7 @@
       rowsWrap.querySelectorAll('.fabric-row').forEach((rowEl) => {
         const part = rowEl.querySelector('[data-f="part"]')?.value.trim() || '';
         const fabric = rowEl.querySelector('[data-f="fabric"]')?.value.trim() || '';
+        const variety = rowEl.querySelector('[data-f="variety"]')?.value.trim() || '';
         const vendor = rowEl.querySelector('[data-f="vendor"]')?.value.trim() || '';
         const yards = Number(rowEl.querySelector('[data-f="yards"]')?.value) || 0;
         const unit = rowEl.querySelector('[data-f="unit"]')?.value === 'm' ? 'm' : 'yds';
@@ -307,6 +327,7 @@
           id: rowEl.dataset.fabId || makeId(),
           part,
           fabric,
+          variety,
           vendor,
           yards,
           unit,
@@ -318,12 +339,12 @@
     }
 
     function getItems() {
-      return readRawRows().filter((r) => r.part || r.fabric || r.vendor || r.yards > 0 || r.rate > 0);
+      return readRawRows().filter((r) => r.part || r.fabric || r.variety || r.vendor || r.yards > 0 || r.rate > 0);
     }
 
     function emitChange() {
       const raw = readRawRows();
-      const cleaned = raw.filter((r) => r.part || r.fabric || r.vendor || r.yards > 0 || r.rate > 0);
+      const cleaned = raw.filter((r) => r.part || r.fabric || r.variety || r.vendor || r.yards > 0 || r.rate > 0);
       const totals = calcTotals(cleaned);
       if (summaryEl) {
         summaryEl.textContent = `${formatQty(totals.totalYards)} ${I18N.t('fabricUnitYds')} • ${money(totals.totalCost)}`;
@@ -361,6 +382,7 @@
           id: makeId(),
           part: '',
           fabric: getDefaultFabric() || '',
+          variety: getDefaultVariety() || '',
           vendor: getDefaultVendor() || '',
           yards: 0,
           unit: 'yds',
@@ -383,9 +405,11 @@
         }
         const preset = getPresetForGarment(getGarmentType());
         const defFabric = String(getDefaultFabric() || '').trim();
+        const defVariety = String(getDefaultVariety() || '').trim();
         const defVendor = String(getDefaultVendor() || '').trim();
         if (preset.length > 0) {
           if (defFabric) preset[0].fabric = defFabric;
+          if (defVariety) preset[0].variety = defVariety;
           if (defVendor) preset[0].vendor = defVendor;
         }
         setItems(preset);
@@ -411,7 +435,7 @@
 
   function renderReadonlyTable(items, opts = {}) {
     const showPrices = opts.showPrices !== false;
-    const clean = cloneItems(items).filter((r) => r.part || r.fabric || r.yards > 0);
+    const clean = cloneItems(items).filter((r) => r.part || r.fabric || r.variety || r.yards > 0);
     if (!clean.length) return '';
 
     const totals = calcTotals(clean);
@@ -420,7 +444,8 @@
     const rowsHtml = clean
       .map((r) => {
         const qtyUnit = `${formatQty(r.yards)} ${r.unit === 'm' ? I18N.t('fabricUnitM') : unitLabel}`;
-        const metaParts = [r.fabric].filter(Boolean);
+        const fabDisplay = formatFabricWithVariety(r.fabric, r.variety);
+        const metaParts = [fabDisplay].filter(Boolean);
         if (showPrices && r.vendor) metaParts.push(r.vendor);
         return `
           <div class="fabric-ro-row">
@@ -454,11 +479,12 @@
   function summarizeForSlipText(items) {
     if (!Array.isArray(items) || !items.length) return [];
     return items
-      .filter((r) => r && (r.part || r.fabric || Number(r.yards) > 0))
+      .filter((r) => r && (r.part || r.fabric || r.variety || Number(r.yards) > 0))
       .map((r) => {
         const unit = r.unit === 'm' ? I18N.t('fabricUnitM') : I18N.t('fabricUnitYds');
         const qty = Number(r.yards) > 0 ? ` (${formatQty(r.yards)} ${unit})` : '';
-        const fabricPart = r.fabric ? `: ${r.fabric}` : '';
+        const fabDisplay = formatFabricWithVariety(r.fabric, r.variety);
+        const fabricPart = fabDisplay ? `: ${fabDisplay}` : '';
         return `- ${r.part || 'Fabric'}${fabricPart}${qty}`;
       });
   }
@@ -487,12 +513,14 @@
       });
     }
 
-    if (design.fabricNotes && order.fabricNotes && norm(design.fabricNotes) !== norm(order.fabricNotes)) {
+    const dFab = formatFabricWithVariety(design.fabricNotes, design.fabricVariety);
+    const oFab = formatFabricWithVariety(order.fabricNotes, order.fabricVariety);
+    if (dFab && oFab && norm(dFab) !== norm(oFab)) {
       diffs.push({
         field: 'fabricNotes',
         labelKey: 'orderFabricLabel',
-        from: design.fabricNotes,
-        to: order.fabricNotes,
+        from: dFab,
+        to: oFab,
         internalOnly: false
       });
     }
@@ -558,6 +586,7 @@
     getPresetForGarment,
     cloneItems,
     calcTotals,
+    formatFabricWithVariety,
     renderSummaryBadge,
     renderEditorHtml,
     mountEditor,

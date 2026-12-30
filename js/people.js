@@ -558,15 +558,515 @@
     wireCardClicks(custEl);
     wireCardClicks(karEl);
     wireCardClicks(talEl);
+
+    // Vendors tab
+    await renderVendors(orders);
+  }
+
+  /* ======================================================================
+     Structured Vendors / Shopkeepers (meta.vendorsCatalog) — v1.6.1
+     ====================================================================== */
+  let vendorsCache = [];
+
+  function normVal(s) {
+    return App && App.normalizeText ? App.normalizeText(s) : String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function normPhoneVal(s) {
+    return App && App.normalizePhone ? App.normalizePhone(s) : String(s || '').replace(/\D/g, '');
+  }
+
+  async function initVendors() {
+    try {
+      const raw = await DB.getMeta('vendorsCatalog', []);
+      vendorsCache = Array.isArray(raw) ? raw.filter((v) => v && typeof v === 'object' && v.id) : [];
+    } catch (err) {
+      console.warn('[CarnationPeople] initVendors warning:', err);
+      vendorsCache = [];
+    }
+    return vendorsCache;
+  }
+
+  function getVendors() {
+    return [...vendorsCache];
+  }
+
+  function formatVendorLabel(v) {
+    if (!v || !v.name) return '';
+    let label = String(v.name).trim();
+    const market = String(v.market || '').trim();
+    const address = String(v.address || '').trim();
+    if (market) label += ` (${market})`;
+    if (address) label += ` • ${address}`;
+    return label;
+  }
+
+  function isDuplicateVendor(candidate, existingList, excludeId = null) {
+    if (!candidate) return false;
+    const cName = normVal(candidate.name);
+    const cMarket = normVal(candidate.market);
+    const cAddress = normVal(candidate.address);
+    const cPhone = normPhoneVal(candidate.phone);
+    const list = Array.isArray(existingList) ? existingList : [];
+
+    return list.some((other) => {
+      if (!other || (excludeId && other.id === excludeId)) return false;
+      const oPhone = normPhoneVal(other.phone);
+      if (cPhone.length >= 7 && oPhone === cPhone) return true;
+      return (
+        cName &&
+        normVal(other.name) === cName &&
+        normVal(other.market) === cMarket &&
+        normVal(other.address) === cAddress
+      );
+    });
+  }
+
+  function findVendorByValue(val) {
+    const raw = String(val || '').trim();
+    if (!raw) return null;
+    const n = normVal(raw);
+    return (
+      vendorsCache.find((v) => v.id === raw) ||
+      vendorsCache.find((v) => normVal(formatVendorLabel(v)) === n) ||
+      vendorsCache.find((v) => normVal(v.name) === n) ||
+      null
+    );
+  }
+
+  function buildVendorOptions(selectedValue = '', placeholder = '') {
+    const sel = String(selectedValue || '').trim();
+    const selNorm = normVal(sel);
+    const ph = placeholder || I18N.t('selectVendor');
+    let matched = false;
+
+    const sortedVendors = [...vendorsCache].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const vendorOpts = sortedVendors
+      .map((v) => {
+        const label = formatVendorLabel(v);
+        const isSel = selNorm && (normVal(label) === selNorm || normVal(v.name) === selNorm || v.id === sel);
+        if (isSel) matched = true;
+        return `<option value="${App.escapeHtml(label)}" ${isSel ? 'selected' : ''}>${App.escapeHtml(label)}</option>`;
+      })
+      .join('');
+
+    const markets =
+      window.CarnationMaster && typeof window.CarnationMaster.getList === 'function'
+        ? window.CarnationMaster.getList('markets')
+        : [];
+    const marketOpts = markets
+      .map((m) => {
+        const isSel = !matched && selNorm && normVal(m) === selNorm;
+        if (isSel) matched = true;
+        return `<option value="${App.escapeHtml(m)}" ${isSel ? 'selected' : ''}>${App.escapeHtml(m)}</option>`;
+      })
+      .join('');
+
+    let html = `<option value="">${App.escapeHtml(ph)}</option>`;
+    if (vendorOpts) {
+      html += `<optgroup label="${App.escapeHtml(I18N.t('optgroupVendors'))}">${vendorOpts}</optgroup>`;
+    }
+    if (marketOpts) {
+      html += `<optgroup label="${App.escapeHtml(I18N.t('optgroupMarkets'))}">${marketOpts}</optgroup>`;
+    }
+    if (sel && !matched) {
+      html += `<option value="${App.escapeHtml(sel)}" selected>${App.escapeHtml(sel)}</option>`;
+    }
+    return html;
+  }
+
+  function syncVendorSelects(preferredSelectEl = null, selectValue = null) {
+    document.querySelectorAll('select[data-vendor-select]').forEach((selEl) => {
+      const prevVal = selEl.value;
+      const nextVal = selEl === preferredSelectEl && selectValue !== null ? selectValue : prevVal;
+      selEl.innerHTML = buildVendorOptions(nextVal, I18N.t('selectVendor'));
+      if (nextVal) selEl.value = nextVal;
+    });
+  }
+
+  function orderMatchesVendor(order, v) {
+    if (!order || !v) return false;
+    if (order.vendorId && order.vendorId === v.id) return true;
+    const vLabel = normVal(formatVendorLabel(v));
+    const vName = normVal(v.name);
+    const oVendor = normVal(order.vendor);
+    if (oVendor && (oVendor === vLabel || oVendor === vName)) return true;
+    if (Array.isArray(order.fabricItems)) {
+      return order.fabricItems.some((it) => {
+        const iv = normVal(it && it.vendor);
+        return iv && (iv === vLabel || iv === vName);
+      });
+    }
+    return false;
+  }
+
+  function buildVendorCard(v, linkedOrdersCount) {
+    const waNum = App.formatWaPhone(v.phone);
+    const metaParts = [];
+    if (v.address) metaParts.push(v.address);
+    if (v.specialty) metaParts.push(v.specialty);
+    const subtitle = metaParts.join(' • ');
+
+    return `
+      <div class="item-card" data-open-vendor="${App.escapeHtml(v.id)}">
+        <div class="item-card-row">
+          <div class="item-thumb-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <div class="item-card-body">
+            <div class="item-card-head">
+              <h4 class="item-title">${App.escapeHtml(v.name)}</h4>
+              ${v.market ? `<span class="meta-tag gold">${App.escapeHtml(v.market)}</span>` : ''}
+            </div>
+            ${subtitle ? `<p class="item-subtitle">${App.escapeHtml(subtitle)}</p>` : ''}
+            <div class="item-meta">
+              <span class="meta-tag">${I18N.t('ordersCountLabel')}: ${linkedOrdersCount}</span>
+              ${v.phone ? `<span class="meta-tag">${App.escapeHtml(v.phone)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        ${
+          waNum
+            ? `<div class="item-card-foot">
+                <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa btn-sm" onclick="event.stopPropagation()">${I18N.t('whatsapp')}</a>
+                <span></span>
+              </div>`
+            : ''
+        }
+      </div>`;
+  }
+
+  async function renderVendors(preloadedOrders = null) {
+    const venEl = document.getElementById('vendors-list');
+    const vBadge = document.getElementById('count-vendors');
+    if (vBadge) vBadge.textContent = String(vendorsCache.length);
+    if (!venEl) return;
+
+    const orders = preloadedOrders || (await DB.getAll('orders'));
+    const q = (document.getElementById('vendors-search')?.value || '').trim().toLowerCase();
+    const filtered = vendorsCache
+      .filter((v) => !q || `${v.name} ${v.market || ''} ${v.address || ''} ${v.phone || ''} ${v.specialty || ''}`.toLowerCase().includes(q))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+    venEl.innerHTML = filtered.length
+      ? filtered.map((v) => buildVendorCard(v, orders.filter((o) => orderMatchesVendor(o, v)).length)).join('')
+      : renderEmptyState('noVendorsTitle', 'noVendorsDesc');
+
+    venEl.querySelectorAll('[data-open-vendor]').forEach((card) => {
+      card.addEventListener('click', () => openVendorDetail(card.dataset.openVendor));
+    });
+  }
+
+  async function openVendorForm(existing = null, onSaved = null, opts = {}) {
+    const useSubModal = Boolean(opts && opts.useSubModal);
+    const isEdit = Boolean(existing && existing.id);
+    const v = existing || {};
+    const excludeId = isEdit ? v.id : null;
+    await initVendors();
+    const preloadedExisting = vendorsCache.filter((x) => x && x.id !== excludeId);
+    const markets =
+      window.CarnationMaster && typeof window.CarnationMaster.getList === 'function'
+        ? window.CarnationMaster.getList('markets')
+        : [];
+
+    const marketFieldHtml = !useSubModal && window.CarnationMaster
+      ? window.CarnationMaster.renderCombo({
+          id: 'vf-market',
+          name: 'market',
+          listKey: 'markets',
+          value: v.market || '',
+          placeholder: I18N.t('selectMarket')
+        })
+      : `<select id="vf-market" name="market" class="form-select">
+          <option value="">${App.escapeHtml(I18N.t('selectMarket'))}</option>
+          ${markets
+            .map((m) => `<option value="${App.escapeHtml(m)}" ${normVal(m) === normVal(v.market) && v.market ? 'selected' : ''}>${App.escapeHtml(m)}</option>`)
+            .join('')}
+        </select>
+        <input id="vf-new-market" name="newMarket" type="text" class="form-input" style="margin-top:6px;" placeholder="${App.escapeHtml(I18N.t('newMarketOptionalPlaceholder'))}">`;
+
+    const html = `
+      <form id="vendor-form" class="form-stack">
+        <div class="form-field">
+          <label class="form-label" for="vf-name">${I18N.t('vendorShopNameLabel')} *</label>
+          <input id="vf-name" name="name" type="text" class="form-input" required value="${App.escapeHtml(v.name || '')}" autocomplete="off">
+          <div id="vf-name-hint" class="live-match-hint hidden"></div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="vf-market">${I18N.t('vendorMarketLabel')}</label>
+          ${marketFieldHtml}
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="vf-address">${I18N.t('vendorAddressLabel')}</label>
+          <input id="vf-address" name="address" type="text" class="form-input" value="${App.escapeHtml(v.address || '')}" placeholder="e.g. Shop #14, First Floor">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="vf-phone">${I18N.t('fieldPhone')}</label>
+          <input id="vf-phone" name="phone" type="tel" class="form-input" value="${App.escapeHtml(v.phone || '')}" placeholder="03XX-XXXXXXX" autocomplete="off">
+          <div id="vf-phone-hint" class="live-match-hint hidden"></div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="vf-specialty">${I18N.t('vendorSpecialtyLabel')}</label>
+          <input id="vf-specialty" name="specialty" type="text" class="form-input" value="${App.escapeHtml(v.specialty || '')}" placeholder="${App.escapeHtml(I18N.t('vendorSpecialtyPlaceholder'))}">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="vf-notes">${I18N.t('fieldNotes')}</label>
+          <textarea id="vf-notes" name="notes" class="form-textarea">${App.escapeHtml(v.notes || '')}</textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="vf-cancel">${I18N.t('cancel')}</button>
+          <button type="submit" class="btn btn-primary">${I18N.t('save')}</button>
+        </div>
+      </form>`;
+
+    const opener = useSubModal ? App.openSubModal : App.openModal;
+    const closer = useSubModal ? App.closeSubModal : App.closeModal;
+
+    opener(I18N.t(isEdit ? 'editVendorTitle' : 'addVendorTitle'), html, (body) => {
+      if (!useSubModal && window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+
+      if (App.attachLiveMatchHint) {
+        App.attachLiveMatchHint(body.querySelector('#vf-name'), body.querySelector('#vf-name-hint'), {
+          getItems: () => preloadedExisting,
+          getLabel: (item) => formatVendorLabel(item),
+          getMatchValue: (item) => item.name || '',
+          minChars: 2
+        });
+        App.attachLiveMatchHint(body.querySelector('#vf-phone'), body.querySelector('#vf-phone-hint'), {
+          getItems: () => preloadedExisting,
+          getLabel: (item) => formatVendorLabel(item),
+          getMatchValue: (item) => item.phone || '',
+          minChars: 4,
+          mode: 'phone'
+        });
+      }
+
+      body.querySelector('#vf-cancel').addEventListener('click', closer);
+      body.querySelector('#vendor-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const form = e.target;
+          const name = form.querySelector('[name="name"]')?.value.trim() || '';
+          if (!name) {
+            App.showToast(I18N.t('requiredName'), true);
+            return;
+          }
+
+          let market = form.querySelector('[name="market"]')?.value.trim() || '';
+          const newMarket = form.querySelector('[name="newMarket"]')?.value.trim() || '';
+          if (newMarket) {
+            market = newMarket;
+            if (window.CarnationMaster && typeof window.CarnationMaster.addItem === 'function') {
+              await window.CarnationMaster.addItem('markets', newMarket);
+            }
+          }
+
+          const address = form.querySelector('[name="address"]')?.value.trim() || '';
+          const phone = form.querySelector('[name="phone"]')?.value.trim() || '';
+          const specialty = form.querySelector('[name="specialty"]')?.value.trim() || '';
+          const notes = form.querySelector('[name="notes"]')?.value.trim() || '';
+
+          const candidate = { name, market, address, phone };
+          if (isDuplicateVendor(candidate, vendorsCache, excludeId)) {
+            App.showToast(I18N.t('duplicateVendor'), true);
+            return;
+          }
+
+          const record = {
+            id: isEdit ? v.id : App.generateId('ven'),
+            name,
+            market,
+            address,
+            phone,
+            specialty,
+            notes,
+            createdAt: v.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+
+          const nextList = isEdit
+            ? vendorsCache.map((item) => (item.id === record.id ? record : item))
+            : [...vendorsCache, record];
+          vendorsCache = nextList;
+          await DB.setMeta('vendorsCatalog', vendorsCache);
+
+          syncVendorSelects(null, null);
+          App.showToast(I18N.t('savedOk'));
+          await App.refreshAll();
+
+          if (typeof onSaved === 'function') {
+            if (useSubModal) closer();
+            onSaved(record);
+          } else {
+            closer();
+          }
+        } catch (err) {
+          console.error('[Vendor Save Error]', err);
+          App.showToast(err && err.message ? err.message : 'Save failed', true);
+        }
+      });
+    });
+  }
+
+  async function openVendorDetail(vendorId) {
+    await initVendors();
+    const v = vendorsCache.find((item) => item.id === vendorId);
+    if (!v) return;
+    const [orders, quotes] = await Promise.all([
+      DB.getAll('orders'),
+      DB.getMeta('rateQuotes', [])
+    ]);
+
+    const linked = orders.filter((o) => orderMatchesVendor(o, v));
+    const waNum = App.formatWaPhone(v.phone);
+    const vLabelNorm = normVal(formatVendorLabel(v));
+    const vNameNorm = normVal(v.name);
+
+    const rateRows = [];
+    orders.forEach((o) => {
+      if (!o || !Array.isArray(o.fabricItems)) return;
+      o.fabricItems.forEach((it) => {
+        if (!it || Number(it.rate) <= 0) return;
+        const iv = normVal(it.vendor || o.vendor);
+        if (iv && (iv === vLabelNorm || iv === vNameNorm || o.vendorId === v.id)) {
+          const fabLabel = window.CarnationFabric
+            ? window.CarnationFabric.formatFabricWithVariety(it.fabric || o.fabricNotes, it.variety || o.fabricVariety)
+            : (it.fabric || o.fabricNotes || '—');
+          rateRows.push({
+            source: o.orderCode || '—',
+            label: fabLabel || '—',
+            rate: Number(it.rate) || 0,
+            unit: it.unit || 'yds',
+            date: (o.createdAt || '').slice(0, 10)
+          });
+        }
+      });
+    });
+    (Array.isArray(quotes) ? quotes : []).forEach((q) => {
+      if (!q || q.category !== 'fabric' || Number(q.rate) <= 0) return;
+      const qv = normVal(q.vendorOrParty);
+      if (qv && (qv === vLabelNorm || qv === vNameNorm)) {
+        const fabLabel = window.CarnationFabric
+          ? window.CarnationFabric.formatFabricWithVariety(q.itemName, q.variety)
+          : (q.itemName || '—');
+        rateRows.push({
+          source: I18N.t('compareSourceQuote'),
+          label: fabLabel || '—',
+          rate: Number(q.rate) || 0,
+          unit: q.unit || 'yds',
+          date: (q.date || q.createdAt || '').slice(0, 10)
+        });
+      }
+    });
+    rateRows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    const ordersHtml = linked.length
+      ? linked
+          .map(
+            (o) => `
+          <div class="linked-order-row" data-jump-order="${App.escapeHtml(o.id)}">
+            <div>
+              <strong>${App.escapeHtml(o.orderCode || '')} — ${App.escapeHtml(o.designName || o.garmentType || '')}</strong>
+              <div class="card-sub">${I18N.t(`stage${cap(o.status || 'new')}`)} ${o.deliveryDate ? `• ${App.escapeHtml(o.deliveryDate)}` : ''}</div>
+            </div>
+            <span class="amount-text money-value">${App.formatMoney(o.fabricCost || 0)}</span>
+          </div>`
+          )
+          .join('')
+      : `<p class="card-sub">${I18N.t('noCustomerOrders')}</p>`;
+
+    const ratesHtml = rateRows.length
+      ? `<div class="detail-section">
+          <h4 class="detail-section-title">${I18N.t('vendorRatesHistoryTitle')} (${rateRows.length})</h4>
+          <div class="compare-rows-wrap">
+            ${rateRows
+              .slice(0, 15)
+              .map(
+                (r) => `
+              <div class="compare-rate-row">
+                <div class="compare-rate-main">
+                  <div class="compare-rate-top">
+                    <strong>${App.escapeHtml(r.label)}</strong>
+                    <span class="source-pill">${App.escapeHtml(r.source)}</span>
+                  </div>
+                  ${r.date ? `<div class="compare-rate-meta">${App.escapeHtml(r.date)}</div>` : ''}
+                </div>
+                <div class="compare-rate-right">
+                  <strong class="money-value">${App.formatMoney(r.rate)}/${App.escapeHtml(r.unit)}</strong>
+                </div>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : '';
+
+    const html = `
+      <div class="detail-section">
+        <div class="detail-kv-grid">
+          <div class="detail-kv"><span>${I18N.t('vendorShopNameLabel')}</span><strong>${App.escapeHtml(v.name)}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('vendorMarketLabel')}</span><strong>${App.escapeHtml(v.market || '—')}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('vendorAddressLabel')}</span><strong>${App.escapeHtml(v.address || '—')}</strong></div>
+          <div class="detail-kv"><span>${I18N.t('fieldPhone')}</span><strong>${App.escapeHtml(v.phone || '—')}</strong></div>
+          ${v.specialty ? `<div class="detail-kv" style="grid-column:1 / -1;"><span>${I18N.t('vendorSpecialtyLabel')}</span><strong>${App.escapeHtml(v.specialty)}</strong></div>` : ''}
+        </div>
+        ${v.notes ? `<p class="card-sub" style="margin-top:8px;">${App.escapeHtml(v.notes)}</p>` : ''}
+      </div>
+
+      <div class="detail-section">
+        <h4 class="detail-section-title">${I18N.t('linkedOrdersTitle')} (${linked.length})</h4>
+        ${ordersHtml}
+      </div>
+
+      ${ratesHtml}
+
+      <div class="form-stack">
+        ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('whatsapp')}</a>` : ''}
+        <div class="form-actions">
+          <button type="button" id="vd-edit" class="btn btn-outline">${I18N.t('edit')}</button>
+          <button type="button" id="vd-delete" class="btn btn-danger">${I18N.t('delete')}</button>
+        </div>
+      </div>`;
+
+    App.openModal(v.name, html, (body) => {
+      body.querySelectorAll('[data-jump-order]').forEach((row) => {
+        row.addEventListener('click', () => {
+          if (window.CarnationOrders) {
+            window.CarnationOrders.openOrderDetail(row.dataset.jumpOrder);
+          }
+        });
+      });
+      body.querySelector('#vd-edit')?.addEventListener('click', () => openVendorForm(v));
+      body.querySelector('#vd-delete')?.addEventListener('click', async () => {
+        if (!window.confirm(I18N.t('confirmDelete'))) return;
+        vendorsCache = vendorsCache.filter((item) => item.id !== v.id);
+        await DB.setMeta('vendorsCatalog', vendorsCache);
+        syncVendorSelects(null, null);
+        App.closeModal();
+        App.showToast(I18N.t('deletedOk'));
+        await App.refreshAll();
+      });
+    });
   }
 
   function bindStaticControls() {
     document.getElementById('btn-add-customer')?.addEventListener('click', () => openPersonForm('customer'));
     document.getElementById('btn-add-karigar')?.addEventListener('click', () => openPersonForm('karigar'));
     document.getElementById('btn-add-tailor')?.addEventListener('click', () => openPersonForm('tailor'));
+    document.getElementById('btn-add-vendor')?.addEventListener('click', () => openVendorForm(null));
     document.getElementById('customers-search')?.addEventListener('input', render);
     document.getElementById('karigars-search')?.addEventListener('input', render);
     document.getElementById('tailors-search')?.addEventListener('input', render);
+    document.getElementById('vendors-search')?.addEventListener('input', () => renderVendors());
   }
 
   document.addEventListener('DOMContentLoaded', bindStaticControls);
@@ -580,6 +1080,15 @@
     openTailorForm: (existing, onSaved) => openPersonForm('tailor', existing, onSaved),
     openPersonDetail,
     renderMeasurementInputs,
-    collectMeasurements
+    collectMeasurements,
+    initVendors,
+    getVendors,
+    formatVendorLabel,
+    isDuplicateVendor,
+    findVendorByValue,
+    buildVendorOptions,
+    syncVendorSelects,
+    openVendorForm,
+    openVendorDetail
   };
 })();

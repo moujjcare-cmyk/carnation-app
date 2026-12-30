@@ -55,23 +55,55 @@
     return list;
   }
 
+  function matchVendorRecord(vendorStr, vendorsCatalog) {
+    const list = Array.isArray(vendorsCatalog) ? vendorsCatalog : [];
+    const nv = norm(vendorStr);
+    if (!nv || !list.length) return null;
+    const fmt = (v) => {
+      if (window.CarnationPeople && typeof window.CarnationPeople.formatVendorLabel === 'function') {
+        return window.CarnationPeople.formatVendorLabel(v);
+      }
+      let s = String(v.name || '').trim();
+      if (v.market) s += ` (${v.market})`;
+      if (v.address) s += ` • ${v.address}`;
+      return s;
+    };
+    return (
+      list.find((v) => v && norm(fmt(v)) === nv) ||
+      list.find((v) => v && norm(v.name) === nv) ||
+      null
+    );
+  }
+
   /**
    * Pure testable function: builds Fabric & Market Rate comparison groups.
-   * Returns { fabrics: string[], groups: [{ fabric, minRate, avgRate, rows }] }
+   * Groups by base fabric + variety/grams so grades compare fairly, while
+   * returning unique base fabric names in `fabrics` for dropdown filtering.
    */
-  function buildFabricComparison(orders, quotes) {
+  function buildFabricComparison(orders, quotes, vendorsCatalog = []) {
     const safeOrders = Array.isArray(orders) ? orders : [];
     const safeQuotes = Array.isArray(quotes) ? quotes : [];
+    const catalog =
+      Array.isArray(vendorsCatalog) && vendorsCatalog.length
+        ? vendorsCatalog
+        : (window.CarnationPeople && typeof window.CarnationPeople.getVendors === 'function'
+            ? window.CarnationPeople.getVendors()
+            : []);
     const groupMap = new Map();
+    const baseFabricsMap = new Map();
 
-    const ensureGroup = (rawName) => {
-      const display = String(rawName || '').trim().replace(/\s+/g, ' ');
-      const key = norm(display);
-      if (!key) return null;
-      if (!groupMap.has(key)) {
-        groupMap.set(key, { fabric: display, key, rows: [] });
+    const ensureGroup = (rawFabric, rawVariety) => {
+      const display = String(rawFabric || '').trim().replace(/\s+/g, ' ');
+      const variety = String(rawVariety || '').trim().replace(/\s+/g, ' ');
+      const baseKey = norm(display);
+      if (!baseKey) return null;
+      if (!baseFabricsMap.has(baseKey)) baseFabricsMap.set(baseKey, display);
+      const vKey = norm(variety);
+      const groupKey = vKey ? `${baseKey}::${vKey}` : baseKey;
+      if (!groupMap.has(groupKey)) {
+        groupMap.set(groupKey, { fabric: baseFabricsMap.get(baseKey), baseKey, variety, key: groupKey, rows: [] });
       }
-      return groupMap.get(key);
+      return groupMap.get(groupKey);
     };
 
     safeOrders.forEach((order) => {
@@ -85,8 +117,12 @@
         const rate = Number(item.rate) || 0;
         if (rate <= 0) return;
         const fabricName = (item.fabric || order.fabricNotes || '').trim();
-        const grp = ensureGroup(fabricName);
+        const varietyName = (item.variety || order.fabricVariety || '').trim();
+        const grp = ensureGroup(fabricName, varietyName);
         if (!grp) return;
+
+        const vendorRaw = (item.vendor || order.vendor || '—').trim() || '—';
+        const vRec = matchVendorRecord(vendorRaw, catalog);
 
         grp.rows.push({
           id: `${order.id || 'ord'}_${item.id || grp.rows.length}`,
@@ -95,7 +131,11 @@
           orderId: order.id || '',
           quoteId: '',
           fabric: grp.fabric,
-          vendor: (item.vendor || order.vendor || '—').trim() || '—',
+          variety: grp.variety,
+          vendor: vRec ? vRec.name : vendorRaw,
+          vendorMarket: vRec ? (vRec.market || '') : '',
+          vendorAddress: vRec ? (vRec.address || '') : '',
+          vendorPhone: vRec ? (vRec.phone || '') : '',
           garment: (order.garmentType || item.part || '').trim(),
           rate,
           unit: item.unit || 'yds',
@@ -111,8 +151,11 @@
       if (!q || q.category !== 'fabric') return;
       const rate = Number(q.rate) || 0;
       if (rate <= 0) return;
-      const grp = ensureGroup(q.itemName);
+      const grp = ensureGroup(q.itemName, q.variety || '');
       if (!grp) return;
+
+      const vendorRaw = (q.vendorOrParty || '—').trim() || '—';
+      const vRec = matchVendorRecord(vendorRaw, catalog);
 
       grp.rows.push({
         id: q.id || `q_${grp.rows.length}`,
@@ -121,7 +164,11 @@
         orderId: '',
         quoteId: q.id || '',
         fabric: grp.fabric,
-        vendor: (q.vendorOrParty || '—').trim() || '—',
+        variety: grp.variety,
+        vendor: vRec ? vRec.name : vendorRaw,
+        vendorMarket: vRec ? (vRec.market || '') : '',
+        vendorAddress: vRec ? (vRec.address || '') : '',
+        vendorPhone: vRec ? (vRec.phone || '') : '',
         garment: (q.garmentOrCraft || '').trim(),
         rate,
         unit: q.unit || 'yds',
@@ -145,16 +192,20 @@
         }
         return {
           fabric: g.fabric,
+          baseKey: g.baseKey,
+          variety: g.variety,
           key: g.key,
           minRate,
           avgRate,
           rows: g.rows
         };
       })
-      .sort((a, b) => a.fabric.localeCompare(b.fabric));
+      .sort((a, b) => a.fabric.localeCompare(b.fabric) || a.variety.localeCompare(b.variety));
+
+    const fabrics = Array.from(baseFabricsMap.values()).sort((a, b) => a.localeCompare(b));
 
     return {
-      fabrics: groups.map((g) => g.fabric),
+      fabrics,
       groups
     };
   }
@@ -345,7 +396,10 @@
       <div class="compare-card party-fabric ${compact ? 'is-compact' : ''}">
         <div class="compare-card-head">
           <div class="compare-card-title-wrap">
-            <strong class="compare-card-title">${esc(g.fabric)}</strong>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong class="compare-card-title">${esc(g.fabric)}</strong>
+              ${g.variety ? `<span class="variety-pill">${esc(g.variety)}</span>` : ''}
+            </div>
             <span class="compare-card-sub">
               ${esc(tr('compareRatesShort'))}: ${g.rows.length} • ${esc(tr('compareAvgRate'))}: <span class="money-value">${esc(fmtMoney(g.avgRate))}</span>
             </span>
@@ -355,8 +409,17 @@
 
         <div class="compare-rows-wrap">
           ${g.rows
-            .map(
-              (r) => `
+            .map((r) => {
+              const waNum = r.vendorPhone && App && App.formatWaPhone ? App.formatWaPhone(r.vendorPhone) : '';
+              const metaList = [
+                r.vendorMarket,
+                r.vendorAddress,
+                r.garment,
+                r.qty > 0 ? `${r.qty} ${r.unit}` : '',
+                r.date,
+                r.note
+              ].filter(Boolean);
+              return `
             <div class="compare-rate-row ${r.isLowest ? 'is-lowest' : ''}">
               <div class="compare-rate-main">
                 <div class="compare-rate-top">
@@ -365,15 +428,8 @@
                   <span class="source-pill ${r.source === 'quote' ? 'is-quote' : ''}">${esc(r.sourceLabel)}</span>
                 </div>
                 <div class="compare-rate-meta">
-                  ${[
-                    r.garment,
-                    r.qty > 0 ? `${r.qty} ${r.unit}` : '',
-                    r.date,
-                    r.note
-                  ]
-                    .filter(Boolean)
-                    .map((x) => esc(x))
-                    .join(' • ')}
+                  ${metaList.map((x) => esc(x)).join(' • ')}
+                  ${waNum ? ` • <a href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener" class="vendor-wa-inline">WA</a>` : ''}
                 </div>
               </div>
               <div class="compare-rate-right">
@@ -384,8 +440,8 @@
                     : ''
                 }
               </div>
-            </div>`
-            )
+            </div>`;
+            })
             .join('')}
         </div>
       </div>`
@@ -502,21 +558,33 @@
 
     const buildBodyFields = (cat) => {
       const Master = window.CarnationMaster;
+      const People = window.CarnationPeople;
       if (cat === 'fabric') {
-        const fabricField = Master
-          ? Master.renderCombo({ id: 'qt-fabric', name: 'itemName', listKey: 'fabrics', value: '', placeholder: tr('selectFabric') })
-          : `<input id="qt-fabric" name="itemName" type="text" class="form-input" placeholder="${esc(tr('selectFabric'))}">`;
-        const vendorField = Master
-          ? Master.renderCombo({ id: 'qt-vendor', name: 'vendorOrParty', listKey: 'vendors', value: '', placeholder: tr('selectVendor') })
-          : `<input id="qt-vendor" name="vendorOrParty" type="text" class="form-input" placeholder="${esc(tr('selectVendor'))}">`;
+        const fabricOpts = Master && typeof Master.buildOptions === 'function'
+          ? Master.buildOptions('fabrics', '', tr('selectFabric'))
+          : `<option value="">${esc(tr('selectFabric'))}</option>`;
+        const varietyOpts = Master && typeof Master.buildOptions === 'function'
+          ? Master.buildOptions('fabricVarieties', '', tr('selectVariety'))
+          : `<option value="">${esc(tr('selectVariety'))}</option>`;
+        const vendorOpts = People && typeof People.buildVendorOptions === 'function'
+          ? People.buildVendorOptions('', tr('selectVendor'))
+          : (Master && typeof Master.buildOptions === 'function'
+              ? Master.buildOptions('markets', '', tr('selectVendor'))
+              : `<option value="">${esc(tr('selectVendor'))}</option>`);
         return `
-          <div class="form-field">
-            <label class="form-label" for="qt-fabric">${esc(tr('quoteItemLabel'))}</label>
-            ${fabricField}
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="form-label" for="qt-fabric">${esc(tr('quoteItemLabel'))}</label>
+              <select id="qt-fabric" name="itemName" class="form-select">${fabricOpts}</select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="qt-variety">${esc(tr('fabricVarietyLabel'))}</label>
+              <select id="qt-variety" name="variety" class="form-select">${varietyOpts}</select>
+            </div>
           </div>
           <div class="form-field">
             <label class="form-label" for="qt-vendor">${esc(tr('vendorLabel'))}</label>
-            ${vendorField}
+            <select id="qt-vendor" name="vendorOrParty" class="form-select" data-vendor-select>${vendorOpts}</select>
           </div>
           <div class="form-grid-2">
             <div class="form-field">
@@ -536,9 +604,9 @@
       const listPeople = cat === 'karigar' ? artisans : tailors;
       const craftListKey = cat === 'karigar' ? 'crafts' : 'garmentTypes';
       const craftPh = tr(cat === 'karigar' ? 'selectCraft' : 'selectGarment');
-      const craftField = Master
-        ? Master.renderCombo({ id: 'qt-craft', name: 'garmentOrCraft', listKey: craftListKey, value: '', placeholder: craftPh })
-        : `<input id="qt-craft" name="garmentOrCraft" type="text" class="form-input" placeholder="${esc(craftPh)}">`;
+      const craftOpts = Master && typeof Master.buildOptions === 'function'
+        ? Master.buildOptions(craftListKey, '', craftPh)
+        : `<option value="">${esc(craftPh)}</option>`;
 
       return `
         <div class="form-field">
@@ -550,7 +618,7 @@
         </div>
         <div class="form-field">
           <label class="form-label" for="qt-craft">${esc(tr(cat === 'karigar' ? 'listCrafts' : 'orderGarmentTypeLabel'))}</label>
-          ${craftField}
+          <select id="qt-craft" name="garmentOrCraft" class="form-select">${craftOpts}</select>
         </div>
         <div class="form-field">
           <label class="form-label" for="qt-rate">${esc(tr('quoteRateLabel'))}</label>
@@ -587,14 +655,12 @@
     App.openSubModal(tr('compareAddQuoteTitle'), html, (body) => {
       const dynamicWrap = body.querySelector('#qt-dynamic-fields');
       const form = body.querySelector('#quote-form');
-      if (window.CarnationMaster) window.CarnationMaster.bindCombos(dynamicWrap);
 
       body.querySelectorAll('#qt-cat-tabs [data-qcat]').forEach((btn) => {
         btn.addEventListener('click', () => {
           category = btn.dataset.qcat;
           body.querySelectorAll('#qt-cat-tabs [data-qcat]').forEach((b) => b.classList.toggle('active', b === btn));
           dynamicWrap.innerHTML = buildBodyFields(category);
-          if (window.CarnationMaster) window.CarnationMaster.bindCombos(dynamicWrap);
         });
       });
 
@@ -609,6 +675,7 @@
             return;
           }
           const itemName = (form.querySelector('[name="itemName"]')?.value || '').trim();
+          const variety = category === 'fabric' ? (form.querySelector('[name="variety"]')?.value || '').trim() : '';
           const vendorOrParty = (form.querySelector('[name="vendorOrParty"]')?.value || '').trim();
           const garmentOrCraft = (form.querySelector('[name="garmentOrCraft"]')?.value || '').trim();
           const unit = category === 'fabric' ? (form.querySelector('[name="unit"]')?.value || 'yds') : 'order';
@@ -628,6 +695,7 @@
             id: App.generateId('qt'),
             category,
             itemName,
+            variety,
             vendorOrParty,
             garmentOrCraft,
             rate,

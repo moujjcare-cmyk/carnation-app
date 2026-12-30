@@ -113,14 +113,19 @@
     const fabricSummary =
       Array.isArray(order.fabricItems) && order.fabricItems.length > 0
         ? order.fabricItems
-            .filter((it) => it && (it.part || it.fabric || Number(it.yards) > 0))
+            .filter((it) => it && (it.part || it.fabric || it.variety || Number(it.yards) > 0))
             .map((it) => ({
               part: it.part || '',
               fabric: it.fabric || '',
+              variety: it.variety || '',
               yards: Number(it.yards) || 0,
               unit: it.unit === 'm' ? 'm' : 'yds'
             }))
         : [];
+    const primaryFabricDisplay =
+      window.CarnationFabric && typeof window.CarnationFabric.formatFabricWithVariety === 'function'
+        ? window.CarnationFabric.formatFabricWithVariety(order.fabricNotes, order.fabricVariety)
+        : (order.fabricNotes || '');
 
     if (role === 'customer') {
       if (order.notes) instructions.push(order.notes);
@@ -173,7 +178,7 @@
         { label: I18N.t('orderDesignNameLabel'), value: order.designName || '—' },
         { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
         { label: I18N.t('orderColorLabel'), value: order.color || '—' },
-        { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
+        { label: I18N.t('orderFabricLabel'), value: primaryFabricDisplay || '—' },
         { label: I18N.t('slipDeadline'), value: order.karigarDeadline || order.deliveryDate || '—' }
       ];
       const karRate = Number(order.karigarRate) || 0;
@@ -220,7 +225,7 @@
     const tFields = [
       { label: I18N.t('orderGarmentTypeLabel'), value: order.garmentType || '—' },
       { label: I18N.t('orderColorLabel'), value: order.color || '—' },
-      { label: I18N.t('orderFabricLabel'), value: order.fabricNotes || '—' },
+      { label: I18N.t('orderFabricLabel'), value: primaryFabricDisplay || '—' },
       { label: I18N.t('slipDeadline'), value: order.tailorDeadline || order.deliveryDate || '—' }
     ];
     const talRate = Number(order.tailorRate) || 0;
@@ -249,7 +254,11 @@
   function formatFabricLine(it) {
     const unitLabel = it.unit === 'm' ? I18N.t('fabricUnitM') : I18N.t('fabricUnitYds');
     const qty = Number(it.yards) > 0 ? ` (${it.yards} ${unitLabel})` : '';
-    const fab = it.fabric ? `: ${it.fabric}` : '';
+    const fabDisplay =
+      window.CarnationFabric && typeof window.CarnationFabric.formatFabricWithVariety === 'function'
+        ? window.CarnationFabric.formatFabricWithVariety(it.fabric, it.variety)
+        : (it.fabric || '');
+    const fab = fabDisplay ? `: ${fabDisplay}` : '';
     return `${it.part || 'Fabric'}${fab}${qty}`;
   }
 

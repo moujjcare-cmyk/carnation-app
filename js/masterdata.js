@@ -11,9 +11,10 @@
     { key: 'garmentTypes', titleKey: 'listGarments', placeholderKey: 'selectGarment' },
     { key: 'crafts', titleKey: 'listCrafts', placeholderKey: 'selectCraft' },
     { key: 'fabrics', titleKey: 'listFabrics', placeholderKey: 'selectFabric' },
+    { key: 'fabricVarieties', titleKey: 'listFabricVarieties', placeholderKey: 'selectVariety' },
     { key: 'colors', titleKey: 'listColors', placeholderKey: 'selectColor' },
     { key: 'tailorSpecialties', titleKey: 'listTailorSpecialties', placeholderKey: 'selectTailorSpecialty' },
-    { key: 'vendors', titleKey: 'listVendors', placeholderKey: 'selectVendor' }
+    { key: 'markets', titleKey: 'listMarkets', placeholderKey: 'selectMarket' }
   ];
 
   const DEFAULTS = {
@@ -59,6 +60,28 @@
       'Masoori',
       'Karandi'
     ],
+    fabricVarieties: [
+      '60 Gram',
+      '80 Gram',
+      '100 Gram',
+      '120 Gram',
+      '160 Gram',
+      '200 Gram',
+      '250 Gram',
+      '80g Pakistani',
+      '80g Imported',
+      '200g Pakistani',
+      '200g Imported',
+      'Pakistani',
+      'Imported',
+      'Pure',
+      'Chinese',
+      'Indian',
+      'Bamber',
+      'Crinkle',
+      '5000 Micro',
+      '9000 Micro'
+    ],
     colors: [
       'Ivory / Off-White',
       'Deep Maroon',
@@ -85,11 +108,14 @@
       'Shalwar Kameez',
       'All Types'
     ],
-    vendors: [
+    markets: [
       'Azam Cloth Market',
       'Liberty Market',
       'Shah Alam Market',
       'Anarkali',
+      'Ichhra Bazaar',
+      'Auriga Complex',
+      'Tariq Road',
       'Client Provided Fabric'
     ]
   };
@@ -97,13 +123,29 @@
   let cache = {};
 
   function getMeta(key) {
-    return LIST_META.find((m) => m.key === key) || LIST_META[0];
+    const resolved = key === 'vendors' ? 'markets' : key;
+    return LIST_META.find((m) => m.key === resolved) || LIST_META[0];
   }
 
   function cloneDefaults() {
     const out = {};
     Object.keys(DEFAULTS).forEach((k) => {
       out[k] = [...DEFAULTS[k]];
+    });
+    return out;
+  }
+
+  function dedupeMerge(primary, secondary) {
+    const out = [];
+    const seen = new Set();
+    [...(primary || []), ...(secondary || [])].forEach((raw) => {
+      const val = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!val) return;
+      const n = App.normalizeText(val);
+      if (!seen.has(n)) {
+        seen.add(n);
+        out.push(val);
+      }
     });
     return out;
   }
@@ -120,6 +162,9 @@
         Object.keys(DEFAULTS).forEach((k) => {
           if (Array.isArray(saved[k])) {
             cache[k] = saved[k].map((v) => String(v || '').trim()).filter(Boolean);
+          } else if (k === 'markets' && Array.isArray(saved.vendors) && saved.vendors.length > 0) {
+            cache.markets = dedupeMerge(saved.vendors, DEFAULTS.markets);
+            changed = true;
           } else {
             cache[k] = [...DEFAULTS[k]];
             changed = true;
@@ -137,10 +182,11 @@
   }
 
   function getList(key) {
-    if (!Array.isArray(cache[key])) {
-      cache[key] = DEFAULTS[key] ? [...DEFAULTS[key]] : [];
+    const resolved = key === 'vendors' ? 'markets' : key;
+    if (!Array.isArray(cache[resolved])) {
+      cache[resolved] = DEFAULTS[resolved] ? [...DEFAULTS[resolved]] : [];
     }
-    return cache[key];
+    return cache[resolved];
   }
 
   async function saveCache() {

@@ -554,6 +554,9 @@
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
       }
+      if (window.CarnationPeople && typeof window.CarnationPeople.initVendors === 'function') {
+        await window.CarnationPeople.initVendors();
+      }
       if (window.CarnationDesigns && typeof window.CarnationDesigns.syncLinkedOrders === 'function') {
         await window.CarnationDesigns.syncLinkedOrders();
       }
@@ -1017,6 +1020,9 @@
       applyPrivacy(savedPrivacy);
       if (window.CarnationMaster && typeof window.CarnationMaster.init === 'function') {
         await window.CarnationMaster.init();
+      }
+      if (window.CarnationPeople && typeof window.CarnationPeople.initVendors === 'function') {
+        await window.CarnationPeople.initVendors();
       }
       if (window.CarnationDesigns && typeof window.CarnationDesigns.syncLinkedOrders === 'function') {
         await window.CarnationDesigns.syncLinkedOrders();

@@ -4,6 +4,23 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.6.1] — 2026-12-30 (Structured Vendors & Fabric Varieties / Grams)
+### Added & Improved
+- **Structured Vendors / Shopkeepers (`js/people.js`, `index.html`):**
+  - Added a 4th **Vendors** subtab inside **People** backed by `meta.vendorsCatalog` (`name`, `market`, `address`, `phone`, `specialty`, `notes`).
+  - Unique duplicate check allows the same shop name in a different **Market** or different **Shop #/Address** (blocking only exact phone or exact `name + market + address`).
+  - Vendor detail modal lists linked orders and historical fabric rates (from orders + manual quotes) with direct WhatsApp button.
+  - Order Form now uses a full-width structured Vendor selector (`Saved Vendors` + `Markets` optgroups) plus an inline **`+`** quick-add sub-modal (with optional new market field) that preserves unsaved Order Form state.
+- **Fabric Varieties / Grams (`js/masterdata.js`, `js/fabric.js`, `js/designs.js`, `js/orders.js`, `js/slips.js`, `js/compare.js`):**
+  - Added pre-fed **Fabric Varieties / Grams** master list (`60 Gram`–`250 Gram`, `80g Pakistani`, `80g Imported`, `200g Pakistani`, `200g Imported`, `Pakistani`, `Imported`, `Pure`, `Chinese`, `Indian`, `Bamber`, `Crinkle`, `5000 Micro`, `9000 Micro`).
+  - Renamed Settings `Vendors / Markets` list to **Markets** with automatic backward-compatible migration from legacy `saved.vendors`.
+  - Integrated `fabricVariety` across Fabric Calculator rows, Design Library blueprints, Orders, automatic Customization Diff (`Raw Silk (80 Gram) → Raw Silk (200g Imported)`), and Role-Safe Slips (qty/variety only — strictly zero vendor/rate/cost leakage).
+  - Upgraded **Comparison & Rate Book** to group fabric comparisons fairly by `fabric + variety`, enrich rows with Vendor Market/Shop#/WA link, and allow selecting Variety in manual quotes.
+- **Mobile Select & 4-Tab Polish (`css/style.css`):** Made `.subtabs` cleanly scrollable for 4 tabs on narrow phones and slightly tightened `.form-select` horizontal padding so labels like `Select Garment` never clip.
+- Bumped Service Worker cache to `carnation-v1.6.1`.
+
+---
+
 ## [v1.6.0] — 2026-12-30 (Phase 4C Complete — Comparison & Rate Book, Offline User Guide, Diary Labels & Backup Status)
 ### Added
 - **Dedicated 3-Tab Comparison & Rate Book (`js/compare.js`):**

@@ -114,19 +114,35 @@
           </div>
         </div>
 
-        <div class="form-field">
-          <label class="form-label" for="df-fabric">${I18N.t('orderFabricLabel')}</label>
-          ${
-            window.CarnationMaster
-              ? window.CarnationMaster.renderCombo({
-                  id: 'df-fabric',
-                  name: 'fabricNotes',
-                  listKey: 'fabrics',
-                  value: d.fabricNotes || '',
-                  placeholder: I18N.t('selectFabric')
-                })
-              : `<input id="df-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(d.fabricNotes || '')}">`
-          }
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label" for="df-fabric">${I18N.t('orderFabricLabel')}</label>
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'df-fabric',
+                    name: 'fabricNotes',
+                    listKey: 'fabrics',
+                    value: d.fabricNotes || '',
+                    placeholder: I18N.t('selectFabric')
+                  })
+                : `<input id="df-fabric" name="fabricNotes" type="text" class="form-input" value="${App.escapeHtml(d.fabricNotes || '')}">`
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="df-fabric-variety">${I18N.t('fabricVarietyLabel')}</label>
+            ${
+              window.CarnationMaster
+                ? window.CarnationMaster.renderCombo({
+                    id: 'df-fabric-variety',
+                    name: 'fabricVariety',
+                    listKey: 'fabricVarieties',
+                    value: d.fabricVariety || '',
+                    placeholder: I18N.t('selectVariety')
+                  })
+                : `<input id="df-fabric-variety" name="fabricVariety" type="text" class="form-input" value="${App.escapeHtml(d.fabricVariety || '')}">`
+            }
+          </div>
         </div>
 
         ${
@@ -239,6 +255,7 @@
             initialItems: d.fabricItems || [],
             getGarmentType: () => body.querySelector('#df-garment')?.value || '',
             getDefaultFabric: () => body.querySelector('#df-fabric')?.value || '',
+            getDefaultVariety: () => body.querySelector('#df-fabric-variety')?.value || '',
             onChange: ({ totalCost, items }) => {
               if (items.length > 0 && fabCostEl) {
                 fabCostEl.value = totalCost > 0 ? String(totalCost) : '';
@@ -320,6 +337,7 @@
             estPrice: Number(form.querySelector('[name="estPrice"]').value) || 0,
             estCost: manualEstCost > 0 ? manualEstCost : sumBreakdown,
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
+            fabricVariety: form.querySelector('[name="fabricVariety"]')?.value.trim() || '',
             notes: form.querySelector('[name="notes"]').value.trim(),
             photo: currentPhoto,
             createdAt: d.createdAt || new Date().toISOString(),
@@ -368,7 +386,7 @@
 
     const query = (document.getElementById('designs-search')?.value || '').trim().toLowerCase();
     const filtered = designs
-      .filter((d) => !query || `${d.name} ${d.code || ''} ${d.garmentType || ''} ${d.craft || ''} ${d.defaultColor || ''}`.toLowerCase().includes(query))
+      .filter((d) => !query || `${d.name} ${d.code || ''} ${d.garmentType || ''} ${d.craft || ''} ${d.defaultColor || ''} ${d.fabricNotes || ''} ${d.fabricVariety || ''}`.toLowerCase().includes(query))
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
     if (!filtered.length) {
@@ -389,6 +407,7 @@
             : 0;
         const chips = [];
         if (d.defaultColor) chips.push(`<span class="meta-tag">${App.escapeHtml(d.defaultColor)}</span>`);
+        if (d.fabricVariety) chips.push(`<span class="meta-tag gold">${App.escapeHtml(d.fabricVariety)}</span>`);
         if (fabYards > 0) chips.push(`<span class="meta-tag">${window.CarnationFabric.formatQty(fabYards)} ${I18N.t('fabricUnitYds')}</span>`);
         if (Number(d.estDays) > 0) chips.push(`<span class="meta-tag">${d.estDays}d</span>`);
 
