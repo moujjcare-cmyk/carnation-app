@@ -123,6 +123,7 @@
         ${historyHtml}
 
         <div class="diary-composer">
+          <div class="diary-mini-label">${I18N.t('diaryChooseTagLabel')}</div>
           <div class="tag-pill-row" id="diary-tag-picker">
             ${TAGS.map((t, i) => `<button type="button" class="tag-pill ${i === 0 ? 'active' : ''}" data-tag="${t}">${tagLabel(t)}</button>`).join('')}
           </div>
@@ -165,6 +166,7 @@
           <button type="button" id="diary-add-btn" class="btn btn-primary btn-sm">${I18N.t('diaryAddBtn')}</button>
         </div>
 
+        <div class="diary-mini-label">${I18N.t('diaryFilterNotesLabel')}</div>
         <div class="tag-pill-row" id="diary-filter-row">
           ${['all', ...TAGS].map((t) => `<button type="button" class="tag-pill ${activeFilter === t ? 'active' : ''}" data-tag="${t}" data-diary-filter="${t}">${tagLabel(t)}</button>`).join('')}
         </div>

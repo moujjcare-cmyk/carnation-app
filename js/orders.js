@@ -292,7 +292,10 @@
 
         <div class="form-grid-2">
           <div class="form-field">
-            <label class="form-label" for="of-fabric-cost">${I18N.t('fabricCostLabel')}</label>
+            <div class="label-with-action">
+              <label class="form-label" for="of-fabric-cost">${I18N.t('fabricCostLabel')}</label>
+              <button type="button" id="of-compare-fabric" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+            </div>
             <input id="of-fabric-cost" name="fabricCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(initialFabricCost) > 0 ? initialFabricCost : ''}">
           </div>
           <div class="form-field">
@@ -302,7 +305,10 @@
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="of-karigar">${I18N.t('orderKarigarLabel')}</label>
+          <div class="label-with-action">
+            <label class="form-label" for="of-karigar">${I18N.t('orderKarigarLabel')}</label>
+            <button type="button" id="of-compare-karigar" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+          </div>
           <div class="inline-select-row">
             <select id="of-karigar" name="karigarId" class="form-select">
               ${buildOptionList(artisans, o.karigarId || '', I18N.t('selectKarigar'), (k) => `${k.name}${k.specialty ? ' (' + k.specialty + ')' : ''}`)}
@@ -328,7 +334,10 @@
         </div>
 
         <div class="form-field">
-          <label class="form-label" for="of-tailor">${I18N.t('orderTailorLabel')}</label>
+          <div class="label-with-action">
+            <label class="form-label" for="of-tailor">${I18N.t('orderTailorLabel')}</label>
+            <button type="button" id="of-compare-tailor" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+          </div>
           <div class="inline-select-row">
             <select id="of-tailor" name="tailorId" class="form-select">
               ${buildOptionList(tailors, o.tailorId || '', I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
@@ -610,6 +619,34 @@
           openOrderForm({ order: isEdit ? { ...o, ...snapshot, id: o.id, tailorId: newTal.id } : { ...snapshot, tailorId: newTal.id } });
         });
       });
+
+      // Inline quick-compare rate helpers (preserves unsaved form state)
+      const cmpFabricBtn = body.querySelector('#of-compare-fabric');
+      if (cmpFabricBtn) {
+        cmpFabricBtn.addEventListener('click', () => {
+          if (window.CarnationCompare) {
+            const fabricVal = form.querySelector('[name="fabricNotes"]')?.value || '';
+            window.CarnationCompare.openQuickCompare('fabric', fabricVal);
+          }
+        });
+      }
+      const cmpKarigarBtn = body.querySelector('#of-compare-karigar');
+      if (cmpKarigarBtn) {
+        cmpKarigarBtn.addEventListener('click', () => {
+          if (window.CarnationCompare) {
+            window.CarnationCompare.openQuickCompare('karigar', '');
+          }
+        });
+      }
+      const cmpTailorBtn = body.querySelector('#of-compare-tailor');
+      if (cmpTailorBtn) {
+        cmpTailorBtn.addEventListener('click', () => {
+          if (window.CarnationCompare) {
+            const gVal = form.querySelector('[name="garmentType"]')?.value || '';
+            window.CarnationCompare.openQuickCompare('tailor', gVal);
+          }
+        });
+      }
 
       // Photo upload & compress
       body.querySelector('#of-choose-photo').addEventListener('click', () => photoInput.click());

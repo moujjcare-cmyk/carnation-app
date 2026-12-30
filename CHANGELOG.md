@@ -4,6 +4,26 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.6.0] — 2026-12-30 (Phase 4C Complete — Comparison & Rate Book, Offline User Guide, Diary Labels & Backup Status)
+### Added
+- **Dedicated 3-Tab Comparison & Rate Book (`js/compare.js`):**
+  - Added **Compare / Rates** subtab inside **Khata & Designs** (plus quick link in Hamburger Drawer) with 3 tabs: **Fabric & Markets**, **Karigars**, and **Tailors**.
+  - Auto-mines historical order rates (`fabricItems`, `karigarRate`, `tailorRate`) and combines them with optional manual market quotes saved in `meta.rateQuotes` (automatically included in JSON Backup/Restore).
+  - Highlights the **Lowest Rate** / **Lowest Avg** with a green badge when 2+ rates exist, plus party stats (order count, completed count, on-time vs late, rate range, notes).
+  - Added compact inline **Compare** buttons inside the Order Form next to Fabric Cost, Karigar, and Tailor opening a quick-compare sub-modal without losing unsaved form state.
+- **Built-in Offline Bilingual User Guide (`js/guide.js`, `USER_GUIDE.md`):**
+  - 8 collapsible Urdu/English step-by-step guide sections accessible offline anytime from both **Settings** and the **Hamburger Drawer**, including a clear explanation of Order Diary tag vs filter buttons, privacy rules, Khata cashbox, Comparison, and IndexedDB backup safety.
+- **Backup Freshness Tracking (`js/app.js`, `index.html`):**
+  - Saves `meta.lastBackupAt` on every JSON Export and displays a clear `Last backup: YYYY-MM-DD` (or `No backup downloaded yet`) indicator inside Settings.
+
+### Improved & Fixed
+- **Order Diary Clarity (`js/diary.js`):** Added clear mini-labels distinguishing the top 4-button **new-note tag picker** (`Who is this new note for?`) from the bottom 5-button **saved-notes filter** (`Filter saved notes below`).
+- **Outdated Settings Subtitle (`js/i18n.js`, `index.html`):** Updated `workingCapitalSub` to reflect that Working Capital is already auto-linked to the Khata Live Cashbox.
+- **Roadmap Complete (`index.html`, `js/i18n.js`):** Marked Phase 4 complete (`All 4 Phases Done`) and bumped version to `v1.6.0`.
+- Bumped Service Worker cache to `carnation-v1.6.0` and precached `./js/compare.js` and `./js/guide.js`.
+
+---
+
 ## [v1.5.2] — 2026-12-29 (Auto-Sync Linked Order Design Name on Startup)
 ### Fixed
 - **Automatic Startup Design-to-Order Sync (`js/designs.js`, `js/app.js`, `js/orders.js`):** Added `CarnationDesigns.syncLinkedOrders()` running automatically on app startup and after JSON backup import. Any order linked via `designId` (without an intentional `customDesignName` override) automatically updates its `designName` to match the Master Design — immediately fixing `Blus chip` → `Blue chip` on existing orders with zero manual re-saving required.

@@ -84,12 +84,14 @@
 
 ---
 
-## Phase 4C — Dedicated Comparison & Rate Book System (`js/compare.js`)
-- [ ] Build 3-tab **Comparison & Rate Book** module (auto-fed from Order history + optional manual market quotes):
-  - [ ] **Fabric & Market Rate Compare:** Select fabric → compare rates across Azam Cloth Market / Liberty / vendors with lowest rate highlighted
-  - [ ] **Karigar Compare:** Compare artisans by craft (avg rate, completed orders, on-time vs late, quality notes)
-  - [ ] **Tailor Compare:** Compare tailors by garment type (stitching rate, turnaround, notes)
-- [ ] Inline quick **"View Past Rates"** helper inside Order Form for Fabric & Karigar selection
+## Phase 4C — Dedicated Comparison & Rate Book System (`js/compare.js`) & Built-in Guide (`v1.6.0`)
+- [x] Build 3-tab **Comparison & Rate Book** module (`js/compare.js`, auto-fed from Order history + manual quotes in `meta.rateQuotes`):
+  - [x] **Fabric & Market Rate Compare:** Select fabric → compare rates across Azam Cloth Market / Liberty / vendors with lowest rate highlighted
+  - [x] **Karigar Compare:** Compare artisans by craft (avg rate, completed orders, on-time vs late, quality notes)
+  - [x] **Tailor Compare:** Compare tailors by garment type (stitching rate, turnaround, notes)
+- [x] Inline quick **"Compare"** helper buttons inside Order Form for Fabric, Karigar, and Tailor selection (preserves unsaved form state)
+- [x] Built-in offline bilingual **Step-by-Step User Guide** (`js/guide.js` + `USER_GUIDE.md`) accessible from Drawer & Settings
+- [x] Diary mini-labels distinguishing new-note tag picker (4 buttons) vs saved-notes filter (5 buttons) + `Last backup` timestamp in Settings
 
 ---
 
@@ -109,5 +111,6 @@
 - [x] `v1.4.1` — **موبائل UI پالش:** کسٹمر ایڈوانس اور قیمت والا باکس فارم کے اوپر منتقل + آرڈر ڈیٹیل میں **1-ٹَیپ ایڈوانس/ادائیگی اپڈیٹ** بٹن، فیبرک کیلکولیٹر کا ڈبل ہیڈر ختم اور سمری بیج اوپر منتقل، وینڈر آٹو سنک + مختصر ڈراپ ڈاؤن لیبل، کاریگر/درزی کے 2-کالم گرڈ، اور `Lenhagh` جیسے املا پر بھی لہنگا پری سیٹ میچ۔
 - [x] `v1.5.0` — **مرحلہ 4B مکمل:** **آٹو لنک کھاتہ و ورکنگ کیپیٹل کیش باکس** (`js/khata.js`)، **رنگ دار فنانشل قطاریں** (گاہک سبز، فیبرک نیلا، کاریگر گولڈ، درزی جامنی)، **ادائیگی کا ذریعہ (`Cash / JazzCash / EasyPaisa / Bank / Other`)** اور **ادائیگی کے وقت کام کا مرحلہ**، تینوں پرچیوں میں صرف متعلقہ پارٹی کا پیمنٹ ثبوت (مکمل رازداری کے ساتھ)، واٹس ایپ رسید، پروفائل بیلنس/ہسٹری، اور **ڈیش بورڈ ڈلیوری الرٹس**۔
 - [x] `v1.5.1` — **فوری فکس:** ڈیزائن ایڈٹ کرتے وقت **منسلک آرڈرز پر نام/لباس آٹو اپڈیٹ** چیک باکس، کاریگر/درزی پروفائل میں **ان کی اپنی ڈیڈلائن** (گاہک ڈلیوری ڈیٹ کی بجائے)، اور ڈیزائن کارڈز پر بہتر ٹیکسٹ ریپ۔
-- [ ] *(مرحلہ 4C میں شامل)* **الگ کمپیریزن اور ریٹ بُک سسٹم** (کپڑا/مارکیٹ ریٹس، کاریگر کمپیریزن، درزی کمپیریزن)۔
+- [x] `v1.5.2` — ایپ اسٹارٹ اپ اور JSON ریسٹور پر منسلک آرڈرز کا ڈیزائن نام خودکار سنک (`syncLinkedOrders`).
+- [x] `v1.6.0` — **مرحلہ 4C مکمل (تمام 4 مراحل مکمل!):** الگ **کمپیریزن اور ریٹ بُک سسٹم** (`js/compare.js`) + آرڈر فارم میں فوری **موازنہ** بٹن، ایپ کے اندر آف لائن **مرحلہ وار گائیڈ** (`js/guide.js` + `USER_GUIDE.md`)، ڈائری ٹیگز و فلٹرز کی واضح لیبلز، اور سیٹنگز میں **آخری بیک اپ** کی تاریخ۔
 - [ ] *(مستقبل کا اختیاری خیال)* اگر صارف چاہے تو ڈیزائن تصویر اپلوڈ کرتے ہی AI سے خودکار تفصیل تجویز کرنے والا آن لائن آپشن۔

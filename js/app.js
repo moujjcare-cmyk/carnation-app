@@ -442,9 +442,28 @@
       if (elTotal) elTotal.textContent = String(stats.totalRecords);
       if (elUsage) elUsage.textContent = formatBytes(stats.dataBytes);
 
+      await loadLastBackupInfo();
       await loadWorkingCapital();
     } catch (err) {
       console.warn('[Carnation] Stats refresh warning:', err);
+    }
+  }
+
+  async function loadLastBackupInfo() {
+    try {
+      const el = document.getElementById('last-backup-info');
+      if (!el) return;
+      const ts = await DB.getMeta('lastBackupAt', null);
+      if (ts) {
+        const dateStr = String(ts).slice(0, 10);
+        el.textContent = `${I18N.t('lastBackupLabel')} ${dateStr}`;
+        el.classList.add('has-backup');
+      } else {
+        el.textContent = I18N.t('noBackupYet');
+        el.classList.remove('has-backup');
+      }
+    } catch (err) {
+      console.warn('[Carnation] Last backup load warning:', err);
     }
   }
 
@@ -469,11 +488,15 @@
 
   function refreshModules() {
     loadWorkingCapital();
+    loadLastBackupInfo();
     if (window.CarnationMaster && typeof window.CarnationMaster.renderSettingsCard === 'function') {
       window.CarnationMaster.renderSettingsCard();
     }
     if (window.CarnationKhata && typeof window.CarnationKhata.render === 'function') {
       window.CarnationKhata.render();
+    }
+    if (window.CarnationCompare && typeof window.CarnationCompare.render === 'function') {
+      window.CarnationCompare.render();
     }
     if (window.CarnationPeople && typeof window.CarnationPeople.render === 'function') {
       window.CarnationPeople.render();
@@ -506,6 +529,9 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      await DB.setMeta('lastBackupAt', new Date().toISOString());
+      await loadLastBackupInfo();
 
       showToast(I18N.t('toastExportSuccess'));
     } catch (err) {
@@ -725,6 +751,37 @@
         handleExportJSON();
       });
     }
+
+    const drawerCompareBtn = document.getElementById('drawer-compare-btn');
+    if (drawerCompareBtn) {
+      drawerCompareBtn.addEventListener('click', () => {
+        closeDrawer();
+        setTab('khata');
+        const khataGroup = document.querySelector('.subtabs[data-subtab-group="khata"]');
+        if (khataGroup) {
+          khataGroup.querySelectorAll('.subtab-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.subtab === 'compare');
+          });
+        }
+        document.querySelectorAll('.subpanel[data-subpanel-group="khata"]').forEach((panel) => {
+          panel.classList.toggle('active', panel.dataset.subpanel === 'compare');
+        });
+        if (window.CarnationCompare && typeof window.CarnationCompare.render === 'function') {
+          window.CarnationCompare.render();
+        }
+      });
+    }
+
+    const openGuideHandler = () => {
+      closeDrawer();
+      if (window.CarnationGuide && typeof window.CarnationGuide.openGuide === 'function') {
+        window.CarnationGuide.openGuide();
+      }
+    };
+    const drawerGuideBtn = document.getElementById('drawer-guide-btn');
+    const settingsGuideBtn = document.getElementById('btn-open-guide');
+    if (drawerGuideBtn) drawerGuideBtn.addEventListener('click', openGuideHandler);
+    if (settingsGuideBtn) settingsGuideBtn.addEventListener('click', openGuideHandler);
 
     // Floating Scroll-to-Top & Back buttons
     const scrollTopBtn = document.getElementById('btn-scroll-top');

@@ -179,7 +179,7 @@
       <div class="card">
         <div class="card-header-row">
           <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-gold" data-i18n="roadmapBadge">مرحلہ 4B مکمل</span>
+          <span class="badge badge-success" data-i18n="roadmapBadge">تمام 4 مراحل مکمل</span>
         </div>
         <div class="roadmap-list">
           <div class="roadmap-item">
@@ -205,10 +205,10 @@
           </div>
           <div class="roadmap-item">
             <div class="roadmap-item-left">
-              <span class="roadmap-dot next">4</span>
+              <span class="roadmap-dot done">✓</span>
               <span data-i18n="phase4Title">مرحلہ 4: فیبرک حساب، کھاتہ، کمپیریزن اور الرٹس</span>
             </div>
-            <span class="badge badge-next" data-i18n="phase4Status">جاری (4B مکمل)</span>
+            <span class="badge badge-success" data-i18n="phase4Status">مکمل</span>
           </div>
         </div>
       </div>
@@ -312,6 +312,7 @@
     <section id="view-khata" class="view" aria-label="Khata and Designs">
       <div class="subtabs" data-subtab-group="khata">
         <button type="button" class="subtab-btn active" data-subtab="ledger" data-i18n="subKhata">کھاتہ</button>
+        <button type="button" class="subtab-btn" data-subtab="compare" data-i18n="subCompare">کمپیریزن / ریٹس</button>
         <button type="button" class="subtab-btn" data-subtab="designs">
           <span data-i18n="subDesigns">ڈیزائن لائبریری</span>
           <span class="count-pill" id="count-designs">0</span>
@@ -320,6 +321,10 @@
 
       <div class="subpanel active" data-subpanel-group="khata" data-subpanel="ledger">
         <div id="khata-ledger-root"></div>
+      </div>
+
+      <div class="subpanel" data-subpanel-group="khata" data-subpanel="compare">
+        <div id="compare-root"></div>
       </div>
 
       <div class="subpanel" data-subpanel-group="khata" data-subpanel="designs">
@@ -387,7 +392,7 @@
           <h3 class="card-title" data-i18n="workingCapitalTitle">ورکنگ کیپیٹل / ابتدائی بیلنس</h3>
           <span class="badge badge-gold money-value" id="wc-current-badge">Rs 0</span>
         </div>
-        <p class="card-sub" data-i18n="workingCapitalSub">کاروبار میں پہلے سے موجود نقد رقم درج کریں — مرحلہ 4B میں یہ کھاتے سے خودکار جڑ جائے گی۔</p>
+        <p class="card-sub" data-i18n="workingCapitalSub">کاروبار میں پہلے سے موجود نقد رقم درج کریں — یہ کھاتے کے موجودہ کیش (Live Cash) سے خودکار جڑی ہوئی ہے۔</p>
         <div class="wc-row">
           <div class="form-field">
             <label class="form-label" for="wc-amount-input" data-i18n="workingCapitalAmountLabel">ابتدائی نقد رقم (Rs)</label>
@@ -427,6 +432,7 @@
       <div class="card">
         <h3 class="card-title" data-i18n="backupTitle">ڈیٹا بیک اپ اور ریسٹور</h3>
         <p class="card-sub" data-i18n="backupHint">آپ کا ڈیٹا صرف آپ کے موبائل میں محفوظ ہے — وقفے وقفے سے JSON بیک اپ ڈاؤن لوڈ کرتے رہیں۔</p>
+        <div id="last-backup-info" class="backup-status-line" data-i18n="noBackupYet">ابھی کوئی بیک اپ ڈاؤن لوڈ نہیں ہوا</div>
         <div class="backup-actions">
           <button type="button" class="btn btn-primary" id="btn-export-json">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -445,8 +451,14 @@
       </div>
 
       <div class="card">
+        <h3 class="card-title" data-i18n="guideCardTitle">ایپ استعمال کرنے کا طریقہ (آف لائن گائیڈ)</h3>
+        <p class="card-sub" data-i18n="guideCardSub">پوری ایپ چلانے کا آسان مرحلہ وار طریقہ ہر وقت بغیر انٹرنیٹ دستیاب ہے۔</p>
+        <button type="button" class="btn btn-gold btn-sm" id="btn-open-guide" style="width:100%; margin-top:8px;" data-i18n="guideOpenBtn">مکمل گائیڈ کھولیں</button>
+      </div>
+
+      <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.5.2 (مرحلہ 4B فکس)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.6.0 (تمام 4 مراحل مکمل)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
       </div>
     </section>
@@ -534,6 +546,18 @@
         </svg>
         <span data-i18n="drawerPrivacyLabel">پرائیویسی آن / آف</span>
       </button>
+      <button type="button" class="drawer-link" id="drawer-compare-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span data-i18n="drawerCompareLabel">کمپیریزن / ریٹ بُک</span>
+      </button>
+      <button type="button" class="drawer-link" id="drawer-guide-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span data-i18n="drawerGuideLabel">استعمال کا طریقہ (Guide)</span>
+      </button>
       <button type="button" class="drawer-link" id="drawer-backup-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path>
@@ -543,7 +567,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.5.2 (مرحلہ 4B فکس)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.6.0 (تمام 4 مراحل مکمل)</span>
     </div>
   </aside>
 
@@ -651,6 +675,8 @@
   <script src="./js/masterdata.js"></script>
   <script src="./js/fabric.js"></script>
   <script src="./js/khata.js"></script>
+  <script src="./js/compare.js"></script>
+  <script src="./js/guide.js"></script>
   <script src="./js/people.js"></script>
   <script src="./js/designs.js"></script>
   <script src="./js/diary.js"></script>

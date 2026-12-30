@@ -78,6 +78,8 @@ carnation-app/
 │   ├── masterdata.js   # Pre-fed smart combos with inline Add/Edit/Delete
 │   ├── fabric.js       # Garment yardage calculator & Master Design customization diff
 │   ├── khata.js        # Auto-Linked Khata, Working Capital Cashbox & Payment History
+│   ├── compare.js      # Dedicated 3-tab Comparison & Rate Book (Fabric/Karigar/Tailor)
+│   ├── guide.js        # Built-in offline bilingual 8-section User Guide
 │   ├── people.js       # Customers, Karigars & Tailors CRUD
 │   ├── designs.js      # Master Design Blueprint Library
 │   ├── diary.js        # Order Instructions & Diary Timeline
@@ -87,6 +89,7 @@ carnation-app/
 │   ├── icon-192.png
 │   ├── icon-512.png
 │   └── icon-maskable-512.png
+├── USER_GUIDE.md       # Bilingual step-by-step user guide (matches in-app guide)
 ├── PROJECT_PLAN.md     # Master blueprint (this file)
 ├── NEXT_TASKS.md       # Live checklist & user reminders
 ├── CHANGELOG.md        # Versioned release log
@@ -96,7 +99,7 @@ carnation-app/
 ### Technical Rules
 - **NO root-relative paths** (`/`): Every URL/asset path must be relative (`./...`) so GitHub Pages (`/carnation-app/`) works seamlessly online and offline.
 - **No `localStorage` for heavy data or photos:** Always use `IndexedDB` (`CarnationDB`).
-- **Keep files modular:** Future phases add focused modules (e.g., `js/compare.js`) rather than bloating one giant file.
+- **Keep files modular:** Future features add focused modules rather than bloating one giant file.
 
 ---
 
@@ -113,10 +116,10 @@ carnation-app/
 - **Shortcut Name:** `Carnation` (icon artwork stays text-free).
 - **Default Language:** Urdu (`ur`, RTL) with 1-tap toggle to English (`en`, LTR).
 - **AI Vault Tab:** Removed as a heavy standalone tab; replaced by Order-Centric **Instructions & Diary Timeline** + **3 Role-Based Slips** (optional lightweight AI chat-splitter can be considered later if needed).
-- **Database:** `IndexedDB` (`CarnationDB`, v1) with JSON backup/restore.
-- **Build Strategy:** 4 clean phases across multiple sessions (Phase 4 split into **4A**, **4B**, **4C** for clean incremental delivery).
+- **Database:** `IndexedDB` (`CarnationDB`, v1) with JSON backup/restore (`meta.lastBackupAt` freshness tracker).
+- **Build Strategy:** 4 clean phases complete (`v1.6.0` — Phase 4A, 4B, 4C all done!).
 - **UI/UX Style (v1.0.3):** Default **Dark Theme** (Light mode optional in Settings/Drawer), restrained velvet-burgundy & champagne-gold palette, larger embossed Dashboard stat cards, Hamburger slide-out drawer, floating Back + Scroll-to-Top buttons, Android Back (`popstate`) support, and horizontal swipe gestures.
 - **Fabric Breakdown Calculator (v1.4.0 / 4A):** Every garment type has editable approximate yardage presets (`Anarkali`, `Lehenga`, `Maxi/Pishwas`, `Sharara/Gharara`, `Shalwar Kameez`, `Saree`, `Kaftan`, `Sherwani`, `Waistcoat`). Piece-by-piece `qty × rate` automatically feeds `fabricCost`, `Total Cost`, and `Est. Profit`.
 - **Master Design Blueprint & Customization Diff (v1.4.0 / 4A):** Designs store a reusable recipe (default color, lead time, fabric recipe, estimated fabric/karigar/tailor costs). Creating an order clones the recipe without altering the master design, and automatically computes and highlights **Customizations from Master Design** (color, garment, fabric, yardage, plus custom notes). Non-price customizations and qty-only fabric breakdowns appear on Karigar/Tailor slips.
 - **Auto-Linked Khata, Cashbox, Payment Methods & Work Stage Proof (v1.5.0 / 4B):** Every payment (Customer In, Fabric Out, Karigar Out, Tailor Out, Expense, Capital Top-Up) is recorded in `ledger` with **Payment Method** (`Cash / JazzCash / EasyPaisa / Bank / Other`), date, note, and **Order Work Stage at Payment**. Existing order totals auto-reconcile idempotently. Distinct color coding separates Customer (Emerald), Fabric (Sky Blue), Karigar (Gold), and Tailor (Plum). Each of the 3 slips displays ONLY that role's own payment summary & method proof (with Customer Slip showing current Work Stage). Dashboard shows live Cash in Hand & next-7-day/overdue delivery alerts.
-- **Dedicated Comparison & Rate Book System (Planned 4C):** Standalone 3-tab module comparing **Fabric & Market Rates** (lowest rate highlighted), **Karigars** (avg rate, completed orders, timeliness, notes), and **Tailors** — populated automatically from order history plus optional manual market quotes.
+- **Dedicated Comparison & Rate Book + Offline Guide (v1.6.0 / 4C):** Standalone 3-tab module (`js/compare.js`) comparing **Fabric & Market Rates** (lowest rate highlighted), **Karigars** (avg rate, range, orders, on-time/late, notes), and **Tailors** — populated automatically from order history plus manual quotes (`meta.rateQuotes`), with inline quick-compare helpers inside the Order Form. Paired with a built-in bilingual 8-section offline **User Guide** (`js/guide.js` & `USER_GUIDE.md`), clear Diary tag vs filter labels, and `Last backup` timestamp tracking.

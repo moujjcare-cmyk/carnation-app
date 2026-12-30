@@ -3182,4 +3182,269 @@ button.match-chip:active {
   text-align: center;
 }
 
+/* ==========================================================================
+   v1.6.0: Comparison & Rate Book, Diary Mini-Labels, User Guide & Backup Line
+   ========================================================================== */
 
+.label-with-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.inline-compare-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 182, 88, 0.45);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.inline-compare-btn:active {
+  transform: scale(0.95);
+}
+
+.compare-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.compare-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.compare-tabs .tag-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.compare-filter-row {
+  margin-bottom: 12px;
+}
+
+.compare-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.compare-card.party-fabric {
+  border-inline-start: 4px solid #3B82F6;
+}
+
+.compare-card.party-karigar {
+  border-inline-start: 4px solid var(--gold);
+}
+
+.compare-card.party-tailor {
+  border-inline-start: 4px solid #A855F7;
+}
+
+.compare-card.is-compact {
+  padding: 10px;
+}
+
+.compare-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.compare-card-title-wrap {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compare-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.compare-card-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.compare-avg-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+  flex-shrink: 0;
+}
+
+.compare-avg-box span {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.compare-avg-box strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.compare-metrics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+.compare-note-line {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.compare-rows-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compare-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.compare-rate-row.is-lowest {
+  border-color: rgba(63, 185, 125, 0.55);
+  background: rgba(63, 185, 125, 0.08);
+}
+
+.compare-rate-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compare-rate-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.compare-rate-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.compare-rate-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.badge-lowest {
+  background: rgba(63, 185, 125, 0.16);
+  color: #3FB97D;
+  border: 1px solid rgba(63, 185, 125, 0.45);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.source-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.source-pill.is-quote {
+  color: #5BB8F5;
+  border-color: rgba(91, 184, 245, 0.45);
+  background: rgba(91, 184, 245, 0.1);
+}
+
+.diary-mini-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin: 2px 0 4px;
+}
+
+.guide-card summary span:first-child {
+  line-height: 1.4;
+}
+
+.guide-steps-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.backup-status-line {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: rgba(223, 182, 88, 0.12);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+  color: var(--gold);
+}
+
+.backup-status-line.has-backup {
+  background: rgba(63, 185, 125, 0.12);
+  border-color: rgba(63, 185, 125, 0.4);
+  color: #3FB97D;
+}
