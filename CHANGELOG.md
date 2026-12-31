@@ -4,6 +4,17 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.7.2] — 2026-12-31 (Complete 12-Chapter Offline App Manual with Independent Urdu/English Mode)
+### Added & Improved
+- **Upgraded App Manual (`js/guide.js`, `USER_GUIDE.md`, `css/style.css`):**
+  - Expanded from 8 to **12 detailed chapters** documenting every feature through `v1.7.1` (Setup, Outsourced Karigars & Vendors, Design Blueprints, Orders & Fabric Grams, Multi-Photo & Camera Compression, 8 Stages & Piece-by-Piece Pipeline, 108+ & Specialty Quick Notes + Worker Reminders, Order Diary, 3 Role-Based Slips, Khata & Cashbox, Compare & Rate Book, Offline IndexedDB & Single-File/Weekly Google Drive Backup).
+  - Added an **independent `اردو` | `English` language toggle** inside the manual (`localStorage['carnation_guide_lang']`, defaulting to Urdu RTL) so you can read the manual in Urdu even while the rest of the app stays in English — without changing the app's language!
+  - Added a live **Search bar** (auto-expands matching chapters) and **Expand All / Collapse All** button.
+  - Kept cleanly accessible from **Hamburger Menu Drawer (`☰`)** and **Settings** (header stays uncluttered).
+- Bumped Service Worker cache to `carnation-v1.7.2` (23 assets total).
+
+---
+
 ## [v1.7.1] — 2026-12-31 (Specialty-Aware Quick Notes, Smart Role Filter Chips & Worker Reminder Cards)
 ### Added & Improved
 - **Specialty-Aware Quick Notes (`js/notes.js`):**
