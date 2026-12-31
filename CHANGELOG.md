@@ -4,6 +4,26 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v2.0.0] — 2026-12-31 (Full App Integration: Design Library ↔ Compare / Rates ↔ People ↔ Orders)
+### Added & Improved
+- **Unified Comparison & Rate Book (`js/compare.js`):**
+  - Now automatically mines **Design Library** blueprints (`fabricItems`, `defaultKarigarId` / `estKarigarRate`, `defaultTailorId` / `estTailorRate`, `extraCostItems`) and **Order Pipeline** costs alongside non-cancelled **Orders** and manual **Quotes**.
+  - Added a **4th tab: `Dyeing / Extras`** comparing itemized extra production costs (Dyeing Pure vs Regular, Lace, Patchwork, Rider/Travel, Finishing, etc.) with lowest & average rate highlights.
+  - Added **`All / Orders Only / Designs Only`** source filter pills with distinct teal **`DSN-XX`** badges.
+  - Fixed fabric yardage display bug (`item.yards || item.qty`), excluded `cancelled` orders from rates & late stats, and made rows clickable to jump straight to the Order or Design.
+  - Updated inline `openQuickCompare` to include Design Library rates too.
+- **Bidirectional Design ↔ Order Integration (`js/designs.js`, `js/orders.js`):**
+  - Added optional **`Default Karigar`** and **`Default Tailor`** dropdowns inside Design Form (with live worker reminder card) — auto-selected when using that design in a new order.
+  - Added inline **`Compare`** buttons beside Est. Fabric, Est. Karigar, and Est. Tailor inside Design Form.
+  - Added green **booked order count badge** (`N Orders`) on Design Gallery cards (excluding cancelled orders).
+  - Added **`Open Master Design`** or **`+ Save to Design Library`** button inside Order Detail (clones photos, fabric, extra costs, workers, rates & links the originating order back automatically).
+- **People Profiles Linked to Designs (`js/people.js`):**
+  - Vendor cards show linked design counts; Vendor profiles include **Linked Designs** and Design fabric rate history rows (clickable to jump straight to the design).
+  - Karigar & Tailor profiles now show a clickable **Linked Designs** section with their default rate.
+- Updated `js/guide.js` & `USER_GUIDE.md`, bumped `sw.js` to `carnation-v2.0.0` (24 assets), and maintained 100% `ur`/`en` i18n parity.
+
+---
+
 ## [v1.9.0] — 2026-12-31 (Smart Design Naming, Color Variants, Complete Production Costing & Card Cost Price)
 ### Added & Improved
 - **Smart Design Studio Helper (`js/design-studio.js`):**

@@ -139,6 +139,8 @@
     const existingPipelineCost = window.CarnationPipeline
       ? window.CarnationPipeline.summarizeOrder(o).extraCost
       : (Array.isArray(o.pipeline) ? o.pipeline.reduce((s, it) => s + (it ? (Number(it.cost) || 0) : 0), 0) : 0);
+    const initialKarigarId = o.karigarId || (!isEdit && selectedDesign ? selectedDesign.defaultKarigarId || '' : '');
+    const initialTailorId = o.tailorId || (!isEdit && selectedDesign ? selectedDesign.defaultTailorId || '' : '');
     const initialTotal = o.totalAmount !== undefined ? o.totalAmount : (selectedDesign ? selectedDesign.estPrice || '' : '');
     const initialAdvance = o.advanceAmount !== undefined ? o.advanceAmount : '';
     const initialNotes = o.notes !== undefined ? o.notes : (!isEdit && selectedDesign ? selectedDesign.notes || '' : '');
@@ -367,7 +369,7 @@
           </div>
           <div class="inline-select-row">
             <select id="of-karigar" name="karigarId" class="form-select">
-              ${buildOptionList(artisans, o.karigarId || '', I18N.t('selectKarigar'), (k) => `${k.name}${k.specialty ? ' (' + k.specialty + ')' : ''}`)}
+              ${buildOptionList(artisans, initialKarigarId, I18N.t('selectKarigar'), (k) => `${k.name}${k.specialty ? ' (' + k.specialty + ')' : ''}`)}
             </select>
             <button type="button" id="of-quick-karigar" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addKarigarTitle')}">+</button>
           </div>
@@ -397,7 +399,7 @@
           </div>
           <div class="inline-select-row">
             <select id="of-tailor" name="tailorId" class="form-select">
-              ${buildOptionList(tailors, o.tailorId || '', I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
+              ${buildOptionList(tailors, initialTailorId, I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
             </select>
             <button type="button" id="of-quick-tailor" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addTailorTitle')}">+</button>
           </div>
@@ -722,6 +724,13 @@
         if (Number(d.estTailorRate) > 0 && !tailorRateInput.value) {
           tailorRateInput.value = d.estTailorRate;
         }
+        if (d.defaultKarigarId && karSel && !karSel.value) {
+          karSel.value = d.defaultKarigarId;
+        }
+        if (d.defaultTailorId && talSel && !talSel.value) {
+          talSel.value = d.defaultTailorId;
+        }
+        updateWorkerReminders();
         if (extraCostCtrl && extraCostCtrl.getItems().length === 0 && Array.isArray(d.extraCostItems) && d.extraCostItems.length > 0) {
           extraCostCtrl.setItems(d.extraCostItems);
           const extDet = body.querySelector('#of-extra-details');
@@ -974,14 +983,17 @@
     if (window.CarnationKhata) {
       await window.CarnationKhata.ensureOrderLedgerSynced();
     }
-    const [order, customers, artisans, tailors, allLedger] = await Promise.all([
+    const [order, customers, artisans, tailors, allLedger, designs] = await Promise.all([
       DB.get('orders', orderId),
       DB.getAll('customers'),
       DB.getAll('artisans'),
       DB.getAll('tailors'),
-      DB.getAll('ledger')
+      DB.getAll('ledger'),
+      DB.getAll('designs')
     ]);
     if (!order) return;
+
+    const linkedDesign = order.designId ? (designs || []).find((d) => d && d.id === order.designId) : null;
 
     const orderPayments = allLedger.filter((t) => t && t.orderId === order.id);
     const customer = customers.find((c) => c.id === order.customerId);
@@ -1211,6 +1223,11 @@
 
       <div class="form-stack">
         ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('whatsapp')}</a>` : ''}
+        ${
+          linkedDesign
+            ? `<button type="button" id="od-open-design" class="btn btn-outline">${App.escapeHtml(I18N.t('openMasterDesignBtn'))} (${App.escapeHtml(linkedDesign.code || linkedDesign.name)})</button>`
+            : `<button type="button" id="od-save-as-design" class="btn btn-variant">+ ${App.escapeHtml(I18N.t('saveOrderAsDesignBtn'))}</button>`
+        }
         <div class="form-actions">
           <button type="button" id="od-edit" class="btn btn-primary">${I18N.t('edit')}</button>
           <button type="button" id="od-delete" class="btn btn-danger">${I18N.t('delete')}</button>
@@ -1249,6 +1266,18 @@
             useSubModal: true,
             onSaved: () => openOrderDetail(order.id)
           });
+        }
+      });
+
+      body.querySelector('#od-open-design')?.addEventListener('click', () => {
+        if (linkedDesign && window.CarnationDesigns && typeof window.CarnationDesigns.openDesignById === 'function') {
+          window.CarnationDesigns.openDesignById(linkedDesign.id);
+        }
+      });
+
+      body.querySelector('#od-save-as-design')?.addEventListener('click', () => {
+        if (window.CarnationDesigns && typeof window.CarnationDesigns.openDesignForm === 'function') {
+          window.CarnationDesigns.openDesignForm(null, { fromOrder: order });
         }
       });
 

@@ -320,10 +320,11 @@
     if (window.CarnationKhata) {
       await window.CarnationKhata.ensureOrderLedgerSynced();
     }
-    const [person, orders, ledger] = await Promise.all([
+    const [person, orders, ledger, designs] = await Promise.all([
       DB.get(store, id),
       DB.getAll('orders'),
-      DB.getAll('ledger')
+      DB.getAll('ledger'),
+      DB.getAll('designs')
     ]);
     if (!person) return;
 
@@ -501,6 +502,32 @@
         ${ordersHtml}
       </div>
 
+      ${(() => {
+        if (type !== 'karigar' && type !== 'tailor') return '';
+        const linkedDesigns = (designs || []).filter(
+          (d) => d && (type === 'karigar' ? d.defaultKarigarId === id : d.defaultTailorId === id)
+        );
+        if (!linkedDesigns.length) return '';
+        return `
+          <div class="detail-section">
+            <h4 class="detail-section-title">${App.escapeHtml(I18N.t('linkedDesignsTitle'))} (${linkedDesigns.length})</h4>
+            ${linkedDesigns
+              .map((d) => {
+                const roleRate = Number(type === 'karigar' ? d.estKarigarRate : d.estTailorRate) || 0;
+                const sub = [d.garmentType, d.craft].filter(Boolean).join(' • ') || '—';
+                return `
+                  <div class="linked-order-row" data-jump-design="${App.escapeHtml(d.id)}">
+                    <div>
+                      <strong>${App.escapeHtml(d.code ? d.code + ' — ' : '')}${App.escapeHtml(d.name || '')}</strong>
+                      <div class="card-sub">${App.escapeHtml(sub)}</div>
+                    </div>
+                    ${roleRate > 0 ? `<span class="amount-text money-value">${App.formatMoney(roleRate)}</span>` : `<span class="source-pill is-design">${App.escapeHtml(d.code || 'DSN')}</span>`}
+                  </div>`;
+              })
+              .join('')}
+          </div>`;
+      })()}
+
       ${paymentsHtml}
 
       <div class="form-stack">
@@ -517,6 +544,14 @@
         row.addEventListener('click', () => {
           if (window.CarnationOrders) {
             window.CarnationOrders.openOrderDetail(row.dataset.jumpOrder);
+          }
+        });
+      });
+
+      body.querySelectorAll('[data-jump-design]').forEach((row) => {
+        row.addEventListener('click', () => {
+          if (window.CarnationDesigns && typeof window.CarnationDesigns.openDesignById === 'function') {
+            window.CarnationDesigns.openDesignById(row.dataset.jumpDesign);
           }
         });
       });
@@ -796,7 +831,17 @@
     return false;
   }
 
-  function buildVendorCard(v, linkedOrdersCount) {
+  function designMatchesVendor(design, v) {
+    if (!design || !v || !Array.isArray(design.fabricItems)) return false;
+    const vLabel = normVal(formatVendorLabel(v));
+    const vName = normVal(v.name);
+    return design.fabricItems.some((it) => {
+      const iv = normVal(it && it.vendor);
+      return iv && (iv === vLabel || iv === vName);
+    });
+  }
+
+  function buildVendorCard(v, linkedOrdersCount, linkedDesignsCount = 0) {
     const waNum = App.formatWaPhone(v.phone);
     const metaParts = [];
     if (v.address) metaParts.push(v.address);
@@ -820,6 +865,7 @@
             ${subtitle ? `<p class="item-subtitle">${App.escapeHtml(subtitle)}</p>` : ''}
             <div class="item-meta">
               <span class="meta-tag">${I18N.t('ordersCountLabel')}: ${linkedOrdersCount}</span>
+              ${linkedDesignsCount > 0 ? `<span class="meta-tag design-orders-chip">${I18N.t('vendorDesignsCountLabel')}: ${linkedDesignsCount}</span>` : ''}
               ${v.phone ? `<span class="meta-tag">${App.escapeHtml(v.phone)}</span>` : ''}
             </div>
           </div>
@@ -841,14 +887,25 @@
     if (vBadge) vBadge.textContent = String(vendorsCache.length);
     if (!venEl) return;
 
-    const orders = preloadedOrders || (await DB.getAll('orders'));
+    const [orders, designs] = await Promise.all([
+      preloadedOrders ? Promise.resolve(preloadedOrders) : DB.getAll('orders'),
+      DB.getAll('designs')
+    ]);
     const q = (document.getElementById('vendors-search')?.value || '').trim().toLowerCase();
     const filtered = vendorsCache
       .filter((v) => !q || `${v.name} ${v.market || ''} ${v.address || ''} ${v.phone || ''} ${v.specialty || ''}`.toLowerCase().includes(q))
       .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
     venEl.innerHTML = filtered.length
-      ? filtered.map((v) => buildVendorCard(v, orders.filter((o) => orderMatchesVendor(o, v)).length)).join('')
+      ? filtered
+          .map((v) =>
+            buildVendorCard(
+              v,
+              orders.filter((o) => orderMatchesVendor(o, v)).length,
+              (designs || []).filter((d) => designMatchesVendor(d, v)).length
+            )
+          )
+          .join('')
       : renderEmptyState('noVendorsTitle', 'noVendorsDesc');
 
     venEl.querySelectorAll('[data-open-vendor]').forEach((card) => {
@@ -1023,19 +1080,21 @@
     await initVendors();
     const v = vendorsCache.find((item) => item.id === vendorId);
     if (!v) return;
-    const [orders, quotes] = await Promise.all([
+    const [orders, quotes, designs] = await Promise.all([
       DB.getAll('orders'),
-      DB.getMeta('rateQuotes', [])
+      DB.getMeta('rateQuotes', []),
+      DB.getAll('designs')
     ]);
 
     const linked = orders.filter((o) => orderMatchesVendor(o, v));
+    const linkedDesigns = (designs || []).filter((d) => designMatchesVendor(d, v));
     const waNum = App.formatWaPhone(v.phone);
     const vLabelNorm = normVal(formatVendorLabel(v));
     const vNameNorm = normVal(v.name);
 
     const rateRows = [];
     orders.forEach((o) => {
-      if (!o || !Array.isArray(o.fabricItems)) return;
+      if (!o || !Array.isArray(o.fabricItems) || o.status === 'cancelled') return;
       o.fabricItems.forEach((it) => {
         if (!it || Number(it.rate) <= 0) return;
         const iv = normVal(it.vendor || o.vendor);
@@ -1045,10 +1104,35 @@
             : (it.fabric || o.fabricNotes || '—');
           rateRows.push({
             source: o.orderCode || '—',
+            isDesign: false,
+            designId: '',
+            orderId: o.id || '',
             label: fabLabel || '—',
             rate: Number(it.rate) || 0,
             unit: it.unit || 'yds',
             date: (o.createdAt || '').slice(0, 10)
+          });
+        }
+      });
+    });
+    (designs || []).forEach((d) => {
+      if (!d || !Array.isArray(d.fabricItems)) return;
+      d.fabricItems.forEach((it) => {
+        if (!it || Number(it.rate) <= 0) return;
+        const iv = normVal(it.vendor);
+        if (iv && (iv === vLabelNorm || iv === vNameNorm)) {
+          const fabLabel = window.CarnationFabric
+            ? window.CarnationFabric.formatFabricWithVariety(it.fabric || d.fabricNotes, it.variety || d.fabricVariety)
+            : (it.fabric || d.fabricNotes || '—');
+          rateRows.push({
+            source: d.code || 'DSN',
+            isDesign: true,
+            designId: d.id || '',
+            orderId: '',
+            label: fabLabel || '—',
+            rate: Number(it.rate) || 0,
+            unit: it.unit || 'yds',
+            date: (d.updatedAt || d.createdAt || '').slice(0, 10)
           });
         }
       });
@@ -1062,6 +1146,9 @@
           : (q.itemName || '—');
         rateRows.push({
           source: I18N.t('compareSourceQuote'),
+          isDesign: false,
+          designId: '',
+          orderId: '',
           label: fabLabel || '—',
           rate: Number(q.rate) || 0,
           unit: q.unit || 'yds',
@@ -1086,6 +1173,24 @@
           .join('')
       : `<p class="card-sub">${I18N.t('noCustomerOrders')}</p>`;
 
+    const designsHtml = linkedDesigns.length
+      ? `<div class="detail-section">
+          <h4 class="detail-section-title">${App.escapeHtml(I18N.t('linkedDesignsTitle'))} (${linkedDesigns.length})</h4>
+          ${linkedDesigns
+            .map(
+              (d) => `
+            <div class="linked-order-row" data-jump-design="${App.escapeHtml(d.id)}">
+              <div>
+                <strong>${App.escapeHtml(d.code ? d.code + ' — ' : '')}${App.escapeHtml(d.name || '')}</strong>
+                <div class="card-sub">${App.escapeHtml([d.garmentType, d.craft].filter(Boolean).join(' • ') || '—')}</div>
+              </div>
+              <span class="source-pill is-design">${App.escapeHtml(d.code || 'DSN')}</span>
+            </div>`
+            )
+            .join('')}
+        </div>`
+      : '';
+
     const ratesHtml = rateRows.length
       ? `<div class="detail-section">
           <h4 class="detail-section-title">${I18N.t('vendorRatesHistoryTitle')} (${rateRows.length})</h4>
@@ -1094,11 +1199,11 @@
               .slice(0, 15)
               .map(
                 (r) => `
-              <div class="compare-rate-row">
+              <div class="compare-rate-row ${r.designId || r.orderId ? 'is-clickable' : ''}" ${r.designId ? `data-jump-design="${App.escapeHtml(r.designId)}"` : (r.orderId ? `data-jump-order="${App.escapeHtml(r.orderId)}"` : '')}>
                 <div class="compare-rate-main">
                   <div class="compare-rate-top">
                     <strong>${App.escapeHtml(r.label)}</strong>
-                    <span class="source-pill">${App.escapeHtml(r.source)}</span>
+                    <span class="source-pill ${r.isDesign ? 'is-design' : ''}">${App.escapeHtml(r.source)}</span>
                   </div>
                   ${r.date ? `<div class="compare-rate-meta">${App.escapeHtml(r.date)}</div>` : ''}
                 </div>
@@ -1129,6 +1234,8 @@
         ${ordersHtml}
       </div>
 
+      ${designsHtml}
+
       ${ratesHtml}
 
       <div class="form-stack">
@@ -1144,6 +1251,13 @@
         row.addEventListener('click', () => {
           if (window.CarnationOrders) {
             window.CarnationOrders.openOrderDetail(row.dataset.jumpOrder);
+          }
+        });
+      });
+      body.querySelectorAll('[data-jump-design]').forEach((row) => {
+        row.addEventListener('click', () => {
+          if (window.CarnationDesigns && typeof window.CarnationDesigns.openDesignById === 'function') {
+            window.CarnationDesigns.openDesignById(row.dataset.jumpDesign);
           }
         });
       });

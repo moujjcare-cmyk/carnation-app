@@ -256,7 +256,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.9.0 (اسمارٹ ڈیزائن نام، رنگ ویرینٹس اور مکمل لاگت)',
+      appInfoVersion: 'ورژن: v2.0.0 (مکمل ایپ انٹیگریشن: ڈیزائن، کمپیریزن، لوگ اور آرڈرز)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
       syncDesignToOrders: 'منسلک آرڈرز پر بھی ڈیزائن کا نام اپڈیٹ کریں',
       customerPricingTitle: 'قیمت اور گاہک ایڈوانس',
@@ -608,7 +608,21 @@
       extraCatTracing: 'ٹریسنگ / چھپائی (الگ ہو تو)',
       extraCatFinishing: 'پیکو / رفوگر / اسٹیم پریس',
       extraCatPacking: 'پیکنگ / باکس / پوٹلی',
-      extraCatOther: 'دیگر خرچ'
+      extraCatOther: 'دیگر خرچ',
+      compareTabExtra: 'ڈائنگ / اضافی',
+      compareAllExtras: 'تمام اضافی کیٹگریز',
+      compareSourceAll: 'سب',
+      compareSourceOrders: 'صرف آرڈرز',
+      compareSourceDesigns: 'صرف ڈیزائنز',
+      compareDesignsShort: 'ڈیزائنز',
+      designDefaultKarigarLabel: 'معیاری کاریگر (اختیاری)',
+      designDefaultTailorLabel: 'معیاری درزی (اختیاری)',
+      designOrdersBadge: 'آرڈرز',
+      linkedDesignsTitle: 'منسلک ڈیزائنز',
+      openMasterDesignBtn: 'اصل ڈیزائن کھولیں',
+      saveOrderAsDesignBtn: 'ڈیزائن لائبریری میں محفوظ کریں',
+      fromOrderBannerPrefix: 'آرڈر سے نیا ڈیزائن',
+      vendorDesignsCountLabel: 'ڈیزائنز'
     },
 
     en: {
@@ -863,7 +877,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.9.0 (Smart Design Names, Variants & Full Costing)',
+      appInfoVersion: 'Version: v2.0.0 (Full App Integration: Designs, Compare, People & Orders)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
       syncDesignToOrders: 'Also update design name on linked orders',
       customerPricingTitle: 'Customer Pricing & Advance',
@@ -1215,7 +1229,21 @@
       extraCatTracing: 'Tracing / Chhapai (separate)',
       extraCatFinishing: 'Pico / Rafoogar / Steam',
       extraCatPacking: 'Packing / Box / Potli',
-      extraCatOther: 'Other Cost'
+      extraCatOther: 'Other Cost',
+      compareTabExtra: 'Dyeing / Extras',
+      compareAllExtras: 'All Extra Categories',
+      compareSourceAll: 'All',
+      compareSourceOrders: 'Orders Only',
+      compareSourceDesigns: 'Designs Only',
+      compareDesignsShort: 'Designs',
+      designDefaultKarigarLabel: 'Default Karigar (Optional)',
+      designDefaultTailorLabel: 'Default Tailor (Optional)',
+      designOrdersBadge: 'Orders',
+      linkedDesignsTitle: 'Linked Designs',
+      openMasterDesignBtn: 'Open Master Design',
+      saveOrderAsDesignBtn: 'Save to Design Library',
+      fromOrderBannerPrefix: 'New Design from Order',
+      vendorDesignsCountLabel: 'Designs'
     }
   };
 

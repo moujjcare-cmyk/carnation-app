@@ -1,5 +1,5 @@
 /**
- * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v1.9.0)
+ * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v2.0.0)
  * Has its OWN independent Urdu / English language toggle (saved in localStorage['carnation_guide_lang'],
  * defaulting to Urdu 'ur') so you can read the manual in Urdu even when the rest of the app runs in English!
  */
@@ -65,8 +65,8 @@
           'کسٹمرز میں نام، فون/واٹس ایپ، پتہ اور مکمل ناپ محفوظ کریں — ہر نئے آرڈر میں یہ ناپ خودکار بھر جاتا ہے۔',
           'آپ کے تمام باہر کے ماہرین — ڈائنگ (Dyeing)، رفوگر (Rafoogar)، چھپائی/ٹریسنگ (Tracing / Chhapai)، پیکو/فنشنگ (Pico / Finishing)، ڈرائی کلین/اسٹیم پریس، مشین ایمبرائیڈری، لیس/ٹسلز — سب "کاریگر" ٹیب میں اپنے رول کے ساتھ محفوظ ہوتے ہیں۔',
           'کاریگروں کی لسٹ کے اوپر ڈائنامک "رول فلٹر چپس" (All, Dyeing, Rafoogar وغیرہ) نظر آتے ہیں — 1 ٹیپ میں صرف ڈائر یا صرف رفوگر تلاش کریں۔ کارڈز پر محفوظ نوٹس کی 1 لائن جھلک بھی دکھتی ہے اور سرچ بار نوٹس کے اندر سے بھی تلاش کرتی ہے۔',
-          'کاریگر/درزی کی پروفائل میں "حوالہ شدہ حصے (پائپ لائن)" کی الگ لسٹ نظر آتی ہے جس میں پتا چلتا ہے کہ کون سے کپڑے اس کے پاس باہر پڑے ہیں۔',
-          '"وینڈرز" ٹیب میں ہر دکاندار کا نام، مارکیٹ، دکان نمبر/ایڈریس، واٹس ایپ اور خاصیت محفوظ کریں۔ ایک ہی نام کے دو دکاندار الگ مارکیٹ یا الگ دکان نمبر کے ساتھ رکھے جا سکتے ہیں۔'
+          'کاریگر/درزی کی پروفائل میں "حوالہ شدہ حصے (پائپ لائن)" اور "منسلک ڈیزائنز" کی الگ لسٹ نظر آتی ہے (ٹیپ کر کے سیدھا ڈیزائن کھولیں)۔',
+          '"وینڈرز" ٹیب میں ہر دکاندار کا نام، مارکیٹ، دکان نمبر/ایڈریس، واٹس ایپ، خاصیت، منسلک ڈیزائنز اور آرڈرز + ڈیزائنز کے تمام پچھلے ریٹس محفوظ اور نظر آتے ہیں۔'
         ]
       },
       {
@@ -75,11 +75,11 @@
         summary: 'اپنے دستخط شدہ ڈیزائن ایک بار محفوظ کریں، آسان نام تجویز کروائیں، نئے رنگ بنائیں اور ہر خرچ ٹریک کریں۔',
         steps: [
           '"کھاتہ و ڈیزائن" → "ڈیزائن لائبریری" → "+ نیا" کھولیں۔',
-          'ڈیزائن کی متعدد تصاویر (8 تک)، کوڈ، نام، معیاری رنگ، تیاری کے دن، معیاری کپڑے کی تفصیل (Recipe) اور تخمینہ لاگت محفوظ کریں۔',
+          'ڈیزائن کی متعدد تصاویر (8 تک)، کوڈ، نام، معیاری رنگ، تیاری کے دن، معیاری کپڑے کی تفصیل (Recipe)، اختیاری معیاری کاریگر/درزی اور تخمینہ لاگت محفوظ کریں۔ لاگت لکھتے وقت چھوٹے "Compare" بٹن سے فوراً پچھلے ریٹ چیک کریں۔',
           'نام کے ساتھ "✨ نام تجویز" دبا کر 4 طریقوں (رنگ/فلورل، شاہی اردو 128+، کام+لباس، کلیکشن) سے صرف نئے اور غیر استعمال شدہ نام چنیں۔ کور تصویر سے رنگ خودکار پہچانا جاتا ہے، اور ملتے جلتے نام لکھنے پر فوراً الرٹ آتا ہے۔',
-          '"اضافی پروڈکشن اخراجات" میں ڈائنگ (پیور بمقابلہ عام کپڑا)، لیس/کناری، پیچ ورک، ٹریولنگ/رائیڈر، استر/ٹسلز، پیکو/رفوگر یا الگ ٹریسنگ درج کریں۔ گیلری کارڈ پر سیلنگ پرائس (گولڈ) کے نیچے لاگت (نیلا/ٹیل) چھوٹی نظر آتی ہے اور پرائیویسی موڈ میں دونوں چھپ جاتی ہیں۔',
+          '"اضافی پروڈکشن اخراجات" میں ڈائنگ (پیور بمقابلہ عام کپڑا)، لیس/کناری، پیچ ورک، ٹریولنگ/رائیڈر، استر/ٹسلز، پیکو/رفوگر یا الگ ٹریسنگ درج کریں۔ گیلری کارڈ پر بُک شدہ آرڈرز کی گنتی، سیلنگ پرائس (گولڈ) اور نیچے چھوٹی لاگت (نیلا/ٹیل) نظر آتی ہے۔',
           'ایک ہی ڈیزائن کو 2–3 رنگوں میں بنانے کے لیے کارڈ پر "+ نیا رنگ / Variant" دبائیں — کپڑا، ریٹس اور اخراجات خود کاپی ہو جاتے ہیں، نیا رنگ اور نئی تصاویر لگائیں (مثلاً DSN-03 → DSN-03B)۔',
-          'نئے آرڈر میں ڈیزائن منتخب کرنے پر تمام تفصیل، تصاویر اور اضافی اخراجات خودکار آ جاتے ہیں، جبکہ اصل ماسٹر ڈیزائن محفوظ رہتا ہے۔ نام بدلنے پر "منسلک آرڈرز پر بھی نام اپڈیٹ کریں" آن رکھیں۔'
+          'نئے آرڈر میں ڈیزائن منتخب کرنے پر تمام تفصیل، تصاویر، معیاری کاریگر/درزی اور اضافی اخراجات خودکار آ جاتے ہیں۔ کسی پرانے آرڈر کو ڈیزائن بنانے کے لیے آرڈر ڈیٹیل میں "+ ڈیزائن لائبریری میں محفوظ کریں" دبائیں۔'
         ]
       },
       {
@@ -171,13 +171,13 @@
       },
       {
         id: 'compare',
-        title: '11. کمپیریزن اور ریٹ بُک سسٹم (کپڑا + گرام، کاریگر، درزی)',
-        summary: 'کون سی مارکیٹ سے کس گرام کا کپڑا سستا ملا اور کون سا کاریگر وقت پر کام کرتا ہے۔',
+        title: '11. کمپیریزن اور ریٹ بُک (4 ٹیبز: کپڑا، کاریگر، درزی، ڈائنگ/اضافی)',
+        summary: 'آرڈرز، ڈیزائنز اور دستی کوٹس سب ایک جگہ — سورس فلٹر اور 1-ٹَیپ جمپ کے ساتھ۔',
         steps: [
           '"کھاتہ و ڈیزائن" → "کمپیریزن / ریٹس" کھولیں (یا مینیو ڈراؤر سے سیدھا جائیں)۔',
-          'تین الگ ٹیبز ہیں: کپڑا و مارکیٹ ریٹس (کپڑا + گرام کے مطابق الگ گروپ)، کاریگر کمپیریزن (اوسط ریٹ، رینج، وقت پر/لیٹ ریکارڈ)، اور درزی کمپیریزن۔',
-          'آرڈرز کا ڈیٹا خودکار آ جاتا ہے۔ نیا بازار ریٹ درج کرنے کے لیے "+ ریٹ کوٹ شامل کریں" دبائیں۔',
-          'سب سے سستے ریٹ یا اوسط پر خودکار سبز بیج آتا ہے۔ آرڈر فارم کے اندر موجود چھوٹے "موازنہ" بٹن سے فارم بند کیے بغیر فوراً ریٹ چیک کریں۔'
+          'اب 4 ٹیبز ہیں: کپڑا و مارکیٹ ریٹس (کپڑا + گرام + گز)، کاریگر کمپیریزن، درزی کمپیریزن، اور نیا "ڈائنگ / اضافی" ٹیب (پیور/عام ڈائنگ، لیس، پیچ، رائیڈر)۔',
+          'آرڈرز (CRN-XX)، ڈیزائن لائبریری (DSN-XX — الگ نیلا بیج) اور پائپ لائن کے ریٹس خودکار آ جاتے ہیں۔ اوپر "سب / صرف آرڈرز / صرف ڈیزائنز" فلٹر سے کسی ایک کو الگ کر کے دیکھیں۔',
+          'کسی بھی آرڈر یا ڈیزائن لائن پر ٹیپ کر کے سیدھا وہی آرڈر یا ڈیزائن کھولیں۔ نیا بازار ریٹ درج کرنے کے لیے "+ ریٹ کوٹ شامل کریں" دبائیں۔'
         ]
       },
       {
@@ -216,8 +216,8 @@
           'Customers store name, WhatsApp phone, address, and full measurements that auto-fill into every new order.',
           'All outsourced specialists — Dyeing, Rafoogar, Tracing / Chhapai, Pico / Finishing, Dry Clean / Steam Press, Machine Embroidery, Lace / Tassels — live inside Karigars with their specific role.',
           'Dynamic Role Filter Chips (All, Dyeing, Rafoogar, etc.) appear above the Karigars list for 1-tap lookup. Worker cards show a 1-line preview of saved notes, and search also matches inside notes.',
-          'Karigar and Tailor detail modals include an "Assigned Pieces (Pipeline)" section listing every garment piece currently out with or received from them.',
-          'Vendors store shopkeeper name, market, shop #/address, WhatsApp, and specialty. Same shop name in a different market or shop # is cleanly allowed.'
+          'Karigar and Tailor detail modals show "Assigned Pieces (Pipeline)" and "Linked Designs" (tap any design to open it directly).',
+          'Vendors store shopkeeper name, market, shop #/address, WhatsApp, specialty, Linked Designs, and combined Order + Design rate history.'
         ]
       },
       {
@@ -226,11 +226,11 @@
         summary: 'Save master designs once with unique name suggestions, color variants, and full production costs.',
         steps: [
           'Open Khata & Designs → Design Library and tap "+ New".',
-          'Save up to 8 photos, code, name, default color, lead days, standard fabric recipe, and estimated costs.',
+          'Save up to 8 photos, code, name, default color, lead days, standard fabric recipe, optional Default Karigar/Tailor, and estimated costs (use inline Compare buttons beside cost fields).',
           'Tap "✨ Suggest Name" next to Design Name to browse 4 unique styles (Color / Floral, 128+ Couture Urdu names, Craft + Outfit formula, Collection tags). Cover Photo shade is auto-detected offline, and fuzzy similarity alerts warn before saving near-duplicates.',
-          'Use "Extra Production Costs" to record Dyeing (Pure vs Regular), Lace / Edging, Patchwork, Travel / Rider, Lining / Tassels, Pico / Rafoogar, or separate Tracing. Gallery cards show Selling Price (Gold) and smaller Cost Price (Sky-Teal) underneath — both hide in Privacy Mode.',
-          'Tap "+ Color Variant" on any card to clone garment, fabric, rates & extra costs into a new shade (e.g. DSN-03 → DSN-03B) with fresh photos and color.',
-          'Selecting a design in a new order clones its recipe and extra costs safely without altering the original blueprint. Keep "Also update design name on linked orders" checked when renaming.'
+          'Use "Extra Production Costs" to record Dyeing (Pure vs Regular), Lace / Edging, Patchwork, Travel / Rider, Lining / Tassels, Pico / Rafoogar, or separate Tracing. Gallery cards show booked Order counts, Selling Price (Gold), and smaller Cost Price (Sky-Teal).',
+          'Tap "+ Color Variant" on any card to clone garment, fabric, workers, rates & extra costs into a new shade (e.g. DSN-03 → DSN-03B) with fresh photos and color.',
+          'Selecting a design in a new order auto-fills recipe, default Karigar/Tailor, and extra costs. Inside Order Detail, tap "+ Save to Design Library" to promote a custom order into a reusable design.'
         ]
       },
       {
@@ -322,13 +322,13 @@
       },
       {
         id: 'compare',
-        title: '11. Dedicated Comparison & Rate Book (Fabric+Grams, Karigars, Tailors)',
-        summary: 'Compare market rates fairly per fabric grade and see artisan turnaround history.',
+        title: '11. Comparison & Rate Book (4 Tabs: Fabric, Karigars, Tailors, Dyeing/Extras)',
+        summary: 'Combined Orders, Designs, Pipeline & Quotes with All/Orders/Designs filtering and 1-tap jump.',
         steps: [
           'Open Khata & Designs → Compare / Rates (or jump directly from the Hamburger Drawer).',
-          '3 tabs: Fabric & Markets (grouped by fabric + variety/grams), Karigars (avg rate, range, orders, on-time/late), and Tailors.',
-          'Order history populates automatically; tap "+ Add Quote" to save market quotes without creating an order.',
-          'Lowest rate / average gets a green highlight badge. Use inline "Compare" buttons inside the Order Form while pricing.'
+          '4 tabs: Fabric & Markets (grouped by fabric + variety/grams with yardage), Karigars, Tailors, and Dyeing / Extras (pure vs regular dyeing, lace, patch, rider).',
+          'Orders (CRN-XX), Design Library (teal DSN-XX badges), and Pipeline costs all flow in automatically. Use "All / Orders Only / Designs Only" to filter.',
+          'Tap any Order or Design row to open it straight away. Tap "+ Add Quote" to record market quotes without creating an order.'
         ]
       },
       {

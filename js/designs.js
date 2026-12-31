@@ -1,8 +1,9 @@
 /**
- * Carnation By Hina — Design Library Module (v1.9.0)
+ * Carnation By Hina — Design Library Module (v2.0.0)
  * Stores signature designs with multi-photo support, Smart Name Suggester,
  * Photo Color Detection, Fuzzy Duplicate Guard, Color Variants, Complete Production Costing,
- * and Selling + Cost price display on gallery cards.
+ * Default Karigar/Tailor assignment, inline Compare buttons, Booked Orders count,
+ * Order-to-Design cloning (`fromOrder`), and Selling + Cost price display on gallery cards.
  */
 (function () {
   const DB = window.CarnationDB;
@@ -15,6 +16,16 @@
       <circle cx="9" cy="9" r="2"></circle>
       <path d="m21 15-4.5-4.5L5 21"></path>
     </svg>`;
+
+  function buildPersonOptions(list, selectedId, placeholder, labelFn) {
+    let html = `<option value="">${App.escapeHtml(placeholder)}</option>`;
+    (list || []).forEach((item) => {
+      if (!item || !item.id) return;
+      const sel = item.id === selectedId ? 'selected' : '';
+      html += `<option value="${App.escapeHtml(item.id)}" ${sel}>${App.escapeHtml(labelFn(item))}</option>`;
+    });
+    return html;
+  }
 
   async function nextDesignCode(designsArg) {
     const designs = Array.isArray(designsArg) ? designsArg : await DB.getAll('designs');
@@ -44,13 +55,38 @@
     const Photos = window.CarnationPhotos;
     const isEdit = Boolean(existing && existing.id);
     const variantOf = !isEdit && opts && opts.variantOf ? opts.variantOf : null;
-    const d = isEdit ? existing : (variantOf || {});
+    const fromOrder = !isEdit && !variantOf && opts && opts.fromOrder ? opts.fromOrder : null;
     const excludeId = isEdit ? existing.id : null;
 
-    const [allDesigns, allOrders] = await Promise.all([
+    const [allDesigns, allOrders, artisans, tailors] = await Promise.all([
       DB.getAll('designs'),
-      isEdit ? DB.getAll('orders') : Promise.resolve([])
+      DB.getAll('orders'),
+      DB.getAll('artisans'),
+      DB.getAll('tailors')
     ]);
+
+    const d = isEdit
+      ? existing
+      : (variantOf || (fromOrder
+          ? {
+              name: fromOrder.designName || '',
+              garmentType: fromOrder.garmentType || '',
+              defaultColor: fromOrder.color || '',
+              fabricNotes: fromOrder.fabricNotes || '',
+              fabricVariety: fromOrder.fabricVariety || '',
+              fabricItems: fromOrder.fabricItems || [],
+              extraCostItems: fromOrder.extraCostItems || [],
+              estFabricCost: fromOrder.fabricCost || 0,
+              estKarigarRate: fromOrder.karigarRate || 0,
+              estTailorRate: fromOrder.tailorRate || 0,
+              defaultKarigarId: fromOrder.karigarId || '',
+              defaultTailorId: fromOrder.tailorId || '',
+              estPrice: fromOrder.totalAmount || 0,
+              notes: fromOrder.notes || '',
+              photos: Photos ? Photos.getList(fromOrder) : (fromOrder.photo ? [fromOrder.photo] : [])
+            }
+          : {}));
+
     const preloadedDesigns = allDesigns.filter((x) => x && x.id !== excludeId);
     const linkedOrders = isEdit ? allOrders.filter((o) => o && o.designId === existing.id) : [];
 
@@ -68,11 +104,10 @@
       ? (d.name || '')
       : (variantOf && Studio
           ? Studio.buildVariantName(variantOf.name, '')
-          : '');
+          : (fromOrder ? (fromOrder.designName || '') : ''));
 
-    const initialColor = isEdit ? (d.defaultColor || '') : '';
-    // Variants always start with fresh empty photos for the new color
-    const initialPhotos = isEdit
+    const initialColor = isEdit ? (d.defaultColor || '') : (fromOrder ? (fromOrder.color || '') : '');
+    const initialPhotos = (isEdit || fromOrder)
       ? (Photos ? Photos.getList(d) : (d.photo ? [d.photo] : []))
       : [];
 
@@ -84,11 +119,18 @@
       ? (Studio ? Studio.cloneExtraCostItems(d.extraCostItems) : [...d.extraCostItems])
       : [];
 
+    const initialDefaultKarigarId = d.defaultKarigarId || '';
+    const initialDefaultTailorId = d.defaultTailorId || '';
+
     const variantBannerHtml = (variantOf || parentDesignCode)
       ? `<div class="variant-banner">
           <span>${App.escapeHtml(I18N.t('variantBannerPrefix'))}: <strong>${App.escapeHtml(parentDesignCode || 'DSN')}${parentRecord && parentRecord.name ? ` — ${App.escapeHtml(parentRecord.name)}` : ''}</strong></span>
         </div>`
-      : '';
+      : (fromOrder
+          ? `<div class="variant-banner">
+              <span>${App.escapeHtml(I18N.t('fromOrderBannerPrefix'))}: <strong>${App.escapeHtml(fromOrder.orderCode || '')}${fromOrder.designName ? ` — ${App.escapeHtml(fromOrder.designName)}` : ''}</strong></span>
+            </div>`
+          : '');
 
     const html = `
       <form id="design-form" class="form-stack">
@@ -242,17 +284,42 @@
             : ''
         }
 
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="form-label" for="df-default-karigar">${App.escapeHtml(I18N.t('designDefaultKarigarLabel'))}</label>
+            <select id="df-default-karigar" name="defaultKarigarId" class="form-select">
+              ${buildPersonOptions(artisans, initialDefaultKarigarId, I18N.t('selectKarigar'), (k) => `${k.name}${k.specialty ? ' (' + k.specialty + ')' : ''}`)}
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="df-default-tailor">${App.escapeHtml(I18N.t('designDefaultTailorLabel'))}</label>
+            <select id="df-default-tailor" name="defaultTailorId" class="form-select">
+              ${buildPersonOptions(tailors, initialDefaultTailorId, I18N.t('selectTailor'), (t) => `${t.name}${t.specialty ? ' (' + t.specialty + ')' : ''}`)}
+            </select>
+          </div>
+        </div>
+        <div id="df-worker-reminder" class="worker-reminder-box hidden"></div>
+
         <div class="form-grid-3">
           <div class="form-field">
-            <label class="form-label" for="df-fabric-cost">${I18N.t('designEstFabricLabel')}</label>
+            <div class="label-with-action">
+              <label class="form-label" for="df-fabric-cost">${I18N.t('designEstFabricLabel')}</label>
+              <button type="button" id="df-compare-fabric" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+            </div>
             <input id="df-fabric-cost" name="estFabricCost" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estFabricCost) > 0 ? d.estFabricCost : ''}">
           </div>
           <div class="form-field">
-            <label class="form-label" for="df-karigar-rate">${I18N.t('designEstKarigarLabel')}</label>
+            <div class="label-with-action">
+              <label class="form-label" for="df-karigar-rate">${I18N.t('designEstKarigarLabel')}</label>
+              <button type="button" id="df-compare-karigar" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+            </div>
             <input id="df-karigar-rate" name="estKarigarRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estKarigarRate) > 0 ? d.estKarigarRate : ''}">
           </div>
           <div class="form-field">
-            <label class="form-label" for="df-tailor-rate">${I18N.t('designEstTailorLabel')}</label>
+            <div class="label-with-action">
+              <label class="form-label" for="df-tailor-rate">${I18N.t('designEstTailorLabel')}</label>
+              <button type="button" id="df-compare-tailor" class="inline-compare-btn">${I18N.t('compareInlineBtn')}</button>
+            </div>
             <input id="df-tailor-rate" name="estTailorRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estTailorRate) > 0 ? d.estTailorRate : ''}">
           </div>
         </div>
@@ -317,7 +384,7 @@
         </div>
       </form>`;
 
-    const titleKey = variantOf ? 'addVariantTitle' : (isEdit ? 'editDesignTitle' : 'addDesignTitle');
+    const titleKey = variantOf ? 'addVariantTitle' : (fromOrder ? 'saveOrderAsDesignBtn' : (isEdit ? 'editDesignTitle' : 'addDesignTitle'));
 
     App.openModal(I18N.t(titleKey), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
@@ -332,6 +399,44 @@
       const garmentEl = body.querySelector('#df-garment');
       const craftEl = body.querySelector('#df-craft');
       const fabricEl = body.querySelector('#df-fabric');
+      const defKarEl = body.querySelector('#df-default-karigar');
+      const defTalEl = body.querySelector('#df-default-tailor');
+      const workerReminderEl = body.querySelector('#df-worker-reminder');
+
+      const updateWorkerReminder = () => {
+        if (!workerReminderEl || !window.CarnationPeople || typeof window.CarnationPeople.renderWorkerReminderHtml !== 'function') return;
+        const k = artisans.find((x) => x && x.id === defKarEl?.value);
+        const tl = tailors.find((x) => x && x.id === defTalEl?.value);
+        const parts = [];
+        if (k) {
+          const h = window.CarnationPeople.renderWorkerReminderHtml(k);
+          if (h) parts.push(`<div>${h}</div>`);
+        }
+        if (tl) {
+          const h = window.CarnationPeople.renderWorkerReminderHtml(tl);
+          if (h) parts.push(`<div>${h}</div>`);
+        }
+        if (parts.length) {
+          workerReminderEl.innerHTML = parts.join('<hr style="border:none;border-top:1px dashed var(--border);margin:6px 0;">');
+          workerReminderEl.classList.remove('hidden');
+        } else {
+          workerReminderEl.innerHTML = '';
+          workerReminderEl.classList.add('hidden');
+        }
+      };
+      defKarEl?.addEventListener('change', updateWorkerReminder);
+      defTalEl?.addEventListener('change', updateWorkerReminder);
+      updateWorkerReminder();
+
+      body.querySelector('#df-compare-fabric')?.addEventListener('click', () => {
+        if (window.CarnationCompare) window.CarnationCompare.openQuickCompare('fabric', fabricEl?.value || '');
+      });
+      body.querySelector('#df-compare-karigar')?.addEventListener('click', () => {
+        if (window.CarnationCompare) window.CarnationCompare.openQuickCompare('karigar', craftEl?.value || '');
+      });
+      body.querySelector('#df-compare-tailor')?.addEventListener('click', () => {
+        if (window.CarnationCompare) window.CarnationCompare.openQuickCompare('tailor', garmentEl?.value || '');
+      });
 
       let detectedPhotoShade = null;
       let userEditedVariantName = false;
@@ -344,7 +449,7 @@
         if (!val || val.length < 2) {
           nameHintEl.textContent = '';
           nameHintEl.classList.add('hidden');
-          nameHintEl.classList.remove('is-similar');
+          nameHintEl.classList.remove('exact', 'is-similar');
           return;
         }
         if (Studio) {
@@ -352,7 +457,7 @@
           if (!matches.length) {
             nameHintEl.textContent = '';
             nameHintEl.classList.add('hidden');
-            nameHintEl.classList.remove('is-similar');
+            nameHintEl.classList.remove('exact', 'is-similar');
             return;
           }
           const exact = matches.some((m) => m.kind === 'exact');
@@ -548,9 +653,7 @@
       if (Studio) {
         extraCtrl = Studio.mountExtraCostsEditor(body, {
           prefix: 'df_ext',
-          onChange: () => {
-            syncEstCostSum();
-          }
+          onChange: () => syncEstCostSum()
         });
       }
       updateProfitPreview();
@@ -604,9 +707,8 @@
           })
         : null;
 
-      if (initialPhotos[0]) {
-        runColorDetect(initialPhotos[0]);
-      }
+      if (initialPhotos[0]) runColorDetect(initialPhotos[0]);
+      if (fromOrder && initialName) updateNameHint();
 
       body.querySelector('#df-cancel').addEventListener('click', App.closeModal);
       body.querySelector('#design-form').addEventListener('submit', async (e) => {
@@ -651,6 +753,8 @@
             craft: form.querySelector('[name="craft"]').value.trim(),
             defaultColor: form.querySelector('[name="defaultColor"]')?.value.trim() || '',
             estDays: Number(form.querySelector('[name="estDays"]')?.value) || 0,
+            defaultKarigarId: form.querySelector('[name="defaultKarigarId"]')?.value || '',
+            defaultTailorId: form.querySelector('[name="defaultTailorId"]')?.value || '',
             fabricItems: fabricCtrl ? fabricCtrl.getItems() : [],
             extraCostItems,
             estExtraCosts,
@@ -670,6 +774,18 @@
           await DB.put('designs', record);
           if (window.CarnationNotes && record.notes) {
             await window.CarnationNotes.autoLearn('order', record.notes);
+          }
+
+          // Link originating order back to the newly created design
+          if (fromOrder && !fromOrder.designId) {
+            const ordToUpdate = {
+              ...fromOrder,
+              designId: record.id,
+              designName: record.name,
+              customDesignName: false,
+              updatedAt: new Date().toISOString()
+            };
+            await DB.put('orders', ordToUpdate);
           }
 
           if (isEdit && linkedOrders.length > 0 && form.querySelector('[name="syncLinkedOrders"]')?.checked) {
@@ -702,13 +818,28 @@
     });
   }
 
+  async function openDesignById(id) {
+    if (!id) return;
+    const record = await DB.get('designs', id);
+    if (record) openDesignForm(record);
+  }
+
   async function render() {
     const grid = document.getElementById('designs-grid');
     if (!grid) return;
 
-    const designs = await DB.getAll('designs');
+    const [designs, orders] = await Promise.all([
+      DB.getAll('designs'),
+      DB.getAll('orders')
+    ]);
     const badge = document.getElementById('count-designs');
     if (badge) badge.textContent = String(designs.length);
+
+    const orderCountMap = new Map();
+    (orders || []).forEach((o) => {
+      if (!o || !o.designId || o.status === 'cancelled') return;
+      orderCountMap.set(o.designId, (orderCountMap.get(o.designId) || 0) + 1);
+    });
 
     const query = (document.getElementById('designs-search')?.value || '').trim().toLowerCase();
     const filtered = designs
@@ -731,8 +862,10 @@
           window.CarnationFabric && Array.isArray(d.fabricItems) && d.fabricItems.length
             ? window.CarnationFabric.calcTotals(d.fabricItems).totalYards
             : 0;
+        const bookedCount = orderCountMap.get(d.id) || 0;
         const chips = [];
         if (d.parentDesignCode) chips.push(`<span class="meta-tag variant-tag">${App.escapeHtml(I18N.t('variantChipLabel'))} • ${App.escapeHtml(d.parentDesignCode)}</span>`);
+        if (bookedCount > 0) chips.push(`<span class="meta-tag design-orders-chip">${bookedCount} ${App.escapeHtml(I18N.t('designOrdersBadge'))}</span>`);
         if (d.defaultColor) chips.push(`<span class="meta-tag">${App.escapeHtml(d.defaultColor)}</span>`);
         if (d.fabricVariety) chips.push(`<span class="meta-tag gold">${App.escapeHtml(d.fabricVariety)}</span>`);
         if (fabYards > 0) chips.push(`<span class="meta-tag">${window.CarnationFabric.formatQty(fabYards)} ${I18N.t('fabricUnitYds')}</span>`);
@@ -842,6 +975,7 @@
   window.CarnationDesigns = {
     render,
     openDesignForm,
+    openDesignById,
     syncLinkedOrders,
     getDesignTotalCost
   };
