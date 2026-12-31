@@ -130,6 +130,15 @@
       o.tailorRate !== undefined
         ? o.tailorRate
         : (!isEdit && selectedDesign && Number(selectedDesign.estTailorRate) > 0 ? selectedDesign.estTailorRate : '');
+    const initialExtraCostItems =
+      Array.isArray(o.extraCostItems) && o.extraCostItems.length > 0
+        ? (window.CarnationDesignStudio ? window.CarnationDesignStudio.cloneExtraCostItems(o.extraCostItems) : [...o.extraCostItems])
+        : !isEdit && selectedDesign && Array.isArray(selectedDesign.extraCostItems) && selectedDesign.extraCostItems.length > 0
+          ? (window.CarnationDesignStudio ? window.CarnationDesignStudio.cloneExtraCostItems(selectedDesign.extraCostItems) : [...selectedDesign.extraCostItems])
+          : [];
+    const existingPipelineCost = window.CarnationPipeline
+      ? window.CarnationPipeline.summarizeOrder(o).extraCost
+      : (Array.isArray(o.pipeline) ? o.pipeline.reduce((s, it) => s + (it ? (Number(it.cost) || 0) : 0), 0) : 0);
     const initialTotal = o.totalAmount !== undefined ? o.totalAmount : (selectedDesign ? selectedDesign.estPrice || '' : '');
     const initialAdvance = o.advanceAmount !== undefined ? o.advanceAmount : '';
     const initialNotes = o.notes !== undefined ? o.notes : (!isEdit && selectedDesign ? selectedDesign.notes || '' : '');
@@ -411,6 +420,20 @@
           </div>
         </div>
 
+        ${
+          window.CarnationDesignStudio
+            ? `<details class="collapsible-section" id="of-extra-details" ${initialExtraCostItems.length > 0 ? 'open' : ''}>
+                <summary>
+                  <span>${I18N.t('extraCostsTitle')}</span>
+                  <span class="summary-right-group">${window.CarnationDesignStudio.renderExtraCostsSummaryBadge('of_ext', initialExtraCostItems)}<span>▾</span></span>
+                </summary>
+                <div class="collapsible-content">
+                  ${window.CarnationDesignStudio.renderExtraCostsHtml('of_ext', initialExtraCostItems, { isOrder: true })}
+                </div>
+              </details>`
+            : ''
+        }
+
         <details class="collapsible-section" ${!isEdit && Object.keys(initialMeasurements).length > 0 ? 'open' : ''}>
           <summary>
             <span>${I18N.t('orderMeasurementsTitle')}</span>
@@ -481,11 +504,14 @@
           })
         : null;
 
+      let extraCostCtrl = null;
+
       const updateBalance = () => {
         const fabricCost = Number(fabricCostInput.value) || 0;
         const karRate = Number(karigarRateInput.value) || 0;
         const talRate = Number(tailorRateInput.value) || 0;
-        const totalCost = fabricCost + karRate + talRate;
+        const extraCost = extraCostCtrl ? extraCostCtrl.getTotal() : initialExtraCostItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        const totalCost = fabricCost + karRate + talRate + extraCost + existingPipelineCost;
         const total = Number(totalInput.value) || 0;
         const adv = Number(advanceInput.value) || 0;
         const balance = Math.max(0, total - adv);
@@ -497,6 +523,14 @@
         profitWrap.classList.toggle('profit', total > 0 && profit >= 0);
         profitWrap.classList.toggle('loss', profit < 0);
       };
+
+      if (window.CarnationDesignStudio) {
+        extraCostCtrl = window.CarnationDesignStudio.mountExtraCostsEditor(body, {
+          prefix: 'of_ext',
+          onChange: () => updateBalance()
+        });
+      }
+
       updateBalance();
       [fabricCostInput, karigarRateInput, tailorRateInput, totalInput, advanceInput].forEach((inp) => {
         inp.addEventListener('input', updateBalance);
@@ -588,6 +622,8 @@
         fabricVariety: form.querySelector('[name="fabricVariety"]')?.value || '',
         vendor: form.querySelector('[name="vendor"]').value,
         fabricItems: fabricCtrl ? fabricCtrl.getItems() : [],
+        extraCostItems: extraCostCtrl ? extraCostCtrl.getItems() : [],
+        otherCosts: extraCostCtrl ? extraCostCtrl.getTotal() : 0,
         fabricCost: form.querySelector('[name="fabricCost"]').value,
         fabricPaid: form.querySelector('[name="fabricPaid"]')?.value || '',
         karigarId: form.querySelector('[name="karigarId"]').value,
@@ -685,6 +721,11 @@
         }
         if (Number(d.estTailorRate) > 0 && !tailorRateInput.value) {
           tailorRateInput.value = d.estTailorRate;
+        }
+        if (extraCostCtrl && extraCostCtrl.getItems().length === 0 && Array.isArray(d.extraCostItems) && d.extraCostItems.length > 0) {
+          extraCostCtrl.setItems(d.extraCostItems);
+          const extDet = body.querySelector('#of-extra-details');
+          if (extDet) extDet.open = true;
         }
         if (d.estPrice && !form.querySelector('[name="totalAmount"]').value) {
           form.querySelector('[name="totalAmount"]').value = d.estPrice;
@@ -837,6 +878,8 @@
             vendor: vendorVal,
             vendorId: matchedVendor ? matchedVendor.id : '',
             fabricItems,
+            extraCostItems: extraCostCtrl ? extraCostCtrl.getItems() : [],
+            otherCosts: extraCostCtrl ? extraCostCtrl.getTotal() : 0,
             fabricCost: Number(form.querySelector('[name="fabricCost"]').value) || 0,
             fabricPaid: Number(form.querySelector('[name="fabricPaid"]')?.value) || 0,
             karigarId: form.querySelector('[name="karigarId"]').value,
@@ -962,7 +1005,15 @@
       .filter((t) => t && t.partyType === 'pipeline')
       .reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const pipelineDue = Math.max(0, pipelineCost - pipelinePaid);
-    const totalCost = fabricCost + karigarRate + tailorRate + pipelineCost;
+    const otherCosts = window.CarnationDesignStudio
+      ? window.CarnationDesignStudio.getExtraCostsTotal(order)
+      : (Array.isArray(order.extraCostItems)
+          ? order.extraCostItems.reduce((s, it) => s + (it ? Math.max(0, Number(it.amount) || 0) : 0), 0)
+          : (Number(order.otherCosts) || 0));
+    const extraCostsBreakdown = window.CarnationDesignStudio && Array.isArray(order.extraCostItems)
+      ? window.CarnationDesignStudio.formatExtraCostsSummary(order.extraCostItems)
+      : '';
+    const totalCost = fabricCost + karigarRate + tailorRate + pipelineCost + otherCosts;
     const profit = total - totalCost;
     const balance = order.status === 'cancelled' ? 0 : Math.max(0, total - advance);
     const waNum = customer ? App.formatWaPhone(customer.phone) : '';
@@ -1115,6 +1166,17 @@
               ? `<div class="finance-out-row party-pipeline">
                   <span>${I18N.t('partyPipeline')}</span>
                   <strong class="money-value">${App.formatMoney(pipelineCost)} • ${I18N.t('paidShort')}: ${App.formatMoney(pipelinePaid)} • ${I18N.t('dueShort')}: ${App.formatMoney(pipelineDue)}</strong>
+                </div>`
+              : ''
+          }
+          ${
+            otherCosts > 0
+              ? `<div class="finance-out-row party-extra">
+                  <div style="display:flex; width:100%; justify-content:space-between; gap:8px; align-items:center;">
+                    <span>${I18N.t('extraCostsRowLabel')}</span>
+                    <strong class="money-value">${App.formatMoney(otherCosts)}</strong>
+                  </div>
+                  ${extraCostsBreakdown ? `<span class="extra-cost-breakdown-sub">${App.escapeHtml(extraCostsBreakdown)}</span>` : ''}
                 </div>`
               : ''
           }

@@ -4,6 +4,25 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.9.0] — 2026-12-31 (Smart Design Naming, Color Variants, Complete Production Costing & Card Cost Price)
+### Added & Improved
+- **Smart Design Studio Helper (`js/design-studio.js`):**
+  - **4-Style Name Suggester (`✨ Suggest Name`):** Zero-duplicate suggestions across *Color / Floral*, *128+ Couture Urdu names*, *Craft + Outfit formula*, and *Collection/Season tags* with `↻ More` rotation.
+  - **Offline Cover Photo Shade Detection:** Samples the Cover photo on an offscreen `32×32` `<canvas>` to detect the dominant boutique shade (1-tap apply to Default Color & refresh suggestions).
+  - **Live Fuzzy Similar-Design Guard:** Warns in amber for near-matches (token overlap or Levenshtein ≥ 0.72, e.g., `Green Bloom` vs `Green Blooms` / `Green Blossom`) and red for exact duplicates.
+  - **Collision-Free Codes & Family Variants:** Scans max `DSN-XX` suffix + 1; `nextVariantCode` generates `DSN-03B`, `DSN-03C`, etc.
+- **Color Variants (`js/designs.js`):**
+  - Added **`+ Color Variant`** button on every Design Gallery card to clone garment, craft, fabric recipe, rates, extra costs & notes with fresh empty photos, fresh color picker, auto-updated `Base — Color` title, and `Variant • DSN-XX` badge.
+- **Complete Production Costing Breakdown (`js/design-studio.js`, `js/designs.js`, `js/orders.js`, `js/khata.js`):**
+  - Itemized collapsible **Extra Production Costs** editor with 10 real-world categories (`Dyeing — Pure Fabric`, `Dyeing — Regular`, `Lace / Edging`, `Patchwork / Border`, `Travel / Rider`, `Lining / Can-Can / Tassels`, `Tracing / Chhapai (separate)`, `Pico / Rafoogar / Steam`, `Packing / Box / Potli`, `Other Cost`) + quick-add chips and atelier hints (tracing usually in Adda; pipeline double-count reminder on Orders).
+  - Propagates from Design → Order → Order Detail (distinct `.party-extra` breakdown row) → Khata Cashbox & Monthly Summary (`extraCost`), while strictly **never leaking** onto Customer/Karigar/Tailor slips.
+- **Design Gallery Card Cost Price & Profit Preview (`js/designs.js`, `css/style.css`):**
+  - Displays small Sky-Teal **`Cost: Rs X`** right below bold gold Selling Price (`.money-value` so Privacy Mode hides both).
+  - Added live **Total Cost / Est. Profit / Margin %** preview bar inside Design Form.
+- Updated `js/guide.js` & `USER_GUIDE.md` Chapters 3 & 4, bumped `sw.js` to `carnation-v1.9.0` (24 assets), and maintained 100% `ur`/`en` i18n parity.
+
+---
+
 ## [v1.8.0] — 2026-12-31 (Pipeline Khata Sync, Canvas Image Slips, Ready WA Reminder, Monthly Summary & Hold/Cancelled)
 ### Added & Improved
 - **Pipeline Costs → Order Profit & 1-Tap Khata Sync (`js/pipeline.js`, `js/khata.js`, `js/orders.js`):**

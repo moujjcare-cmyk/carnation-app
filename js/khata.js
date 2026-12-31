@@ -89,6 +89,17 @@
     return map[type] || map.expense;
   }
 
+  function getOrderExtraCost(order) {
+    if (!order) return 0;
+    if (window.CarnationDesignStudio && typeof window.CarnationDesignStudio.getExtraCostsTotal === 'function') {
+      return window.CarnationDesignStudio.getExtraCostsTotal(order);
+    }
+    if (Array.isArray(order.extraCostItems)) {
+      return order.extraCostItems.reduce((sum, it) => sum + (it ? Math.max(0, Number(it.amount) || 0) : 0), 0);
+    }
+    return Math.max(0, Number(order.otherCosts ?? order.estExtraCosts) || 0);
+  }
+
   function computeCashboxSummary(wcMeta, orders, ledger) {
     const openingCash = Number(wcMeta && wcMeta.openingCash) || 0;
     let totalIn = 0;
@@ -119,12 +130,13 @@
       const talRate = Number(o.tailorRate) || 0;
       const talAdv = Number(o.tailorAdvance) || 0;
       const pipeCost = getOrderPipelineCost(o);
+      const extraCost = getOrderExtraCost(o);
 
       customerReceivable += Math.max(0, total - adv);
       fabricPayable += Math.max(0, fabCost - fabPaid);
       karigarPayable += Math.max(0, karRate - karAdv);
       tailorPayable += Math.max(0, talRate - talAdv);
-      netProfit += total - (fabCost + karRate + talRate + pipeCost);
+      netProfit += total - (fabCost + karRate + talRate + pipeCost + extraCost);
     });
 
     return {
@@ -150,6 +162,7 @@
     let karigarCost = 0;
     let tailorCost = 0;
     let pipelineCost = 0;
+    let extraCost = 0;
 
     (orders || []).forEach((o) => {
       if (!o) return;
@@ -167,6 +180,7 @@
         karigarCost += Number(o.karigarRate) || 0;
         tailorCost += Number(o.tailorRate) || 0;
         pipelineCost += getOrderPipelineCost(o);
+        extraCost += getOrderExtraCost(o);
       }
 
       if (o.status === 'delivered') {
@@ -186,7 +200,7 @@
       }
     });
 
-    const totalOrderCosts = fabricCost + karigarCost + tailorCost + pipelineCost;
+    const totalOrderCosts = fabricCost + karigarCost + tailorCost + pipelineCost + extraCost;
     const estNetProfit = totalSales - totalOrderCosts;
 
     let cashCollected = 0;
@@ -217,6 +231,7 @@
       karigarCost,
       tailorCost,
       pipelineCost,
+      extraCost,
       totalOrderCosts,
       generalExpense,
       estNetProfit,
@@ -840,6 +855,7 @@
       `${I18N.t('partyTailor')}: ${money(ms.tailorCost)}`
     ];
     if (ms.pipelineCost > 0) breakdownParts.push(`${I18N.t('partyPipeline')}: ${money(ms.pipelineCost)}`);
+    if (ms.extraCost > 0) breakdownParts.push(`${I18N.t('extraCostsRowLabel')}: ${money(ms.extraCost)}`);
     if (ms.generalExpense > 0) breakdownParts.push(`${I18N.t('partyExpense')}: ${money(ms.generalExpense)}`);
 
     const txHtml = filtered.length
@@ -1067,6 +1083,7 @@
     stageLabel,
     partyMeta,
     getOrderPipelineCost,
+    getOrderExtraCost,
     logPipelineCostToKhata,
     computeCashboxSummary,
     computeMonthlySummary,

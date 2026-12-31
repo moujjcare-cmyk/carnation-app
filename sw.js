@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnation-v1.8.0';
+const CACHE_NAME = 'carnation-v1.9.0';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './js/masterdata.js',
   './js/notes.js',
   './js/fabric.js',
+  './js/design-studio.js',
   './js/khata.js',
   './js/compare.js',
   './js/guide.js',

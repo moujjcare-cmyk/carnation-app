@@ -1,5 +1,5 @@
 /**
- * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v1.8.0)
+ * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v1.9.0)
  * Has its OWN independent Urdu / English language toggle (saved in localStorage['carnation_guide_lang'],
  * defaulting to Urdu 'ur') so you can read the manual in Urdu even when the rest of the app runs in English!
  */
@@ -71,22 +71,24 @@
       },
       {
         id: 'designs',
-        title: '3. ڈیزائن لائبریری بلیو پرنٹ اور آٹو سنک',
-        summary: 'اپنے دستخط شدہ ڈیزائن ایک بار محفوظ کریں اور بار بار نئے آرڈر میں استعمال کریں۔',
+        title: '3. ڈیزائن لائبریری بلیو پرنٹ، اسمارٹ نام، رنگ ویرینٹس اور مکمل لاگت',
+        summary: 'اپنے دستخط شدہ ڈیزائن ایک بار محفوظ کریں، آسان نام تجویز کروائیں، نئے رنگ بنائیں اور ہر خرچ ٹریک کریں۔',
         steps: [
           '"کھاتہ و ڈیزائن" → "ڈیزائن لائبریری" → "+ نیا" کھولیں۔',
-          'ڈیزائن کی متعدد تصاویر (8 تک)، کوڈ، نام، معیاری رنگ، تیاری کے دن، معیاری کپڑے کی تفصیل (Recipe) اور تخمینہ لاگت (کپڑا / کاریگر / درزی) محفوظ کریں۔',
-          'نئے آرڈر میں ڈیزائن منتخب کرنے پر تمام تفصیل اور تصاویر خودکار آ جاتی ہیں، جبکہ اصل ماسٹر ڈیزائن ہمیشہ محفوظ رہتا ہے۔',
-          'جب آپ بعد میں ڈیزائن کا نام بدلیں تو "منسلک آرڈرز پر بھی نام اپڈیٹ کریں" کا چیک باکس آن رکھیں — ایپ اسٹارٹ ہونے یا بیک اپ ریسٹور ہونے پر بھی نام آٹو سنک ہوتے ہیں۔'
+          'ڈیزائن کی متعدد تصاویر (8 تک)، کوڈ، نام، معیاری رنگ، تیاری کے دن، معیاری کپڑے کی تفصیل (Recipe) اور تخمینہ لاگت محفوظ کریں۔',
+          'نام کے ساتھ "✨ نام تجویز" دبا کر 4 طریقوں (رنگ/فلورل، شاہی اردو 128+، کام+لباس، کلیکشن) سے صرف نئے اور غیر استعمال شدہ نام چنیں۔ کور تصویر سے رنگ خودکار پہچانا جاتا ہے، اور ملتے جلتے نام لکھنے پر فوراً الرٹ آتا ہے۔',
+          '"اضافی پروڈکشن اخراجات" میں ڈائنگ (پیور بمقابلہ عام کپڑا)، لیس/کناری، پیچ ورک، ٹریولنگ/رائیڈر، استر/ٹسلز، پیکو/رفوگر یا الگ ٹریسنگ درج کریں۔ گیلری کارڈ پر سیلنگ پرائس (گولڈ) کے نیچے لاگت (نیلا/ٹیل) چھوٹی نظر آتی ہے اور پرائیویسی موڈ میں دونوں چھپ جاتی ہیں۔',
+          'ایک ہی ڈیزائن کو 2–3 رنگوں میں بنانے کے لیے کارڈ پر "+ نیا رنگ / Variant" دبائیں — کپڑا، ریٹس اور اخراجات خود کاپی ہو جاتے ہیں، نیا رنگ اور نئی تصاویر لگائیں (مثلاً DSN-03 → DSN-03B)۔',
+          'نئے آرڈر میں ڈیزائن منتخب کرنے پر تمام تفصیل، تصاویر اور اضافی اخراجات خودکار آ جاتے ہیں، جبکہ اصل ماسٹر ڈیزائن محفوظ رہتا ہے۔ نام بدلنے پر "منسلک آرڈرز پر بھی نام اپڈیٹ کریں" آن رکھیں۔'
         ]
       },
       {
         id: 'orders-fabric',
-        title: '4. نیا آرڈر، فیبرک گز × ریٹ کیلکولیٹر اور گرام / ورائٹیز',
-        summary: 'کپڑے کا درست تخمینہ، گرام (80g/200g) کے حساب سے ریٹ اور گاہک کی تبدیلیاں۔',
+        title: '4. نیا آرڈر، فیبرک گز × ریٹ کیلکولیٹر، اضافی اخراجات اور گرام',
+        summary: 'کپڑے کا درست تخمینہ، اضافی اخراجات (ڈائنگ/لیس/رائیڈر)، گرام کے حساب سے ریٹ اور گاہک کی تبدیلیاں۔',
         steps: [
           'ڈیش بورڈ یا آرڈرز ٹیب سے "+ نیا آرڈر" دبائیں۔ گاہک چنیں (یا "+" سے فوری ایڈ کریں) اور اوپر گولڈ باکس میں کل قیمت اور گاہک ایڈوانس درج کریں۔',
-          '"کپڑے کا تخمینہ و حساب" کھول کر گارمنٹ پری سیٹ (انار کلی، لہنگا، میکسی، شلوار قمیض وغیرہ) لگائیں اور مقدار × ریٹ لکھیں — کل کپڑے کی لاگت، کل لاگت اور تخمینہ منافع خودکار نکل آتے ہیں۔',
+          '"کپڑے کا تخمینہ و حساب" کھول کر گارمنٹ پری سیٹ لگائیں اور مقدار × ریٹ لکھیں۔ ڈیزائن کے "اضافی پروڈکشن اخراجات" (ڈائنگ، لیس، پیچ، رائیڈر) بھی خود آرڈر میں آ جاتے ہیں اور کل لاگت و منافع میں شامل رہتے ہیں (پائپ لائن میں اصل خرچ لکھیں تو دوہری گنتی سے بچنے کے لیے یہاں کا تخمینہ ہٹا دیں)۔',
           'کپڑے کے ساتھ اس کی "ورائٹی / گرام" (جیسے Raw Silk → 80 Gram یا 200g Imported) لازمی منتخب کریں تاکہ قیمتوں کا موازنہ بالکل درست ہو۔',
           'وینڈر منتخب کرتے وقت آرڈر فارم سے "+" دبا کر سب-ماڈل میں نیا دکاندار شامل کر سکتے ہیں — آپ کا بھرا ہوا فارم ضائع نہیں ہوگا۔',
           'اگر آرڈر کا رنگ، کپڑا، گارمنٹ یا گز ماسٹر ڈیزائن سے بدلے جائیں تو ایپ خودکار "تبدیلیاں (Customizations)" کا باکس دکھاتی ہے۔'
@@ -220,22 +222,24 @@
       },
       {
         id: 'designs',
-        title: '3. Design Library Blueprints & Linked Order Auto-Sync',
-        summary: 'Save reusable master designs once and clone them safely into unlimited orders.',
+        title: '3. Design Library Blueprints, Smart Naming, Color Variants & Full Costing',
+        summary: 'Save master designs once with unique name suggestions, color variants, and full production costs.',
         steps: [
           'Open Khata & Designs → Design Library and tap "+ New".',
-          'Save up to 8 photos, code, name, default color, lead days, standard fabric recipe, and estimated costs (Fabric / Karigar / Tailor).',
-          'Selecting a design in a new order clones its recipe safely without modifying the original master blueprint.',
-          'Keep "Also update design name on linked orders" checked when renaming a design — linked orders also auto-sync on app startup and backup restore.'
+          'Save up to 8 photos, code, name, default color, lead days, standard fabric recipe, and estimated costs.',
+          'Tap "✨ Suggest Name" next to Design Name to browse 4 unique styles (Color / Floral, 128+ Couture Urdu names, Craft + Outfit formula, Collection tags). Cover Photo shade is auto-detected offline, and fuzzy similarity alerts warn before saving near-duplicates.',
+          'Use "Extra Production Costs" to record Dyeing (Pure vs Regular), Lace / Edging, Patchwork, Travel / Rider, Lining / Tassels, Pico / Rafoogar, or separate Tracing. Gallery cards show Selling Price (Gold) and smaller Cost Price (Sky-Teal) underneath — both hide in Privacy Mode.',
+          'Tap "+ Color Variant" on any card to clone garment, fabric, rates & extra costs into a new shade (e.g. DSN-03 → DSN-03B) with fresh photos and color.',
+          'Selecting a design in a new order clones its recipe and extra costs safely without altering the original blueprint. Keep "Also update design name on linked orders" checked when renaming.'
         ]
       },
       {
         id: 'orders-fabric',
-        title: '4. Creating an Order, Fabric Yardage × Rate Calc & Grams / Varieties',
-        summary: 'Accurate yardage estimates, grade-aware pricing (80g/200g), and customization tracking.',
+        title: '4. Creating an Order, Fabric Yardage × Rate Calc, Extra Costs & Grams',
+        summary: 'Accurate yardage estimates, extra production costs, grade-aware pricing (80g/200g), and customizations.',
         steps: [
           'Tap "+ New Order" from Dashboard or Orders. Pick a customer (or "+" to quick-add) and enter Total Price & Customer Advance in the gold box.',
-          'Open "Fabric Estimate & Calc", apply a garment preset (Anarkali, Lehenga, Maxi, Shalwar Kameez, etc.), and enter qty × rate — fabric cost, total cost, and profit update automatically.',
+          'Open "Fabric Estimate & Calc" to apply a garment preset and enter qty × rate. Master Design "Extra Production Costs" (Dyeing, Lace, Patch, Rider) auto-copy into the order and feed Total Cost & Profit (remove an estimate if you later log its actual bill in Pipeline to avoid double-counting).',
           'Always select Fabric Variety / Grams (e.g., Raw Silk → 80 Gram or 200g Imported) for accurate rate comparisons.',
           'Tap "+" next to Vendor inside the Order Form to add a new shopkeeper in a sub-modal without losing unsaved order fields.',
           'Changes from the master design (color, garment, fabric, yardage) are automatically summarized inside the Customizations diff box.'
