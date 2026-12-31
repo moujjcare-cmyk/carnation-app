@@ -333,9 +333,11 @@
 
   async function refreshDashboardAndStorage() {
     try {
-      const [orders, customers, ledger, wc, stats] = await Promise.all([
+      const [orders, customers, artisans, tailors, ledger, wc, stats] = await Promise.all([
         DB.getAll('orders'),
         DB.getAll('customers'),
+        DB.getAll('artisans'),
+        DB.getAll('tailors'),
         DB.getAll('ledger'),
         DB.getMeta('workingCapital', null),
         DB.getStats()
@@ -365,6 +367,11 @@
       if (elCash && window.CarnationKhata) {
         const summary = window.CarnationKhata.computeCashboxSummary(wc, orders, ledger);
         elCash.textContent = formatMoney(summary.liveCash);
+      }
+
+      // Dashboard Live Order Pipeline & Currently Out with Workers
+      if (window.CarnationPipeline && typeof window.CarnationPipeline.renderDashboardWidgets === 'function') {
+        window.CarnationPipeline.renderDashboardWidgets({ orders, customers, artisans, tailors });
       }
 
       // Dashboard Upcoming (7 days) & Overdue Delivery Alerts

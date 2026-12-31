@@ -86,8 +86,9 @@ carnation-app/
 │   ├── people.js       # Customers, Karigars, Tailors & Vendors CRUD
 │   ├── designs.js      # Master Design Blueprint Library
 │   ├── diary.js        # Order Instructions & Diary Timeline
+│   ├── pipeline.js     # Piece-by-piece parallel handover pipeline & Dashboard live widgets
 │   ├── slips.js        # 3 Role-Based Slips (privacy-filtered)
-│   └── orders.js       # Orders core & 6-stage pipeline
+│   └── orders.js       # Orders core, 8-stage pipeline & Stage History
 ├── icons/
 │   ├── icon-192.png
 │   ├── icon-512.png
@@ -130,3 +131,4 @@ carnation-app/
 - **Smart Reusable Note Bank (v1.6.2):** Per-head note banks (`meta.noteBank`: `customer`, `karigar`, `tailor`, `vendor`, `order`, `payment`) attached to every Notes field with **zero visual clutter** — a collapsed **`Quick Notes ▾`** multi-select tray (toggle 2–4+ qualities cleanly), live type-ahead suggestions while typing, 1-tap **`+`** save, silent **auto-learn** of short reusable phrases (≤ 45 chars, trailing-dot deduped), and **`⚙`** Add/Edit/Delete manager (also in Settings).
 - **Expanded Note Bank & Single-File Smart Backup (v1.6.3):** Expanded `noteBank` defaults to **108 practical Pakistani boutique options** (`SEED_VERSION = 2` non-destructive merge for existing phones) + trailing-period join polish. Added `js/backup.js`: fixed filename `carnation-backup.json`, desktop **File System Access API** single-file link + debounced silent **Auto-Save**, mobile 1-tap **Share to Google Drive / Folder**, saved Drive folder prefs, and **7-day Dashboard reminder banner**.
 - **Multi-Photo Support, Direct Camera & Adaptive Compression (v1.6.4):** Added `js/photos.js` with backward-compatible `getList`/`getCover`/`toFields` helpers, adaptive JPEG compression (~80–120 KB, sequential multi-shot, Android empty MIME tolerance), direct phone **Camera** (`capture="environment"`) & **Gallery (Multi)** buttons across Orders (8), Design Library (8), and Order Diary (6), cover promotion (`★`), count badges, multi-photo privacy-strict Slips, and fullscreen swipeable **Lightbox** (`z-index: 200`).
+- **Piece-by-Piece Order Pipeline, Outsourced Karigar Roles & 8 Stages (v1.7.0):** Added `js/pipeline.js` tracking parallel garment piece movement (e.g., Dupatta at Dyeing, Shirt at Adda, Border at Rafoogar) with Sent/Expected/Received dates, optional cost, Quick Notes, 1-tap `✓ Mark Received`, inline `+` Quick Add worker, and Karigar/Tailor profile `Assigned Pieces` list. Expanded `masterData.crafts` (`SEED_VERSION = 2`) with outsourced roles + added `garmentPieces` & `workProcesses`. Expanded stages to 8 (`New → Fabric → Designing/Dyeing → Karigar → Tailor → Finishing/Trial → Ready → Delivered`) with automatic **Stage History** trail. Moved **Build Roadmap** into collapsed Settings → App Info and added Dashboard **Live Order Pipeline** + **Currently Out with Workers** cards.

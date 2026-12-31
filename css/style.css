@@ -1397,8 +1397,10 @@ html[dir="rtl"] .back-arrow-icon {
 /* Stage badge colors */
 .stage-badge-new { background: var(--primary-soft); color: var(--primary); }
 .stage-badge-fabric { background: rgba(108, 92, 231, 0.16); color: #A59BFF; }
+.stage-badge-designing { background: rgba(235, 118, 60, 0.16); color: #F59E6B; }
 .stage-badge-karigar { background: var(--gold-soft); color: var(--gold); }
 .stage-badge-tailor { background: rgba(56, 152, 212, 0.16); color: #5BB8F5; }
+.stage-badge-finishing { background: rgba(186, 104, 200, 0.16); color: #D49ADF; }
 .stage-badge-ready { background: var(--success-soft); color: var(--success); }
 .stage-badge-delivered { background: var(--muted-badge-bg); color: var(--muted-badge-text); }
 
@@ -3993,6 +3995,212 @@ button.match-chip:active {
   min-width: 48px;
   text-align: center;
 }
+
+/* ---------- Order Pipeline, Currently Out & Stage History (v1.7.0) ---------- */
+
+.dash-pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dash-stage-pill {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  text-align: center;
+}
+
+.dash-stage-pill:active {
+  transform: scale(0.96);
+}
+
+.dash-stage-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.dash-stage-count {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.dash-out-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--gold);
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.dash-out-row:last-child {
+  margin-bottom: 0;
+}
+
+.dash-out-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dash-out-receive-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(78, 224, 143, 0.45);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 15px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pipeline-extra-summary {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+}
+
+.pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pipeline-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-inline-start: 3.5px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipeline-card.is-overdue {
+  border-inline-start-color: #FF6B7B;
+}
+
+.pipeline-card.is-received {
+  border-inline-start-color: var(--success);
+  opacity: 0.92;
+}
+
+.pipeline-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pipeline-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pipeline-worker-line {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pipeline-role-tag {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.pipeline-card-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.pipeline-recv-date {
+  color: var(--success);
+}
+
+.pipeline-cost-line {
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.pipeline-note-line {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.pipeline-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.pipeline-quick-worker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(223, 182, 88, 0.35);
+}
+
+.stage-history-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.stage-history-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.stage-history-arrow {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 
 
 

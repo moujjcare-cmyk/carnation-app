@@ -7,6 +7,8 @@
   const I18N = window.CarnationI18n;
   const App = window.CarnationApp;
 
+  const SEED_VERSION = 2;
+
   const LIST_META = [
     { key: 'garmentTypes', titleKey: 'listGarments', placeholderKey: 'selectGarment' },
     { key: 'crafts', titleKey: 'listCrafts', placeholderKey: 'selectCraft' },
@@ -14,7 +16,9 @@
     { key: 'fabricVarieties', titleKey: 'listFabricVarieties', placeholderKey: 'selectVariety' },
     { key: 'colors', titleKey: 'listColors', placeholderKey: 'selectColor' },
     { key: 'tailorSpecialties', titleKey: 'listTailorSpecialties', placeholderKey: 'selectTailorSpecialty' },
-    { key: 'markets', titleKey: 'listMarkets', placeholderKey: 'selectMarket' }
+    { key: 'markets', titleKey: 'listMarkets', placeholderKey: 'selectMarket' },
+    { key: 'garmentPieces', titleKey: 'listGarmentPieces', placeholderKey: 'selectPiece' },
+    { key: 'workProcesses', titleKey: 'listWorkProcesses', placeholderKey: 'selectProcess' }
   ];
 
   const DEFAULTS = {
@@ -44,7 +48,14 @@
       'Block Print',
       'Tilla & Mukesh',
       'Chikankari',
-      'Cutwork'
+      'Cutwork',
+      'Dyeing',
+      'Rafoogar',
+      'Tracing / Chhapai',
+      'Pico / Finishing',
+      'Dry Clean / Steam Press',
+      'Machine Embroidery',
+      'Lace / Tassels / Finishing'
     ],
     fabrics: [
       'Raw Silk',
@@ -117,6 +128,33 @@
       'Auriga Complex',
       'Tariq Road',
       'Client Provided Fabric'
+    ],
+    garmentPieces: [
+      'Full Suit',
+      'Shirt / Qameez',
+      'Dupatta',
+      'Shalwar / Trouser',
+      'Lehenga',
+      'Choli / Blouse',
+      'Gharara / Sharara',
+      'Pishwas / Gown',
+      'Sleeves / Border',
+      'Lining / Inner',
+      'Pouch / Potli'
+    ],
+    workProcesses: [
+      'Fabric Purchase',
+      'Dyeing',
+      'Tracing / Chhapai',
+      'Adda / Hand Embroidery',
+      'Machine Embroidery',
+      'Gota / Tilla / Mirror',
+      'Rafoogar',
+      'Cutting & Stitching (Tailor)',
+      'Pico / Turpai / Finishing',
+      'Trial / Alteration',
+      'Dry Clean / Steam Press',
+      'QC & Packing'
     ]
   };
 
@@ -152,10 +190,15 @@
 
   async function init() {
     try {
-      const saved = await DB.getMeta('masterData', null);
+      const [saved, seedVerRaw] = await Promise.all([
+        DB.getMeta('masterData', null),
+        DB.getMeta('masterDataSeedVersion', 1)
+      ]);
+      const seedVer = Number(seedVerRaw) || 1;
       if (!saved || typeof saved !== 'object') {
         cache = cloneDefaults();
         await DB.setMeta('masterData', cache);
+        await DB.setMeta('masterDataSeedVersion', SEED_VERSION);
       } else {
         let changed = false;
         cache = {};
@@ -169,9 +212,20 @@
             cache[k] = [...DEFAULTS[k]];
             changed = true;
           }
+          // Non-destructive v1 -> v2 upgrade: add new outsourced artisan roles to crafts
+          if (seedVer < SEED_VERSION && k === 'crafts') {
+            const merged = dedupeMerge(cache.crafts, DEFAULTS.crafts);
+            if (merged.length !== cache.crafts.length) {
+              cache.crafts = merged;
+              changed = true;
+            }
+          }
         });
         if (changed) {
           await DB.setMeta('masterData', cache);
+        }
+        if (seedVer < SEED_VERSION) {
+          await DB.setMeta('masterDataSeedVersion', SEED_VERSION);
         }
       }
     } catch (err) {

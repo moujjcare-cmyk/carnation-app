@@ -4,6 +4,25 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.7.0] — 2026-12-31 (Piece-by-Piece Order Pipeline, Outsourced Karigar Roles, 8 Stages + Stage History)
+### Added & Improved
+- **Piece-by-Piece Handover Pipeline (`js/pipeline.js`):**
+  - Tracks parallel movement of individual garment pieces (e.g., Dupatta at Dyeing, Shirt at Adda/Karigar, Border at Rafoogar) inside every Order Detail with **Piece**, **Process**, **Worker (Name + Role)**, **Sent Date**, **Expected Return**, **Received Date**, optional **Cost**, and **Quick Notes**.
+  - 1-tap **`✓ Mark Received`** / **`Reopen`**, overdue red highlighting, inline **`+`** Quick Add Karigar/Dyer/Rafoogar inside the sub-modal, and summary `Out: N` pills on Orders list cards.
+- **Outsourced Karigar Roles & New Master Lists (`js/masterdata.js`, `js/people.js`):**
+  - Non-destructive `SEED_VERSION = 2` upgrade expands `crafts` with `Dyeing`, `Rafoogar`, `Tracing / Chhapai`, `Pico / Finishing`, `Dry Clean / Steam Press`, `Machine Embroidery`, and `Lace / Tassels / Finishing` without removing custom items.
+  - Added `garmentPieces` and `workProcesses` editable master lists.
+  - Added **`Assigned Pieces (Pipeline)`** section on Karigar & Tailor profile modals + `formatWorkerLabel`.
+- **8 Stages & Automatic Stage History (`js/orders.js`, `js/khata.js`, `js/slips.js`):**
+  - Expanded stages to `New → Fabric → Designing/Dyeing → Karigar → Tailor → Finishing/Trial → Ready → Delivered`.
+  - Records `{ stage, at }` timestamps on every order save/quick stage switch and renders a compact **Stage Timeline** trail inside Order Detail.
+- **Dashboard Live Pipeline & Cleanup (`index.html`, `js/app.js`):**
+  - Moved **Build Roadmap (4 Phases)** off the Dashboard into a collapsed section inside **Settings → App Info**.
+  - Added **Live Order Pipeline** (clickable 8-stage counters) and **Currently Out with Workers** card with 1-tap **`✓`** receive right from the Dashboard.
+- Bumped Service Worker cache to `carnation-v1.7.0` and precached `./js/pipeline.js` (23 assets total).
+
+---
+
 ## [v1.6.4] — 2026-12-30 (Multi-Photo Support, Direct Camera Capture, Adaptive Compression & Lightbox)
 ### Added & Improved
 - **Reusable Multi-Photo Module (`js/photos.js`):**

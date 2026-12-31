@@ -8,7 +8,7 @@
   const I18N = window.CarnationI18n;
   const App = window.CarnationApp;
 
-  const STAGES = ['new', 'fabric', 'karigar', 'tailor', 'ready', 'delivered'];
+  const STAGES = ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered'];
   let activeStageFilter = 'all';
 
   function stageLabel(stage) {
@@ -16,8 +16,10 @@
       all: 'stageAll',
       new: 'stageNew',
       fabric: 'stageFabric',
+      designing: 'stageDesigning',
       karigar: 'stageKarigar',
       tailor: 'stageTailor',
+      finishing: 'stageFinishing',
       ready: 'stageReady',
       delivered: 'stageDelivered'
     };
@@ -805,6 +807,15 @@
             ...(Photos && photoPicker ? Photos.toFields(photoPicker.getPhotos()) : { photos: initialPhotos, photo: initialPhotos[0] || '' }),
             notes: form.querySelector('[name="notes"]').value.trim(),
             diary: Array.isArray(o.diary) ? o.diary : [],
+            pipeline: Array.isArray(o.pipeline) ? o.pipeline : [],
+            stageHistory: (() => {
+              const hist = Array.isArray(o.stageHistory) ? [...o.stageHistory] : [];
+              const nextStatus = form.querySelector('[name="status"]').value || 'new';
+              if (!isEdit || !hist.length || (o.status || 'new') !== nextStatus) {
+                hist.push({ stage: nextStatus, at: new Date().toISOString() });
+              }
+              return hist;
+            })(),
             dateHistory,
             createdAt: o.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
@@ -974,7 +985,25 @@
         <div class="stage-switcher">
           ${STAGES.map((s) => `<button type="button" class="stage-switch-btn ${(order.status || 'new') === s ? 'active' : ''}" data-set-order-stage="${s}">${stageLabel(s)}</button>`).join('')}
         </div>
+        ${(() => {
+          const hist = Array.isArray(order.stageHistory) ? order.stageHistory : [];
+          if (!hist.length) return '';
+          return `
+            <div class="stage-history-wrap">
+              <div class="diary-mini-label" style="margin-top:10px;">${I18N.t('stageHistoryTitle')}</div>
+              <div class="stage-history-trail">
+                ${hist
+                  .map((h) => {
+                    const dt = h.at ? String(h.at).slice(0, 10) : '';
+                    return `<span class="stage-history-pill stage-badge-${App.escapeHtml(h.stage || 'new')}">${App.escapeHtml(stageLabel(h.stage || 'new'))}${dt ? ` • ${App.escapeHtml(dt)}` : ''}</span>`;
+                  })
+                  .join('<span class="stage-history-arrow">→</span>')}
+              </div>
+            </div>`;
+        })()}
       </div>
+
+      ${window.CarnationPipeline ? window.CarnationPipeline.renderSectionHtml(order, artisans, tailors) : ''}
 
       <div class="detail-section">
         <h4 class="detail-section-title">${I18N.t('assignmentTitle')}</h4>
@@ -1054,6 +1083,13 @@
       if (window.CarnationPhotos && orderPhotos.length) {
         window.CarnationPhotos.bindGallery(body, orderPhotos, 'od-photo');
       }
+      if (window.CarnationPipeline) {
+        window.CarnationPipeline.mount(body, order, {
+          artisans,
+          tailors,
+          onOrderUpdated: () => openOrderDetail(order.id)
+        });
+      }
       if (window.CarnationSlips) {
         window.CarnationSlips.mountButtons(body, { order, customer, karigar, tailor, payments: orderPayments });
       }
@@ -1081,6 +1117,10 @@
       body.querySelectorAll('[data-set-order-stage]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const newStage = btn.dataset.setOrderStage;
+          if ((order.status || 'new') !== newStage) {
+            if (!Array.isArray(order.stageHistory)) order.stageHistory = [];
+            order.stageHistory.push({ stage: newStage, at: new Date().toISOString() });
+          }
           order.status = newStage;
           order.updatedAt = new Date().toISOString();
           await DB.put('orders', order);
@@ -1213,6 +1253,14 @@
                 ${o.deliveryDate ? `<span class="meta-tag">${I18N.t('dueLabel')} ${App.escapeHtml(o.deliveryDate)}</span>` : ''}
                 ${kar ? `<span class="meta-tag gold">${App.escapeHtml(kar.name)}</span>` : ''}
                 ${tal ? `<span class="meta-tag">${App.escapeHtml(tal.name)}</span>` : ''}
+                ${(() => {
+                  if (!window.CarnationPipeline) return '';
+                  const ps = window.CarnationPipeline.summarizeOrder(o);
+                  if (!ps.outCount) return '';
+                  const pieceNames = ps.outItems.slice(0, 2).map((it) => it.piece).filter(Boolean).join(', ');
+                  const label = `${I18N.t('pipelineOutBadge')}: ${ps.outCount}${pieceNames ? ` (${pieceNames})` : ''}`;
+                  return `<span class="meta-tag ${ps.overdueCount > 0 ? 'overdue' : 'gold'}">${App.escapeHtml(label)}</span>`;
+                })()}
               </div>
             </div>
           </div>
@@ -1229,6 +1277,11 @@
     });
   }
 
+  function filterByStage(stage) {
+    activeStageFilter = STAGES.includes(stage) || stage === 'all' ? stage : 'all';
+    render();
+  }
+
   function bindStaticControls() {
     document.getElementById('btn-new-order')?.addEventListener('click', () => openOrderForm());
     document.getElementById('orders-search')?.addEventListener('input', render);
@@ -1239,6 +1292,7 @@
   window.CarnationOrders = {
     STAGES,
     render,
+    filterByStage,
     openOrderForm,
     openOrderDetail
   };

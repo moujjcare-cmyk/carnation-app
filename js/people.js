@@ -378,9 +378,50 @@
             .join('')
         : `<p class="card-sub">${I18N.t('noCustomerOrders')}</p>`;
 
+    const assignedPieces = [];
+    if (type === 'karigar' || type === 'tailor') {
+      orders.forEach((o) => {
+        if (!o || !Array.isArray(o.pipeline)) return;
+        o.pipeline.forEach((it) => {
+          if (it && it.workerId === person.id) {
+            assignedPieces.push({ orderId: o.id, orderCode: o.orderCode || '—', item: it });
+          }
+        });
+      });
+      assignedPieces.sort((a, b) => {
+        const aOut = !a.item.receivedDate ? 0 : 1;
+        const bOut = !b.item.receivedDate ? 0 : 1;
+        if (aOut !== bOut) return aOut - bOut;
+        return String(b.item.sentDate || '').localeCompare(String(a.item.sentDate || ''));
+      });
+    }
+
+    const assignedPiecesHtml =
+      assignedPieces.length > 0
+        ? `<div class="detail-section">
+            <h4 class="detail-section-title">${I18N.t('personAssignedPiecesTitle')} (${assignedPieces.length})</h4>
+            ${assignedPieces
+              .map(({ orderId, orderCode, item }) => {
+                const isRecv = Boolean(item.receivedDate);
+                const statusBadge = isRecv
+                  ? `<span class="badge badge-success">${App.escapeHtml(I18N.t('pipelineStatusReceived'))}</span>`
+                  : `<span class="badge badge-gold">${App.escapeHtml(I18N.t('pipelineStatusOut'))}</span>`;
+                return `
+                  <div class="linked-order-row" data-jump-order="${App.escapeHtml(orderId)}">
+                    <div>
+                      <strong>${App.escapeHtml(orderCode)} • ${App.escapeHtml(item.piece || '—')} (${App.escapeHtml(item.process || '—')})</strong>
+                      <div class="card-sub">${App.escapeHtml(I18N.t('pipelineSentDateLabel'))}: ${App.escapeHtml(item.sentDate || '—')}${isRecv ? ` → ${App.escapeHtml(item.receivedDate)}` : (item.expectedDate ? ` → ${App.escapeHtml(item.expectedDate)}` : '')}</div>
+                    </div>
+                    ${statusBadge}
+                  </div>`;
+              })
+              .join('')}
+          </div>`
+        : '';
+
     const paymentsHtml =
       personPayments.length > 0 && window.CarnationKhata
-        ? `<div class="detail-section">
+        ? `${assignedPiecesHtml}<div class="detail-section">
             <h4 class="detail-section-title">${I18N.t('paymentHistoryTitle')} (${personPayments.length})</h4>
             <div class="tx-stack">
               ${personPayments
@@ -407,7 +448,7 @@
                 .join('')}
             </div>
           </div>`
-        : '';
+        : assignedPiecesHtml;
 
     const html = `
       <div class="detail-section">
@@ -1081,6 +1122,12 @@
     document.getElementById('vendors-search')?.addEventListener('input', () => renderVendors());
   }
 
+  function formatWorkerLabel(person, fallbackRole = '') {
+    if (!person) return '';
+    const role = person.specialty || fallbackRole;
+    return `${person.name || ''}${role ? ` (${role})` : ''}`;
+  }
+
   document.addEventListener('DOMContentLoaded', bindStaticControls);
 
   window.CarnationPeople = {
@@ -1093,6 +1140,7 @@
     openPersonDetail,
     renderMeasurementInputs,
     collectMeasurements,
+    formatWorkerLabel,
     initVendors,
     getVendors,
     formatVendorLabel,

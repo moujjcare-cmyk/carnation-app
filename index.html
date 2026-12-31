@@ -178,42 +178,21 @@
         <div id="dashboard-alerts-list"></div>
       </div>
 
-      <!-- In-app live build progress card -->
-      <div class="card">
-        <div class="card-header-row">
-          <h2 class="card-title" data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</h2>
-          <span class="badge badge-success" data-i18n="roadmapBadge">تمام 4 مراحل مکمل</span>
+      <!-- Live Order Pipeline (8 Stages) -->
+      <div class="card" id="dashboard-pipeline-card">
+        <div class="card-header-row" style="margin-bottom:8px;">
+          <h2 class="card-title" data-i18n="dashPipelineTitle">لائیو آرڈر پائپ لائن</h2>
         </div>
-        <div class="roadmap-list">
-          <div class="roadmap-item">
-            <div class="roadmap-item-left">
-              <span class="roadmap-dot done">✓</span>
-              <span data-i18n="phase1Title">مرحلہ 1: بنیاد، نیا آئیکن، میموری فائلیں</span>
-            </div>
-            <span class="badge badge-success" data-i18n="phase1Status">مکمل</span>
-          </div>
-          <div class="roadmap-item">
-            <div class="roadmap-item-left">
-              <span class="roadmap-dot done">✓</span>
-              <span data-i18n="phase2Title">مرحلہ 2: لوگ، ڈیزائن لائبریری اور آرڈرز</span>
-            </div>
-            <span class="badge badge-success" data-i18n="phase2Status">مکمل</span>
-          </div>
-          <div class="roadmap-item">
-            <div class="roadmap-item-left">
-              <span class="roadmap-dot done">✓</span>
-              <span data-i18n="phase3Title">مرحلہ 3: آرڈر ڈائری اور 3 الگ پرچیاں</span>
-            </div>
-            <span class="badge badge-success" data-i18n="phase3Status">مکمل</span>
-          </div>
-          <div class="roadmap-item">
-            <div class="roadmap-item-left">
-              <span class="roadmap-dot done">✓</span>
-              <span data-i18n="phase4Title">مرحلہ 4: فیبرک حساب، کھاتہ، کمپیریزن اور الرٹس</span>
-            </div>
-            <span class="badge badge-success" data-i18n="phase4Status">مکمل</span>
-          </div>
+        <div id="dashboard-pipeline-stages" class="dash-pipeline-grid"></div>
+      </div>
+
+      <!-- Currently Out with Workers (Piece Handover) -->
+      <div class="card" id="dashboard-out-card">
+        <div class="card-header-row" style="margin-bottom:8px;">
+          <h2 class="card-title" data-i18n="dashOutTitle">اس وقت باہر پڑے ہوئے کام</h2>
+          <span class="badge badge-gold" id="dash-out-count">0</span>
         </div>
+        <div id="dashboard-out-list"></div>
       </div>
     </section>
 
@@ -531,8 +510,46 @@
 
       <div class="card">
         <h3 class="card-title" data-i18n="appInfoTitle">ایپ کی معلومات</h3>
-        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.6.4 (ملٹی فوٹو اور کیمرہ کمپریشن)</p>
+        <p class="card-sub" data-i18n="appInfoVersion">ورژن: v1.7.0 (آرڈر پائپ لائن اور کاریگر ورک فلو)</p>
         <p class="card-sub" data-i18n="appInfoMemory">پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔</p>
+        <details class="collapsible-section" style="margin-top:10px;">
+          <summary>
+            <span data-i18n="roadmapTitle">تیاری کے مراحل (4 مراحل)</span>
+            <span class="summary-right-group"><span class="badge badge-success" data-i18n="roadmapBadge">تمام 4 مراحل مکمل</span><span>▾</span></span>
+          </summary>
+          <div class="collapsible-content">
+            <div class="roadmap-list" style="margin-top:0;">
+              <div class="roadmap-item">
+                <div class="roadmap-item-left">
+                  <span class="roadmap-dot done">✓</span>
+                  <span data-i18n="phase1Title">مرحلہ 1: بنیاد، نیا آئیکن، میموری فائلیں</span>
+                </div>
+                <span class="badge badge-success" data-i18n="phase1Status">مکمل</span>
+              </div>
+              <div class="roadmap-item">
+                <div class="roadmap-item-left">
+                  <span class="roadmap-dot done">✓</span>
+                  <span data-i18n="phase2Title">مرحلہ 2: لوگ، ڈیزائن لائبریری اور آرڈرز</span>
+                </div>
+                <span class="badge badge-success" data-i18n="phase2Status">مکمل</span>
+              </div>
+              <div class="roadmap-item">
+                <div class="roadmap-item-left">
+                  <span class="roadmap-dot done">✓</span>
+                  <span data-i18n="phase3Title">مرحلہ 3: آرڈر ڈائری اور 3 الگ پرچیاں</span>
+                </div>
+                <span class="badge badge-success" data-i18n="phase3Status">مکمل</span>
+              </div>
+              <div class="roadmap-item">
+                <div class="roadmap-item-left">
+                  <span class="roadmap-dot done">✓</span>
+                  <span data-i18n="phase4Title">مرحلہ 4: فیبرک حساب، کھاتہ، کمپیریزن اور الرٹس</span>
+                </div>
+                <span class="badge badge-success" data-i18n="phase4Status">مکمل</span>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -640,7 +657,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span data-i18n="appInfoVersion">ورژن: v1.6.4 (ملٹی فوٹو اور کیمرہ کمپریشن)</span>
+      <span data-i18n="appInfoVersion">ورژن: v1.7.0 (آرڈر پائپ لائن اور کاریگر ورک فلو)</span>
     </div>
   </aside>
 
@@ -756,6 +773,7 @@
   <script src="./js/people.js"></script>
   <script src="./js/designs.js"></script>
   <script src="./js/diary.js"></script>
+  <script src="./js/pipeline.js"></script>
   <script src="./js/slips.js"></script>
   <script src="./js/orders.js"></script>
 </body>

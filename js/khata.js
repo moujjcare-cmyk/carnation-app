@@ -44,8 +44,10 @@
     const map = {
       new: 'stageNew',
       fabric: 'stageFabric',
+      designing: 'stageDesigning',
       karigar: 'stageKarigar',
       tailor: 'stageTailor',
+      finishing: 'stageFinishing',
       ready: 'stageReady',
       delivered: 'stageDelivered'
     };
