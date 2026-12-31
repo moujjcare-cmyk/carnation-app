@@ -254,7 +254,7 @@
       btnExportJson: 'JSON بیک اپ ڈاؤن لوڈ کریں',
       btnImportJson: 'JSON بیک اپ ریسٹور کریں',
       appInfoTitle: 'ایپ کی معلومات',
-      appInfoVersion: 'ورژن: v1.7.0 (آرڈر پائپ لائن اور کاریگر ورک فلو)',
+      appInfoVersion: 'ورژن: v1.7.1 (اسمارٹ کاریگر چپس اور یاد دہانی)',
       appInfoMemory: 'پروجیکٹ پلان اور چیک لسٹ GitHub ریپوزٹری میں محفوظ ہیں۔',
       syncDesignToOrders: 'منسلک آرڈرز پر بھی ڈیزائن کا نام اپڈیٹ کریں',
       customerPricingTitle: 'قیمت اور گاہک ایڈوانس',
@@ -544,7 +544,12 @@
       personAssignedPiecesTitle: 'حوالہ شدہ حصے (پائپ لائن)',
       dashPipelineTitle: 'لائیو آرڈر پائپ لائن',
       dashOutTitle: 'اس وقت باہر پڑے ہوئے کام',
-      dashOutAllGood: 'کوئی حصہ باہر نہیں پڑا — سب موصول ہے ✓'
+      dashOutAllGood: 'کوئی حصہ باہر نہیں پڑا — سب موصول ہے ✓',
+      noteSpecQualitiesLabel: 'خاص خوبیاں',
+      noteGeneralLabel: 'عام نوٹس',
+      pipeSuggestedWorkersLabel: 'متعلقہ ماہرین',
+      workerReminderLabel: 'خاصیت اور یاد دہانی',
+      workerNoNotesHint: 'ابھی کوئی محفوظ نوٹس نہیں — لوگ ٹیب میں خوبیاں لکھ کر یاد دہانی محفوظ کریں'
     },
 
     en: {
@@ -797,7 +802,7 @@
       btnExportJson: 'Download JSON Backup',
       btnImportJson: 'Restore JSON Backup',
       appInfoTitle: 'App Info',
-      appInfoVersion: 'Version: v1.7.0 (Order Pipeline & Artisan Workflow)',
+      appInfoVersion: 'Version: v1.7.1 (Smart Worker Chips & Reminders)',
       appInfoMemory: 'Master plan and live checklist are tracked in GitHub.',
       syncDesignToOrders: 'Also update design name on linked orders',
       customerPricingTitle: 'Customer Pricing & Advance',
@@ -1087,7 +1092,12 @@
       personAssignedPiecesTitle: 'Assigned Pieces (Pipeline)',
       dashPipelineTitle: 'Live Order Pipeline',
       dashOutTitle: 'Currently Out with Workers',
-      dashOutAllGood: 'No pieces currently out — all received ✓'
+      dashOutAllGood: 'No pieces currently out — all received ✓',
+      noteSpecQualitiesLabel: 'Specialty Qualities',
+      noteGeneralLabel: 'General Notes',
+      pipeSuggestedWorkersLabel: 'Matching specialists',
+      workerReminderLabel: 'Specialty & Reminder',
+      workerNoNotesHint: 'No saved notes yet — add qualities in People tab'
     }
   };
 

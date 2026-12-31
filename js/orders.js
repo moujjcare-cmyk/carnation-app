@@ -343,6 +343,7 @@
             </select>
             <button type="button" id="of-quick-karigar" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addKarigarTitle')}">+</button>
           </div>
+          <div id="of-karigar-reminder" class="worker-reminder-box hidden"></div>
         </div>
 
         <div class="form-field">
@@ -372,6 +373,7 @@
             </select>
             <button type="button" id="of-quick-tailor" class="btn btn-outline" style="padding-inline:12px;" title="${I18N.t('addTailorTitle')}">+</button>
           </div>
+          <div id="of-tailor-reminder" class="worker-reminder-box hidden"></div>
         </div>
 
         <div class="form-field">
@@ -480,6 +482,33 @@
       [fabricCostInput, karigarRateInput, tailorRateInput, totalInput, advanceInput].forEach((inp) => {
         inp.addEventListener('input', updateBalance);
       });
+
+      const karSel = body.querySelector('#of-karigar');
+      const talSel = body.querySelector('#of-tailor');
+      const karRem = body.querySelector('#of-karigar-reminder');
+      const talRem = body.querySelector('#of-tailor-reminder');
+      const renderRem = (el, person, fallbackRole) => {
+        if (!el) return;
+        const htmlStr = person && People && typeof People.renderWorkerReminderHtml === 'function'
+          ? People.renderWorkerReminderHtml(person, fallbackRole)
+          : '';
+        if (htmlStr) {
+          el.innerHTML = htmlStr;
+          el.classList.remove('hidden');
+        } else {
+          el.innerHTML = '';
+          el.classList.add('hidden');
+        }
+      };
+      const updateWorkerReminders = () => {
+        const k = karSel ? artisans.find((x) => x && x.id === karSel.value) : null;
+        const tl = talSel ? tailors.find((x) => x && x.id === talSel.value) : null;
+        renderRem(karRem, k, I18N.t('stageKarigar'));
+        renderRem(talRem, tl, I18N.t('stageTailor'));
+      };
+      if (karSel) karSel.addEventListener('change', updateWorkerReminders);
+      if (talSel) talSel.addEventListener('change', updateWorkerReminders);
+      updateWorkerReminders();
 
       const fabricCtrl = window.CarnationFabric
         ? window.CarnationFabric.mountEditor(body, {

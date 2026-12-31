@@ -4,6 +4,22 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.7.1] — 2026-12-31 (Specialty-Aware Quick Notes, Smart Role Filter Chips & Worker Reminder Cards)
+### Added & Improved
+- **Specialty-Aware Quick Notes (`js/notes.js`):**
+  - Added curated specialty quality pools for `Dyeing`, `Rafoogar`, `Tracing / Chhapai`, `Pico / Finishing`, `Dry Clean / Steam Press`, `Machine Embroidery`, and `Hand Paint / Block Print`.
+  - Selecting a specialty in Karigar Form or Process in `+ Send Piece` live-updates the `Quick Notes ▾` tray and type-ahead pool to surface role-specific qualities at the top.
+- **Role Filter Chips & Card Preview (`js/people.js`, `index.html`):**
+  - Added dynamic horizontal role filter chips (`All`, `Dyeing`, `Rafoogar`, `Tracing / Chhapai`, etc.) above `#karigars-list` + 1-line saved notes preview on Karigar/Tailor cards + search matching inside saved notes.
+- **Matching Specialist Chips & Instant Worker Reminders (`js/pipeline.js`, `js/orders.js`):**
+  - In `+ Send Piece`: choosing a Process surfaces 1-tap chips of matching specialists (e.g., `✨ Saleem (Dyeing)`), and the Quick Add Worker box pre-fills the inferred specialty.
+  - Selecting any Karigar or Tailor in `+ Send Piece` or `Order Form` immediately displays a compact **Specialty & Notes Reminder Card** so you always recall their strengths & cautions.
+- **Dashboard Visual Polish (`css/style.css`):**
+  - Allowed `.dash-stage-label` to wrap cleanly to 2 lines (no more `Designing / ...` or `Finishing / Tr...` truncation) and added bottom scroll padding on `.view` so floating scroll buttons never overlap bottom badges.
+- Bumped Service Worker cache to `carnation-v1.7.1` (23 assets total).
+
+---
+
 ## [v1.7.0] — 2026-12-31 (Piece-by-Piece Order Pipeline, Outsourced Karigar Roles, 8 Stages + Stage History)
 ### Added & Improved
 - **Piece-by-Piece Handover Pipeline (`js/pipeline.js`):**

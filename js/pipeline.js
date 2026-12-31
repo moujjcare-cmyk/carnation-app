@@ -273,6 +273,98 @@
       </div>`;
   }
 
+  function normText(s) {
+    return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function inferCraftForProcess(processName) {
+    const p = normText(processName);
+    if (!p) return '';
+    if (p.includes('dye') || p.includes('رنگ') || p.includes('ڈائنگ')) return 'Dyeing';
+    if (p.includes('rafoo') || p.includes('رفو')) return 'Rafoogar';
+    if (p.includes('trac') || p.includes('chhapai') || p.includes('khaka') || p.includes('چھپائی')) return 'Tracing / Chhapai';
+    if (p.includes('pico') || p.includes('turpai') || p.includes('پیکو')) return 'Pico / Finishing';
+    if (p.includes('lace') || p.includes('tassel')) return 'Lace / Tassels / Finishing';
+    if (p.includes('dry') || p.includes('press') || p.includes('steam') || p.includes('ڈرائی')) return 'Dry Clean / Steam Press';
+    if (p.includes('machine')) return 'Machine Embroidery';
+    if (p.includes('paint')) return 'Hand Paint';
+    if (p.includes('block')) return 'Block Print';
+    return '';
+  }
+
+  function matchWorkersForProcess(processName, artisans = [], tailors = []) {
+    const p = normText(processName);
+    if (!p) return [];
+    const karList = Array.isArray(artisans) ? artisans : [];
+    const talList = Array.isArray(tailors) ? tailors : [];
+
+    if (p.includes('tailor') || p.includes('stitch') || p.includes('cut') || p.includes('trial') || p.includes('alter')) {
+      return talList.map((tl) => ({
+        key: `tailor:${tl.id}`,
+        name: tl.name || '',
+        role: tl.specialty || t('stageTailor', 'Tailor'),
+        notes: tl.notes || ''
+      }));
+    }
+
+    const matchKar = (fn) =>
+      karList
+        .filter((k) => k && fn(normText(k.specialty)))
+        .map((k) => ({
+          key: `karigar:${k.id}`,
+          name: k.name || '',
+          role: k.specialty || t('stageKarigar', 'Karigar'),
+          notes: k.notes || ''
+        }));
+
+    if (p.includes('dye') || p.includes('رنگ') || p.includes('ڈائنگ')) {
+      return matchKar((s) => s.includes('dye') || s.includes('رنگ') || s.includes('ڈائنگ'));
+    }
+    if (p.includes('rafoo') || p.includes('رفو')) {
+      return matchKar((s) => s.includes('rafoo') || s.includes('رفو'));
+    }
+    if (p.includes('trac') || p.includes('chhapai') || p.includes('khaka') || p.includes('چھپائی')) {
+      return matchKar((s) => s.includes('trac') || s.includes('chhapai') || s.includes('khaka') || s.includes('چھپائی'));
+    }
+    if (p.includes('pico') || p.includes('turpai') || p.includes('lace') || p.includes('tassel') || p.includes('پیکو')) {
+      return matchKar((s) => s.includes('pico') || s.includes('turpai') || s.includes('lace') || s.includes('tassel') || s.includes('finish') || s.includes('پیکو'));
+    }
+    if (p.includes('dry') || p.includes('press') || p.includes('steam') || p.includes('ڈرائی')) {
+      return matchKar((s) => s.includes('dry') || s.includes('press') || s.includes('steam') || s.includes('ڈرائی'));
+    }
+    if (p.includes('machine')) {
+      return matchKar((s) => s.includes('machine'));
+    }
+    if (p.includes('paint') || p.includes('block')) {
+      return matchKar((s) => s.includes('paint') || s.includes('block'));
+    }
+    if (p.includes('adda') || p.includes('embroid') || p.includes('gota') || p.includes('tilla') || p.includes('zardozi')) {
+      const specialistExcluded = ['dye', 'رنگ', 'ڈائنگ', 'rafoo', 'رفو', 'trac', 'chhapai', 'khaka', 'چھپائی', 'dry', 'press', 'steam', 'ڈرائی', 'pico', 'پیکو', 'machine'];
+      return matchKar((s) => Boolean(s) && !specialistExcluded.some((ex) => s.includes(ex)));
+    }
+    return [];
+  }
+
+  function buildReminderHtml(person, fallbackRole = '') {
+    if (window.CarnationPeople && typeof window.CarnationPeople.renderWorkerReminderHtml === 'function') {
+      return window.CarnationPeople.renderWorkerReminderHtml(person, fallbackRole);
+    }
+    if (!person) return '';
+    const role = person.specialty || fallbackRole;
+    const notes = String(person.notes || '').trim();
+    if (!role && !notes) return '';
+    return `
+      <div class="worker-reminder-top">
+        <span class="worker-reminder-label">✨ ${esc(t('workerReminderLabel', 'Worker Specialty & Notes'))}</span>
+        ${role ? `<span class="meta-tag gold">${esc(role)}</span>` : ''}
+      </div>
+      ${
+        notes
+          ? `<div class="worker-reminder-notes">${esc(notes)}</div>`
+          : `<div class="worker-reminder-notes is-empty">${esc(t('workerNoNotesHint', 'No saved notes yet — add qualities in People tab'))}</div>`
+      }`;
+  }
+
   /* ---------- Add / Edit Sub-Modal ---------- */
 
   function openEntryModal(order, existingItem = null, ctx = {}) {
@@ -333,6 +425,8 @@
             </select>
             <button type="button" id="pipe-quick-worker-toggle" class="btn btn-outline" style="padding-inline:12px;" title="${esc(t('pipelineQuickWorkerTitle', 'Quick Add Karigar / Dyer / Rafoogar'))}">+</button>
           </div>
+          <div id="pipe-suggested-workers" class="worker-chip-strip hidden"></div>
+          <div id="pipe-worker-reminder" class="worker-reminder-box hidden"></div>
         </div>
 
         <div id="pipe-quick-worker-box" class="pipeline-quick-worker hidden">
@@ -405,22 +499,109 @@
     const title = t(isEdit ? 'pipelineEditTitle' : 'pipelineAddTitle', isEdit ? 'Edit Piece Handover' : 'Send Piece Out');
     App.openSubModal(title, html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
+      const processEl = body.querySelector('#pipe-process');
       if (window.CarnationNotes) {
-        window.CarnationNotes.attach(body, body.querySelector('#pipe-notes'), { head: 'order', allowManage: true });
+        window.CarnationNotes.attach(body, body.querySelector('#pipe-notes'), {
+          head: 'order',
+          allowManage: true,
+          contextEl: processEl
+        });
       }
 
       const form = body.querySelector('#pipeline-form');
       const workerSel = body.querySelector('#pipe-worker');
       const customWrap = body.querySelector('#pipe-custom-worker-wrap');
       const quickBox = body.querySelector('#pipe-quick-worker-box');
+      const suggestedWrap = body.querySelector('#pipe-suggested-workers');
+      const reminderBox = body.querySelector('#pipe-worker-reminder');
+
+      const updateReminder = () => {
+        if (!reminderBox) return;
+        const val = workerSel.value || '';
+        let person = null;
+        let fallbackRole = '';
+        if (val.startsWith('karigar:')) {
+          const id = val.slice('karigar:'.length);
+          person = artisans.find((x) => x && x.id === id) || null;
+          fallbackRole = t('stageKarigar', 'Karigar');
+        } else if (val.startsWith('tailor:')) {
+          const id = val.slice('tailor:'.length);
+          person = tailors.find((x) => x && x.id === id) || null;
+          fallbackRole = t('stageTailor', 'Tailor');
+        }
+        const remHtml = person ? buildReminderHtml(person, fallbackRole) : '';
+        if (remHtml) {
+          reminderBox.innerHTML = remHtml;
+          reminderBox.classList.remove('hidden');
+        } else {
+          reminderBox.innerHTML = '';
+          reminderBox.classList.add('hidden');
+        }
+      };
+
+      const updateSuggestedChips = () => {
+        if (!suggestedWrap) return;
+        const procVal = processEl ? processEl.value : '';
+        const matches = matchWorkersForProcess(procVal, artisans, tailors);
+        if (!matches.length) {
+          suggestedWrap.innerHTML = '';
+          suggestedWrap.classList.add('hidden');
+          return;
+        }
+        const curVal = workerSel.value || '';
+        suggestedWrap.innerHTML = `
+          <span class="worker-chip-label">✨ ${esc(t('pipeSuggestedWorkersLabel', 'Matching specialists'))}:</span>
+          <div class="match-chip-row">
+            ${matches
+              .map(
+                (m) =>
+                  `<button type="button" class="worker-quick-chip ${curVal === m.key ? 'active' : ''}" data-pick-worker="${esc(m.key)}">${esc(m.name)}${m.role ? ` (${esc(m.role)})` : ''}</button>`
+              )
+              .join('')}
+          </div>`;
+        suggestedWrap.classList.remove('hidden');
+        suggestedWrap.querySelectorAll('[data-pick-worker]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            workerSel.value = btn.dataset.pickWorker;
+            syncCustomVis();
+            updateSuggestedChips();
+            updateReminder();
+          });
+        });
+      };
 
       const syncCustomVis = () => {
         customWrap.classList.toggle('hidden', workerSel.value !== 'custom');
       };
-      workerSel.addEventListener('change', syncCustomVis);
+
+      workerSel.addEventListener('change', () => {
+        syncCustomVis();
+        updateSuggestedChips();
+        updateReminder();
+      });
+
+      if (processEl) {
+        processEl.addEventListener('change', () => {
+          updateSuggestedChips();
+        });
+      }
 
       body.querySelector('#pipe-quick-worker-toggle').addEventListener('click', () => {
-        quickBox.classList.toggle('hidden');
+        const willOpen = quickBox.classList.contains('hidden');
+        quickBox.classList.toggle('hidden', !willOpen);
+        if (willOpen) {
+          const roleInput = body.querySelector('#pqw-role');
+          if (roleInput && !roleInput.value) {
+            const inferred = inferCraftForProcess(processEl ? processEl.value : '');
+            if (inferred) {
+              if (window.CarnationMaster && roleInput.tagName === 'SELECT') {
+                window.CarnationMaster.setSelectValue(roleInput, 'crafts', inferred);
+              } else {
+                roleInput.value = inferred;
+              }
+            }
+          }
+        }
       });
 
       body.querySelector('#pipe-quick-worker-save').addEventListener('click', async () => {
@@ -430,7 +611,7 @@
           const roleInput = body.querySelector('#pqw-role');
           const wName = (nameInput?.value || '').trim();
           const wPhone = (phoneInput?.value || '').trim();
-          const wRole = (roleInput?.value || '').trim();
+          const wRole = (roleInput?.value || '').trim() || inferCraftForProcess(processEl ? processEl.value : '');
           if (!wName) {
             toast(t('requiredName', 'Name is required'), true);
             return;
@@ -462,6 +643,8 @@
           artisans.push(newWorker);
           workerSel.innerHTML = buildWorkerOptionsHtml(artisans, tailors, `karigar:${newWorker.id}`);
           syncCustomVis();
+          updateSuggestedChips();
+          updateReminder();
           if (nameInput) nameInput.value = '';
           if (phoneInput) phoneInput.value = '';
           if (roleInput) roleInput.value = '';
@@ -553,6 +736,9 @@
           toast(err && err.message ? err.message : 'Save failed', true);
         }
       });
+
+      updateSuggestedChips();
+      updateReminder();
     });
   }
 
@@ -751,6 +937,7 @@
     isOverdueItem,
     summarizeOrder,
     collectOutAcrossOrders,
+    matchWorkersForProcess,
     renderSectionHtml,
     mount,
     openEntryModal,

@@ -527,10 +527,109 @@
     });
   }
 
+  const SPECIALTY_GROUPS = [
+    {
+      key: 'dyeing',
+      patterns: ['dye', 'رنگ', 'ڈائنگ'],
+      items: [
+        'Exact shade matching',
+        'Two-tone / ombre dyeing',
+        'Pure chiffon & raw silk safe',
+        'Color-fast — no bleeding',
+        'Best for dupatta dyeing',
+        'Always test sample swatch first',
+        'Handles delicate organza / net',
+        'Tie-dye / chunri specialist'
+      ]
+    },
+    {
+      key: 'rafoogar',
+      patterns: ['rafoo', 'رفو'],
+      items: [
+        'Invisible fine rafoogari',
+        'Handles delicate chiffon / net',
+        'Border & motif patching',
+        'Burn / tear repair specialist',
+        'Neat finishing on heavy work',
+        'Same-day urgent repair'
+      ]
+    },
+    {
+      key: 'tracing',
+      patterns: ['trac', 'chhapai', 'khaka', 'چھپائی'],
+      items: [
+        'Neat khaka / tracing',
+        'Fine bridal border drafting',
+        'Custom motif sketching',
+        'Clean washable ink',
+        'Accurate neck & daman symmetry',
+        'Keeps master khaka safe'
+      ]
+    },
+    {
+      key: 'pico',
+      patterns: ['pico', 'پیکو', 'turpai', 'lace', 'tassel'],
+      items: [
+        'Neat rolled pico',
+        'Handmade tassels / latkans',
+        'Clean kiran & gota edging',
+        'Good dupatta finishing',
+        'Hand turpai / hemming',
+        'Fast same-day pico'
+      ]
+    },
+    {
+      key: 'dryclean',
+      patterns: ['dry clean', 'steam', 'press', 'ڈرائی'],
+      items: [
+        'Safe for heavy zardozi / dabka',
+        'Steam press — no iron shine',
+        'Delicate bridal cleaning',
+        'Stain removal specialist',
+        'Returns neatly packed'
+      ]
+    },
+    {
+      key: 'machine',
+      patterns: ['machine'],
+      items: [
+        'Clean computerized digitizing',
+        'Neat tilla / resham machine work',
+        'Consistent heavy borders',
+        'Good for cutwork / appliqué',
+        'Fast bulk turnaround'
+      ]
+    },
+    {
+      key: 'paint',
+      patterns: ['paint', 'block'],
+      items: [
+        'Fine floral hand painting',
+        'Color-fast fabric paint',
+        'Neat traditional block print',
+        'Custom bridal dupatta art'
+      ]
+    }
+  ];
+
+  function getSpecialtyNotes(contextLabel) {
+    const raw = String(contextLabel || '').trim();
+    if (!raw) return null;
+    const norm = normNote(raw);
+    for (let i = 0; i < SPECIALTY_GROUPS.length; i += 1) {
+      const grp = SPECIALTY_GROUPS[i];
+      if (grp.patterns.some((p) => norm.includes(normNote(p)))) {
+        return { key: grp.key, label: raw, items: [...grp.items] };
+      }
+    }
+    return null;
+  }
+
   /**
    * Zero-clutter Note Bank attachment for any textarea or text input.
    * Renders a compact toolbar on the label row, a collapsed multi-select tray,
    * and a live type-ahead suggestion strip that shows only while typing.
+   * Supports optional opts.contextEl / opts.getContext for specialty-aware notes!
    */
   function attach(rootEl, inputEl, opts = {}) {
     if (!rootEl || !inputEl) return;
@@ -539,6 +638,10 @@
 
     const head = opts.head && DEFAULTS[opts.head] ? opts.head : 'order';
     const allowManage = opts.allowManage !== false;
+    const contextEl = opts.contextEl || null;
+    const getContext = typeof opts.getContext === 'function'
+      ? opts.getContext
+      : () => (contextEl ? contextEl.value : '');
     const fieldWrap = inputEl.closest('.form-field');
 
     // Compact toolbar HTML
@@ -584,21 +687,41 @@
 
     const renderTray = () => {
       const items = getList(head);
+      const spec = getSpecialtyNotes(getContext());
       const selectedNorms = new Set(splitPhrases(inputEl.value).map((p) => normNote(p)));
-      if (!items.length) {
+
+      const renderBtn = (item) => {
+        const isSel = selectedNorms.has(normNote(item));
+        return `<button type="button" class="note-pick-item ${isSel ? 'selected' : ''}" data-note-val="${esc(item)}">${isSel ? '✓ ' : ''}${esc(item)}</button>`;
+      };
+
+      if (!items.length && (!spec || !spec.items.length)) {
         trayEl.innerHTML = `<div class="note-picker-hint">—</div>`;
         return;
       }
-      trayEl.innerHTML = `
-        <div class="note-picker-hint">${esc(tr('noteMultiHint'))}</div>
-        <div class="note-picker-grid">
-          ${items
-            .map((item) => {
-              const isSel = selectedNorms.has(normNote(item));
-              return `<button type="button" class="note-pick-item ${isSel ? 'selected' : ''}" data-note-val="${esc(item)}">${isSel ? '✓ ' : ''}${esc(item)}</button>`;
-            })
-            .join('')}
-        </div>`;
+
+      if (spec && spec.items.length) {
+        const specNorms = new Set(spec.items.map((x) => normNote(x)));
+        const generalFiltered = items.filter((item) => !specNorms.has(normNote(item)));
+        trayEl.innerHTML = `
+          <div class="note-picker-hint">${esc(tr('noteMultiHint'))}</div>
+          <div class="note-spec-section">
+            <div class="note-spec-head">✨ ${esc(spec.label)} — ${esc(tr('noteSpecQualitiesLabel'))}</div>
+            <div class="note-picker-grid">${spec.items.map(renderBtn).join('')}</div>
+          </div>
+          ${
+            generalFiltered.length
+              ? `<div class="note-gen-head">${esc(tr('noteGeneralLabel'))}</div>
+                 <div class="note-picker-grid">${generalFiltered.map(renderBtn).join('')}</div>`
+              : ''
+          }`;
+      } else {
+        trayEl.innerHTML = `
+          <div class="note-picker-hint">${esc(tr('noteMultiHint'))}</div>
+          <div class="note-picker-grid">
+            ${items.map(renderBtn).join('')}
+          </div>`;
+      }
 
       trayEl.querySelectorAll('[data-note-val]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -623,7 +746,18 @@
         (lastSepIdx === -1 ? [] : splitPhrases(str.slice(0, lastSepIdx))).map((p) => normNote(p))
       );
 
-      const matches = getList(head)
+      const spec = getSpecialtyNotes(getContext());
+      const pool = [];
+      const seenPool = new Set();
+      [...(spec ? spec.items : []), ...getList(head)].forEach((item) => {
+        const n = normNote(item);
+        if (n && !seenPool.has(n)) {
+          seenPool.add(n);
+          pool.push(item);
+        }
+      });
+
+      const matches = pool
         .filter((item) => {
           const n = normNote(item);
           return n && !earlierNorms.has(n) && n !== qNorm && n.includes(qNorm);
@@ -686,6 +820,17 @@
       if (!trayEl.classList.contains('hidden')) renderTray();
     });
 
+    if (contextEl) {
+      const onCtxChange = () => {
+        updateSuggestions();
+        if (!trayEl.classList.contains('hidden')) renderTray();
+      };
+      contextEl.addEventListener('change', onCtxChange);
+      if (contextEl.tagName === 'INPUT') {
+        contextEl.addEventListener('input', onCtxChange);
+      }
+    }
+
     openPickers.push({ head, trayEl, refreshFn: () => { if (!trayEl.classList.contains('hidden')) renderTray(); } });
   }
 
@@ -693,6 +838,7 @@
     HEAD_META,
     init,
     getList,
+    getSpecialtyNotes,
     addItem,
     editItem,
     deleteItem,

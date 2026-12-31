@@ -20,6 +20,8 @@
     { key: 'paincha', labelKey: 'mPaincha' }
   ];
 
+  let activeKarigarRole = 'all';
+
   const STORE_MAP = {
     customer: 'customers',
     karigar: 'artisans',
@@ -118,6 +120,7 @@
               ${type !== 'customer' && person.specialty ? `<span class="meta-tag gold">${App.escapeHtml(person.specialty)}</span>` : ''}
               ${phone ? `<span class="meta-tag">${phone}</span>` : ''}
             </div>
+            ${type !== 'customer' && person.notes ? `<div class="person-note-preview">${App.escapeHtml(person.notes)}</div>` : ''}
           </div>
         </div>
         ${
@@ -212,7 +215,11 @@
     App.openModal(I18N.t(titleKey), html, (body) => {
       if (window.CarnationMaster) window.CarnationMaster.bindCombos(body);
       if (window.CarnationNotes) {
-        window.CarnationNotes.attach(body, body.querySelector('#pf-notes'), { head: type, allowManage: true });
+        window.CarnationNotes.attach(body, body.querySelector('#pf-notes'), {
+          head: type,
+          allowManage: true,
+          contextEl: type === 'karigar' ? body.querySelector('#pf-specialty') : null
+        });
       }
 
       if (App.attachLiveMatchHint) {
@@ -580,14 +587,55 @@
     const kQuery = (document.getElementById('karigars-search')?.value || '').trim().toLowerCase();
     const tQuery = (document.getElementById('tailors-search')?.value || '').trim().toLowerCase();
 
+    // Dynamic role filter chips in People -> Karigars
+    const roleStrip = document.getElementById('karigars-role-strip');
+    const roleMap = new Map();
+    artisans.forEach((k) => {
+      const sp = String(k && k.specialty || '').trim();
+      if (!sp) return;
+      const n = normVal(sp);
+      if (!roleMap.has(n)) roleMap.set(n, { label: sp, count: 0 });
+      roleMap.get(n).count += 1;
+    });
+    if (activeKarigarRole !== 'all' && !roleMap.has(activeKarigarRole)) {
+      activeKarigarRole = 'all';
+    }
+    if (roleStrip) {
+      if (roleMap.size === 0) {
+        roleStrip.classList.add('hidden');
+        roleStrip.innerHTML = '';
+      } else {
+        roleStrip.classList.remove('hidden');
+        const chips = [
+          `<button type="button" class="stage-chip ${activeKarigarRole === 'all' ? 'active' : ''}" data-kar-role="all"><span>${App.escapeHtml(I18N.t('stageAll'))}</span><span class="chip-count">${artisans.length}</span></button>`
+        ];
+        roleMap.forEach((info, key) => {
+          chips.push(
+            `<button type="button" class="stage-chip ${activeKarigarRole === key ? 'active' : ''}" data-kar-role="${App.escapeHtml(key)}"><span>${App.escapeHtml(info.label)}</span><span class="chip-count">${info.count}</span></button>`
+          );
+        });
+        roleStrip.innerHTML = chips.join('');
+        roleStrip.querySelectorAll('[data-kar-role]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeKarigarRole = btn.dataset.karRole || 'all';
+            render();
+          });
+        });
+      }
+    }
+
     const fCust = customers
       .filter((p) => !cQuery || `${p.name} ${p.phone || ''} ${p.address || ''}`.toLowerCase().includes(cQuery))
       .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     const fKar = artisans
-      .filter((p) => !kQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''}`.toLowerCase().includes(kQuery))
+      .filter((p) => {
+        if (!p) return false;
+        if (activeKarigarRole !== 'all' && normVal(p.specialty) !== activeKarigarRole) return false;
+        return !kQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''} ${p.notes || ''}`.toLowerCase().includes(kQuery);
+      })
       .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     const fTal = tailors
-      .filter((p) => !tQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''}`.toLowerCase().includes(tQuery))
+      .filter((p) => !tQuery || `${p.name} ${p.phone || ''} ${p.specialty || ''} ${p.notes || ''}`.toLowerCase().includes(tQuery))
       .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
     custEl.innerHTML = fCust.length
@@ -1128,6 +1176,23 @@
     return `${person.name || ''}${role ? ` (${role})` : ''}`;
   }
 
+  function renderWorkerReminderHtml(person, fallbackRole = '') {
+    if (!person) return '';
+    const role = String(person.specialty || fallbackRole || '').trim();
+    const notes = String(person.notes || '').trim();
+    if (!role && !notes) return '';
+    return `
+      <div class="worker-reminder-top">
+        <span class="worker-reminder-label">✨ ${App.escapeHtml(I18N.t('workerReminderLabel'))}</span>
+        ${role ? `<span class="meta-tag gold">${App.escapeHtml(role)}</span>` : ''}
+      </div>
+      ${
+        notes
+          ? `<div class="worker-reminder-notes">${App.escapeHtml(notes)}</div>`
+          : `<div class="worker-reminder-notes is-empty">${App.escapeHtml(I18N.t('workerNoNotesHint'))}</div>`
+      }`;
+  }
+
   document.addEventListener('DOMContentLoaded', bindStaticControls);
 
   window.CarnationPeople = {
@@ -1141,6 +1206,7 @@
     renderMeasurementInputs,
     collectMeasurements,
     formatWorkerLabel,
+    renderWorkerReminderHtml,
     initVendors,
     getVendors,
     formatVendorLabel,
