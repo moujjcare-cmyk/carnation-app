@@ -343,10 +343,10 @@
         DB.getStats()
       ]);
 
-      const withKarigar = orders.filter((o) => o && o.status === 'karigar').length;
-      const withTailor = orders.filter((o) => o && o.status === 'tailor').length;
-      const pendingBalance = orders.reduce((sum, o) => {
-        if (!o) return sum;
+      const activeOrders = orders.filter((o) => o && o.status !== 'cancelled');
+      const withKarigar = activeOrders.filter((o) => o.status === 'karigar').length;
+      const withTailor = activeOrders.filter((o) => o.status === 'tailor').length;
+      const pendingBalance = activeOrders.reduce((sum, o) => {
         const total = Number(o.totalAmount) || 0;
         const paid = Number(o.advanceAmount) || 0;
         return sum + Math.max(0, total - paid);
@@ -357,7 +357,7 @@
       const elTailor = document.getElementById('stat-tailor');
       const elBalance = document.getElementById('stat-balance');
 
-      if (elOrders) elOrders.textContent = String(orders.length);
+      if (elOrders) elOrders.textContent = String(activeOrders.length);
       if (elKarigar) elKarigar.textContent = String(withKarigar);
       if (elTailor) elTailor.textContent = String(withTailor);
       if (elBalance) elBalance.textContent = formatMoney(pendingBalance);
@@ -385,7 +385,7 @@
         const alerts = [];
 
         orders.forEach((o) => {
-          if (!o || o.status === 'delivered') return;
+          if (!o || o.status === 'delivered' || o.status === 'hold' || o.status === 'cancelled') return;
           const checks = [
             { date: o.deliveryDate, labelKey: 'orderDeliveryDateLabel' },
             { date: o.karigarDeadline, labelKey: 'orderKarigarDeadlineLabel' },

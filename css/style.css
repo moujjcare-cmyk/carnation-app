@@ -4411,6 +4411,152 @@ button.match-chip:active {
   border: 1px dashed var(--border);
 }
 
+/* ---------- v1.8.0: Pipeline Khata, Ready WA, Monthly Summary & Hold/Cancel ---------- */
+
+.stage-badge-hold { background: rgba(240, 178, 60, 0.16); color: #F4C96B; }
+.stage-badge-cancelled { background: rgba(224, 82, 99, 0.16); color: #FF8795; }
+
+.order-cancelled {
+  opacity: 0.68;
+}
+
+.order-cancelled .item-title {
+  text-decoration: line-through;
+}
+
+.party-pipeline {
+  border-inline-start-color: #F59E6B !important;
+}
+
+.payment-pill.party-pipeline.active,
+.payment-pill.party-pipeline {
+  border-color: rgba(245, 158, 107, 0.45);
+}
+
+.payment-pill.party-pipeline.active {
+  background: rgba(245, 158, 107, 0.22);
+  color: #F59E6B;
+}
+
+.pipeline-cost-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pipeline-khata-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.ready-wa-banner {
+  background: rgba(37, 211, 102, 0.1);
+  border: 1px solid rgba(37, 211, 102, 0.38);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ready-wa-banner-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #4EE08F;
+}
+
+.monthly-summary-card {
+  margin-bottom: 12px;
+}
+
+.monthly-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.monthly-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.monthly-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.monthly-kpi-tile {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.monthly-kpi-tile span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.monthly-kpi-tile strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.monthly-kpi-tile.is-profit strong {
+  color: var(--success);
+}
+
+.monthly-kpi-tile.is-loss strong {
+  color: #FF8795;
+}
+
+.cancelled-note {
+  color: #FF8795;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.monthly-breakdown-line {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.dash-exception-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.dash-exception-pill {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
 
 
 

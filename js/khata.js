@@ -9,7 +9,7 @@
   const App = window.CarnationApp;
 
   const PAYMENT_METHODS = ['cash', 'jazzcash', 'easypaisa', 'bank', 'other'];
-  const STAGES = ['new', 'fabric', 'karigar', 'tailor', 'ready', 'delivered'];
+  const STAGES = ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered', 'hold', 'cancelled'];
   const ORDER_PARTY_MAP = [
     { partyType: 'customer', field: 'advanceAmount', rateField: 'totalAmount', idField: 'customerId', direction: 'in' },
     { partyType: 'fabric', field: 'fabricPaid', rateField: 'fabricCost', idField: 'vendor', direction: 'out' },
@@ -19,7 +19,27 @@
 
   let activeFilter = 'all';
   let searchQuery = '';
+  let activeMonth = '';
+  let monthlyOpen = false;
   let syncPromise = null;
+
+  function currentMonthKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function shiftMonthKey(monthKey, delta) {
+    const [yStr, mStr] = String(monthKey || currentMonthKey()).split('-');
+    const y = Number(yStr) || new Date().getFullYear();
+    const m = (Number(mStr) || 1) - 1;
+    const d = new Date(y, m + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getOrderPipelineCost(order) {
+    if (!order || !Array.isArray(order.pipeline)) return 0;
+    return order.pipeline.reduce((sum, it) => sum + (it ? (Number(it.cost) || 0) : 0), 0);
+  }
 
   function esc(v) {
     return App && App.escapeHtml ? App.escapeHtml(v) : String(v ?? '');
@@ -49,7 +69,9 @@
       tailor: 'stageTailor',
       finishing: 'stageFinishing',
       ready: 'stageReady',
-      delivered: 'stageDelivered'
+      delivered: 'stageDelivered',
+      hold: 'stageHold',
+      cancelled: 'stageCancelled'
     };
     return I18N.t(map[s] || 'stageNew');
   }
@@ -60,6 +82,7 @@
       karigar: { direction: 'out', cssClass: 'party-karigar', labelKey: 'partyKarigar' },
       tailor: { direction: 'out', cssClass: 'party-tailor', labelKey: 'partyTailor' },
       fabric: { direction: 'out', cssClass: 'party-fabric', labelKey: 'partyFabric' },
+      pipeline: { direction: 'out', cssClass: 'party-pipeline', labelKey: 'partyPipeline' },
       expense: { direction: 'out', cssClass: 'party-expense', labelKey: 'partyExpense' },
       capital: { direction: 'in', cssClass: 'party-capital', labelKey: 'partyCapital' }
     };
@@ -86,7 +109,7 @@
     let netProfit = 0;
 
     (orders || []).forEach((o) => {
-      if (!o) return;
+      if (!o || o.status === 'cancelled') return;
       const total = Number(o.totalAmount) || 0;
       const adv = Number(o.advanceAmount) || 0;
       const fabCost = Number(o.fabricCost) || 0;
@@ -95,12 +118,13 @@
       const karAdv = Number(o.karigarAdvance) || 0;
       const talRate = Number(o.tailorRate) || 0;
       const talAdv = Number(o.tailorAdvance) || 0;
+      const pipeCost = getOrderPipelineCost(o);
 
       customerReceivable += Math.max(0, total - adv);
       fabricPayable += Math.max(0, fabCost - fabPaid);
       karigarPayable += Math.max(0, karRate - karAdv);
       tailorPayable += Math.max(0, talRate - talAdv);
-      netProfit += total - (fabCost + karRate + talRate);
+      netProfit += total - (fabCost + karRate + talRate + pipeCost);
     });
 
     return {
@@ -113,6 +137,92 @@
       tailorPayable,
       fabricPayable,
       netProfit
+    };
+  }
+
+  function computeMonthlySummary(orders, ledger, monthKey) {
+    const mk = monthKey || currentMonthKey();
+    let ordersBooked = 0;
+    let ordersDelivered = 0;
+    let cancelledCount = 0;
+    let totalSales = 0;
+    let fabricCost = 0;
+    let karigarCost = 0;
+    let tailorCost = 0;
+    let pipelineCost = 0;
+
+    (orders || []).forEach((o) => {
+      if (!o) return;
+      if (o.status === 'cancelled') {
+        const cancelMonth = String(o.updatedAt || o.createdAt || '').slice(0, 7);
+        if (cancelMonth === mk) cancelledCount += 1;
+        return;
+      }
+
+      const bookedMonth = String(o.createdAt || '').slice(0, 7);
+      if (bookedMonth === mk) {
+        ordersBooked += 1;
+        totalSales += Number(o.totalAmount) || 0;
+        fabricCost += Number(o.fabricCost) || 0;
+        karigarCost += Number(o.karigarRate) || 0;
+        tailorCost += Number(o.tailorRate) || 0;
+        pipelineCost += getOrderPipelineCost(o);
+      }
+
+      if (o.status === 'delivered') {
+        let delMonth = '';
+        if (Array.isArray(o.stageHistory)) {
+          for (let i = o.stageHistory.length - 1; i >= 0; i -= 1) {
+            if (o.stageHistory[i] && o.stageHistory[i].stage === 'delivered' && o.stageHistory[i].at) {
+              delMonth = String(o.stageHistory[i].at).slice(0, 7);
+              break;
+            }
+          }
+        }
+        if (!delMonth) {
+          delMonth = String(o.updatedAt || o.deliveryDate || '').slice(0, 7);
+        }
+        if (delMonth === mk) ordersDelivered += 1;
+      }
+    });
+
+    const totalOrderCosts = fabricCost + karigarCost + tailorCost + pipelineCost;
+    const estNetProfit = totalSales - totalOrderCosts;
+
+    let cashCollected = 0;
+    let cashSpent = 0;
+    let generalExpense = 0;
+
+    (ledger || []).forEach((tx) => {
+      if (!tx) return;
+      const txMonth = String(tx.date || tx.createdAt || '').slice(0, 7);
+      if (txMonth !== mk) return;
+      const amt = Number(tx.amount) || 0;
+      const dir = tx.direction || partyMeta(tx.partyType).direction;
+      if (dir === 'in') {
+        if (tx.partyType !== 'capital') cashCollected += amt;
+      } else {
+        cashSpent += amt;
+        if (tx.partyType === 'expense') generalExpense += amt;
+      }
+    });
+
+    return {
+      monthKey: mk,
+      ordersBooked,
+      ordersDelivered,
+      cancelledCount,
+      totalSales,
+      fabricCost,
+      karigarCost,
+      tailorCost,
+      pipelineCost,
+      totalOrderCosts,
+      generalExpense,
+      estNetProfit,
+      cashCollected,
+      cashSpent,
+      netCashFlow: cashCollected - cashSpent
     };
   }
 
@@ -196,11 +306,22 @@
     if (!order) return null;
 
     const sums = { customer: 0, fabric: 0, karigar: 0, tailor: 0 };
+    const ledgerIds = new Set();
     ledger.forEach((tx) => {
-      if (tx && tx.orderId === orderId && sums[tx.partyType] !== undefined) {
+      if (!tx) return;
+      if (tx.id) ledgerIds.add(tx.id);
+      if (tx.orderId === orderId && sums[tx.partyType] !== undefined) {
         sums[tx.partyType] += Number(tx.amount) || 0;
       }
     });
+
+    if (Array.isArray(order.pipeline)) {
+      order.pipeline.forEach((it) => {
+        if (it && it.khataTxId && !ledgerIds.has(it.khataTxId)) {
+          it.khataTxId = '';
+        }
+      });
+    }
 
     order.advanceAmount = sums.customer;
     order.fabricPaid = sums.fabric;
@@ -209,6 +330,42 @@
     order.updatedAt = new Date().toISOString();
     await DB.put('orders', order);
     return order;
+  }
+
+  async function logPipelineCostToKhata(order, item, method = 'cash') {
+    if (!order || !order.id || !item || !item.id) return null;
+    const amt = Math.round(Number(item.cost) || 0);
+    if (amt <= 0) return null;
+
+    const txId = item.khataTxId || `pay_pipe_${order.id}_${item.id}`;
+    const existing = await DB.get('ledger', txId);
+    const tx = {
+      id: txId,
+      orderId: order.id,
+      orderCode: order.orderCode || '',
+      partyType: 'pipeline',
+      partyId: item.workerId || '',
+      partyName: `${item.workerName || ''}${item.process ? ' (' + item.process + ')' : ''}`.trim(),
+      direction: 'out',
+      amount: amt,
+      method: (existing && existing.method) || method || 'cash',
+      stageAtPayment: order.status || 'new',
+      date: item.receivedDate || item.sentDate || (existing && existing.date) || new Date().toISOString().slice(0, 10),
+      note: `${item.piece || ''}${item.process ? ' — ' + item.process : ''}${item.notes ? ' • ' + item.notes : ''}`.trim(),
+      pipelineItemId: item.id,
+      createdAt: (existing && existing.createdAt) || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    await DB.put('ledger', tx);
+    item.khataTxId = txId;
+    if (Array.isArray(order.pipeline)) {
+      const idx = order.pipeline.findIndex((p) => p && p.id === item.id);
+      if (idx >= 0) order.pipeline[idx] = { ...order.pipeline[idx], khataTxId: txId };
+    }
+    order.updatedAt = new Date().toISOString();
+    await DB.put('orders', order);
+    return tx;
   }
 
   async function syncOrderEditToLedger(order, partyNames = {}) {
@@ -437,8 +594,8 @@
 
     const isFixedOrder = Boolean(order && order.id);
     const partyOptions = isFixedOrder
-      ? ['customer', 'karigar', 'tailor', 'fabric']
-      : ['customer', 'karigar', 'tailor', 'fabric', 'expense', 'capital'];
+      ? ['customer', 'karigar', 'tailor', 'fabric', 'pipeline']
+      : ['customer', 'karigar', 'tailor', 'fabric', 'pipeline', 'expense', 'capital'];
 
     const today = new Date().toISOString().slice(0, 10);
     let selectedParty = partyOptions.includes(defaultPartyType) ? defaultPartyType : partyOptions[0];
@@ -670,9 +827,20 @@
       { key: 'karigar', label: I18N.t('partyKarigar') },
       { key: 'tailor', label: I18N.t('partyTailor') },
       { key: 'fabric', label: I18N.t('partyFabric') },
+      { key: 'pipeline', label: I18N.t('partyPipeline') },
       { key: 'expense', label: I18N.t('partyExpense') },
       { key: 'capital', label: I18N.t('partyCapital') }
     ];
+
+    if (!activeMonth) activeMonth = currentMonthKey();
+    const ms = computeMonthlySummary(orders, ledger, activeMonth);
+    const breakdownParts = [
+      `${I18N.t('partyFabric')}: ${money(ms.fabricCost)}`,
+      `${I18N.t('partyKarigar')}: ${money(ms.karigarCost)}`,
+      `${I18N.t('partyTailor')}: ${money(ms.tailorCost)}`
+    ];
+    if (ms.pipelineCost > 0) breakdownParts.push(`${I18N.t('partyPipeline')}: ${money(ms.pipelineCost)}`);
+    if (ms.generalExpense > 0) breakdownParts.push(`${I18N.t('partyExpense')}: ${money(ms.generalExpense)}`);
 
     const txHtml = filtered.length
       ? filtered
@@ -749,6 +917,52 @@
         </div>
       </div>
 
+      <details class="collapsible-section monthly-summary-card" id="khata-monthly-details" ${monthlyOpen ? 'open' : ''}>
+        <summary>
+          <span>${esc(I18N.t('monthlySummaryTitle'))} (${esc(activeMonth)})</span>
+          <span class="summary-right-group">
+            <span class="badge ${ms.estNetProfit >= 0 ? 'badge-success' : 'alert-badge-overdue'} money-value">${esc(money(ms.estNetProfit))}</span>
+            <span>▾</span>
+          </span>
+        </summary>
+        <div class="collapsible-content">
+          <div class="monthly-nav-row">
+            <button type="button" class="btn btn-outline btn-sm" id="khata-month-prev">‹</button>
+            <strong class="monthly-label">${esc(activeMonth)}</strong>
+            <button type="button" class="btn btn-outline btn-sm" id="khata-month-next">›</button>
+          </div>
+          <div class="monthly-kpi-grid">
+            <div class="monthly-kpi-tile">
+              <span>${esc(I18N.t('monthlyBookedLabel'))} / ${esc(I18N.t('monthlyDeliveredLabel'))}</span>
+              <strong>${ms.ordersBooked} / ${ms.ordersDelivered}${ms.cancelledCount > 0 ? ` <small class="cancelled-note">(${esc(I18N.t('monthlyCancelledLabel'))}: ${ms.cancelledCount})</small>` : ''}</strong>
+            </div>
+            <div class="monthly-kpi-tile">
+              <span>${esc(I18N.t('monthlySalesLabel'))}</span>
+              <strong class="money-value">${esc(money(ms.totalSales))}</strong>
+            </div>
+            <div class="monthly-kpi-tile">
+              <span>${esc(I18N.t('monthlyCostsLabel'))}</span>
+              <strong class="money-value">${esc(money(ms.totalOrderCosts))}</strong>
+            </div>
+            <div class="monthly-kpi-tile ${ms.estNetProfit >= 0 ? 'is-profit' : 'is-loss'}">
+              <span>${esc(I18N.t('monthlyNetProfitLabel'))}</span>
+              <strong class="money-value">${esc(money(ms.estNetProfit))}</strong>
+            </div>
+          </div>
+          <div class="monthly-breakdown-line">${esc(breakdownParts.join(' • '))}</div>
+          <div class="cashbox-mini-stats" style="margin-top:4px;">
+            <div class="cashbox-mini is-in">
+              <span>${esc(I18N.t('monthlyCashInLabel'))}</span>
+              <strong class="money-value">+ ${esc(money(ms.cashCollected))}</strong>
+            </div>
+            <div class="cashbox-mini is-out">
+              <span>${esc(I18N.t('monthlyCashOutLabel'))}</span>
+              <strong class="money-value">− ${esc(money(ms.cashSpent))}</strong>
+            </div>
+          </div>
+        </div>
+      </details>
+
       <div class="toolbar-row" style="margin-bottom: 10px;">
         <div class="search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -766,6 +980,25 @@
 
     root.querySelector('#khata-record-btn')?.addEventListener('click', () => openPaymentModal());
     root.querySelector('#khata-jump-wc')?.addEventListener('click', () => App.setTab('settings'));
+
+    const monthlyDetails = root.querySelector('#khata-monthly-details');
+    if (monthlyDetails) {
+      monthlyDetails.addEventListener('toggle', () => {
+        monthlyOpen = monthlyDetails.open;
+      });
+    }
+    root.querySelector('#khata-month-prev')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      monthlyOpen = true;
+      activeMonth = shiftMonthKey(activeMonth, -1);
+      render();
+    });
+    root.querySelector('#khata-month-next')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      monthlyOpen = true;
+      activeMonth = shiftMonthKey(activeMonth, 1);
+      render();
+    });
 
     const searchInp = root.querySelector('#khata-search-input');
     if (searchInp) {
@@ -833,7 +1066,10 @@
     methodLabel,
     stageLabel,
     partyMeta,
+    getOrderPipelineCost,
+    logPipelineCostToKhata,
     computeCashboxSummary,
+    computeMonthlySummary,
     ensureOrderLedgerSynced,
     recalcOrderFromLedger,
     syncOrderEditToLedger,

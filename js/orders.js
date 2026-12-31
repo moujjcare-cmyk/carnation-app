@@ -8,7 +8,7 @@
   const I18N = window.CarnationI18n;
   const App = window.CarnationApp;
 
-  const STAGES = ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered'];
+  const STAGES = ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered', 'hold', 'cancelled'];
   let activeStageFilter = 'all';
 
   function stageLabel(stage) {
@@ -21,13 +21,32 @@
       tailor: 'stageTailor',
       finishing: 'stageFinishing',
       ready: 'stageReady',
-      delivered: 'stageDelivered'
+      delivered: 'stageDelivered',
+      hold: 'stageHold',
+      cancelled: 'stageCancelled'
     };
     return I18N.t(map[stage] || 'stageNew');
   }
 
+  function buildReadyMessage(order, customer) {
+    if (!order) return '';
+    const custName = customer && customer.name ? customer.name : '';
+    const total = Number(order.totalAmount) || 0;
+    const adv = Number(order.advanceAmount) || 0;
+    const bal = Math.max(0, total - adv);
+    const outfit = [order.designName, order.garmentType].filter(Boolean).join(' — ') || order.orderCode || '';
+    const greet = I18N.t('readyMsgGreeting').replace('{name}', custName || '—');
+    const body = I18N.t('readyMsgBody')
+      .replace('{code}', order.orderCode || '—')
+      .replace('{outfit}', outfit);
+    const payLine = bal > 0
+      ? I18N.t('readyMsgBalance').replace('{amount}', App.formatMoney(bal))
+      : I18N.t('readyMsgPaidFull');
+    return `${greet}\n\n${body}\n${payLine}\n\n${I18N.t('readyMsgClosing')}`;
+  }
+
   function isOverdue(order) {
-    if (!order || !order.deliveryDate || order.status === 'delivered') return false;
+    if (!order || !order.deliveryDate || order.status === 'delivered' || order.status === 'hold' || order.status === 'cancelled') return false;
     const today = new Date().toISOString().slice(0, 10);
     return order.deliveryDate < today;
   }
@@ -936,10 +955,21 @@
     const tailorRate = Number(order.tailorRate) || 0;
     const tailorAdv = Number(order.tailorAdvance) || 0;
     const tailorDue = Math.max(0, tailorRate - tailorAdv);
-    const totalCost = fabricCost + karigarRate + tailorRate;
+    const pipelineCost = window.CarnationPipeline
+      ? window.CarnationPipeline.summarizeOrder(order).extraCost
+      : (Array.isArray(order.pipeline) ? order.pipeline.reduce((s, it) => s + (it ? (Number(it.cost) || 0) : 0), 0) : 0);
+    const pipelinePaid = orderPayments
+      .filter((t) => t && t.partyType === 'pipeline')
+      .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const pipelineDue = Math.max(0, pipelineCost - pipelinePaid);
+    const totalCost = fabricCost + karigarRate + tailorRate + pipelineCost;
     const profit = total - totalCost;
-    const balance = Math.max(0, total - advance);
+    const balance = order.status === 'cancelled' ? 0 : Math.max(0, total - advance);
     const waNum = customer ? App.formatWaPhone(customer.phone) : '';
+    const readyWaText = order.status === 'ready' ? buildReadyMessage(order, customer) : '';
+    const readyWaUrl = readyWaText
+      ? (waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(readyWaText)}` : `https://wa.me/?text=${encodeURIComponent(readyWaText)}`)
+      : '';
 
     const People = window.CarnationPeople;
     const fabricDisplay = window.CarnationFabric
@@ -1032,6 +1062,15 @@
         })()}
       </div>
 
+      ${
+        order.status === 'ready'
+          ? `<div class="ready-wa-banner" id="od-ready-banner">
+              <div class="ready-wa-banner-title">✓ ${App.escapeHtml(I18N.t('readyBannerTitle'))}</div>
+              <a id="od-ready-wa" href="${readyWaUrl}" target="_blank" rel="noopener" class="btn btn-wa">${App.escapeHtml(I18N.t('readyMsgBtn'))}</a>
+            </div>`
+          : ''
+      }
+
       ${window.CarnationPipeline ? window.CarnationPipeline.renderSectionHtml(order, artisans, tailors) : ''}
 
       <div class="detail-section">
@@ -1071,6 +1110,14 @@
             <span>${I18N.t('orderTailorLabel')}</span>
             <strong class="money-value">${App.formatMoney(tailorRate)} • ${I18N.t('paidShort')}: ${App.formatMoney(tailorAdv)} • ${I18N.t('dueShort')}: ${App.formatMoney(tailorDue)}</strong>
           </div>
+          ${
+            pipelineCost > 0 || pipelinePaid > 0
+              ? `<div class="finance-out-row party-pipeline">
+                  <span>${I18N.t('partyPipeline')}</span>
+                  <strong class="money-value">${App.formatMoney(pipelineCost)} • ${I18N.t('paidShort')}: ${App.formatMoney(pipelinePaid)} • ${I18N.t('dueShort')}: ${App.formatMoney(pipelineDue)}</strong>
+                </div>`
+              : ''
+          }
         </div>
         <div class="detail-kv-grid" style="margin-top:10px;">
           <div class="detail-kv"><span>${I18N.t('totalCostLabel')}</span><strong class="money-value">${App.formatMoney(totalCost)}</strong></div>
@@ -1251,12 +1298,12 @@
         const tal = talMap.get(o.tailorId);
         const total = Number(o.totalAmount) || 0;
         const adv = Number(o.advanceAmount) || 0;
-        const bal = Math.max(0, total - adv);
+        const bal = o.status === 'cancelled' ? 0 : Math.max(0, total - adv);
         const overdue = isOverdue(o);
         const oPhotos = window.CarnationPhotos ? window.CarnationPhotos.getList(o) : (o.photo ? [o.photo] : []);
 
         return `
-        <div class="item-card ${overdue ? 'order-overdue' : ''}" data-open-order="${App.escapeHtml(o.id)}">
+        <div class="item-card ${overdue ? 'order-overdue' : ''} ${o.status === 'cancelled' ? 'order-cancelled' : ''}" data-open-order="${App.escapeHtml(o.id)}">
           <div class="item-card-row">
             ${
               oPhotos.length
@@ -1323,6 +1370,7 @@
     render,
     filterByStage,
     openOrderForm,
-    openOrderDetail
+    openOrderDetail,
+    buildReadyMessage
   };
 })();

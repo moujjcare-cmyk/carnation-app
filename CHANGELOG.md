@@ -4,6 +4,25 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v1.8.0] — 2026-12-31 (Pipeline Khata Sync, Canvas Image Slips, Ready WA Reminder, Monthly Summary & Hold/Cancelled)
+### Added & Improved
+- **Pipeline Costs → Order Profit & 1-Tap Khata Sync (`js/pipeline.js`, `js/khata.js`, `js/orders.js`):**
+  - Pipeline item costs now feed directly into Order Total Cost & Net Profit across Orders and Khata Cashbox.
+  - Added `partyType: 'pipeline'` (`partyPipeline`) with distinct styling, a `logToKhata` checkbox in `+ Send Piece`, a 1-tap `Log in Khata` button / `✓ In Khata` badge on piece cards, and automatic Khata tx update/deletion when editing or deleting linked pipeline pieces.
+- **Share Complete Slip (with Photos) as High-Res JPEG (`js/slips.js`):**
+  - Built an offline HTML5 `<canvas>` slip renderer (`renderSlipToCanvas`) producing clean privacy-filtered JPEG images (0.90 quality) complete with attached photos, shared via `navigator.share({ files })` with automatic download fallback.
+  - Strictly preserves role privacy across Customer, Karigar, and Tailor slip images.
+- **1-Tap "Order Ready + Balance" WhatsApp Message (`js/orders.js`):**
+  - Added `buildReadyMessage` and a prominent gold banner (`#od-ready-banner`) inside Order Detail when `status === 'ready'` to notify the customer with order code, outfit name, and remaining balance (or paid-in-full note) in 1 tap.
+- **Monthly Business Summary in Khata (`js/khata.js`):**
+  - Added collapsible `computeMonthlySummary` card with `‹ / ›` month switcher tracking Booked / Delivered / Cancelled orders, Total Sales, Order Costs (incl. pipeline), Est. Net Profit, Cash In (excl. capital), and Cash Out.
+- **Order `On Hold` & `Cancelled` Statuses (`js/orders.js`, `js/khata.js`, `js/pipeline.js`, `js/slips.js`, `js/app.js`, `js/people.js`):**
+  - Added `hold` and `cancelled` statuses across Orders, Khata, Slips, Dashboard (clickable exception pills below the 8-stage grid), People balances, and Alerts.
+  - Cancelled orders are excluded from receivables, payables, profit, overdue alerts, and active counters while keeping real ledger cash history intact.
+- Updated `js/guide.js` and `USER_GUIDE.md` Chapters 6, 9, and 10, bumped `sw.js` cache to `carnation-v1.8.0` (23 assets), and kept 100% bilingual `ur`/`en` parity.
+
+---
+
 ## [v1.7.2] — 2026-12-31 (Complete 12-Chapter Offline App Manual with Independent Urdu/English Mode)
 ### Added & Improved
 - **Upgraded App Manual (`js/guide.js`, `USER_GUIDE.md`, `css/style.css`):**

@@ -1,5 +1,5 @@
 /**
- * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v1.7.2)
+ * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v1.8.0)
  * Has its OWN independent Urdu / English language toggle (saved in localStorage['carnation_guide_lang'],
  * defaulting to Urdu 'ur') so you can read the manual in Urdu even when the rest of the app runs in English!
  */
@@ -107,14 +107,15 @@
       },
       {
         id: 'pipeline',
-        title: '6. 8 مراحل، اسٹیج ٹائم لائن، پیس-بائے-پیس پائپ لائن اور ڈیش بورڈ لائیو ویو',
+        title: '6. 10 مراحل، اسٹیج ٹائم لائن، پیس-بائے-پیس پائپ لائن اور ڈیش بورڈ لائیو ویو',
         summary: 'ایک ہی سوٹ کے الگ الگ حصوں (دوپٹہ ڈائنگ پر، قمیض اڈے پر، بارڈر رفوگر پر) کو الگ الگ ٹریک کریں۔',
         steps: [
-          'ہر آرڈر کے 8 واضح مراحل ہیں: نیا آرڈر → کپڑا → ڈیزائننگ / ڈائنگ → کاریگر → درزی → فنشنگ / ٹرائل → تیار → ڈیلیور۔',
-          'آرڈر ڈیٹیل میں مرحلہ بدلتے ہی نیچے "مراحل کی تاریخ (Stage Timeline)" میں تاریخ خودکار محفوظ ہو جاتی ہے۔',
+          'ہر آرڈر کے 8 فعال مراحل ہیں: نیا آرڈر → کپڑا → ڈیزائننگ / ڈائنگ → کاریگر → درزی → فنشنگ / ٹرائل → تیار → ڈیلیور، اس کے علاوہ 2 خصوصی اسٹیٹس: ہولڈ (On Hold) اور کینسل (Cancelled)۔',
+          'آرڈر ڈیٹیل میں مرحلہ بدلتے ہی نیچے "مراحل کی تاریخ (Stage Timeline)" میں تاریخ خودکار محفوظ ہو جاتی ہے۔ ہولڈ یا کینسل آرڈرز الرٹس اور بقایا سے الگ رہتے ہیں (جبکہ حقیقی کیش لیجر ہمیشہ محفوظ رہتا ہے)۔',
           'آرڈر کے اندر "+ حصہ بھیجیں" دبا کر ہر الگ حصے کا ریکارڈ رکھیں: کون سا حصہ (Dupatta/Shirt/Border)، کون سا کام (Dyeing/Rafoogar/Adda)، کس بندے کے پاس گیا، دینے کی تاریخ، متوقع واپسی، وصولی کی تاریخ، اختیاری خرچ اور نوٹ۔',
-          'جیسے ہی چیز واپس آئے، صرف "✓ وصول ہوا" دبائیں — وصولی کی تاریخ خود درج ہو جائے گی اور بیج سبز ہو جائے گا۔ تاریخ گزرنے پر لال "لیٹ!" الرٹ نظر آتا ہے۔',
-          'ڈیش بورڈ پر اب دو لائیو کارڈز ہیں: "لائیو آرڈر پائپ لائن" (8 کلک ایبل مراحل) اور "اس وقت باہر پڑے ہوئے کام" (جہاں سے 1-ٹَیپ ✓ پر وصول مارک بھی ہو سکتا ہے)۔'
+          'پائپ لائن کا خرچ براہِ راست آرڈر کی کل لاگت اور خالص منافع میں شامل ہوتا ہے — "کھاتے میں درج کریں" بٹن یا سب-ماڈل چیک باکس سے اسے 1 ٹیپ میں کھاتے (کیش باکس) میں بھی درج کریں۔',
+          'جیسے ہی چیز واپس آئے، صرف "✓ وصول ہوا" دبائیں۔ آرڈر "تیار" ہونے پر اوپر سنہری بینر سے 1 ٹیپ میں گاہک کو واٹس ایپ پر "آرڈر تیار ہے + بقایا" کا پیغام بھیجیں۔',
+          'ڈیش بورڈ پر اب دو لائیو کارڈز ہیں: "لائیو آرڈر پائپ لائن" (8 کلک ایبل مراحل + ہولڈ/کینسل پلز) اور "اس وقت باہر پڑے ہوئے کام" (جہاں سے 1-ٹَیپ ✓ پر وصول مارک بھی ہو سکتا ہے)۔'
         ]
       },
       {
@@ -143,24 +144,26 @@
       },
       {
         id: 'slips',
-        title: '9. 3 الگ پرچیاں (گاہک / کاریگر / درزی) اور سخت رازداری',
+        title: '9. 3 الگ پرچیاں (گاہک / کاریگر / درزی)، تصویر والی پرچی اور سخت رازداری',
         summary: 'ہر کسی کو صرف اس کے کام کی معلومات جائیں — قیمت اور گاہک کا راز مکمل محفوظ۔',
         steps: [
           'ہر آرڈر سے 3 الگ واٹس ایپ / پرنٹ پرچیاں بنتی ہیں: گاہک پرچی، کاریگر پرچی اور درزی پرچی۔',
           'گاہک پرچی: صرف آرڈر کی ریفرنس تصاویر، قیمت، ایڈوانس، بقایا، موجودہ مرحلہ اور گاہک کی ادائیگیوں کا ثبوت۔',
           'کاریگر پرچی: تصاویر (آرڈر + کاریگر/پِن نوٹس)، صرف مقدار و گرام (کوئی قیمت یا وینڈر نہیں)، کاریگر نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — گاہک کا نام، فون اور بیچنے کی قیمت کبھی نہیں جاتی۔',
           'درزی پرچی: تصاویر، ناپ، صرف مقدار و گرام، درزی نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — قیمت، وینڈر اور کاریگر ریٹ کبھی نہیں جاتا۔',
-          'پائپ لائن کے اخراجات اور دوسرے کاریگروں کی تفصیل بھی پرچیوں پر کبھی لیک نہیں ہوتی۔ پرچی میں کسی بھی تصویر پر ٹیپ کر کے زوم کیا جا سکتا ہے۔'
+          'اب آپ "تصویر والی پرچی شیئر کریں (واٹس ایپ)" بٹن سے مکمل آف لائن پرچی (تصاویر سمیت) ایک صاف ہائی ریز JPEG امیج کے طور پر سیدھا واٹس ایپ پر بھیج سکتے ہیں یا ڈاؤن لوڈ کر سکتے ہیں۔',
+          'پائپ لائن کے اخراجات اور دوسرے کاریگروں کی تفصیل بھی پرچیوں اور تصویر پرچیوں پر کبھی لیک نہیں ہوتی۔ پرچی میں کسی بھی تصویر پر ٹیپ کر کے زوم کیا جا سکتا ہے۔'
         ]
       },
       {
         id: 'khata',
-        title: '10. کھاتہ، رنگ دار پیمنٹس، ادائیگی کا ذریعہ اور لائیو کیش باکس',
-        summary: 'ہر آنے جانے والے روپے کا واضح حساب اور فوری واٹس ایپ رسید۔',
+        title: '10. کھاتہ، رنگ دار پیمنٹس، ماہانہ کاروباری خلاصہ اور لائیو کیش باکس',
+        summary: 'ہر آنے جانے والے روپے کا واضح حساب، ماہانہ نفع نقصان اور فوری واٹس ایپ رسید۔',
         steps: [
           'آرڈر یا کھاتہ ٹیب سے ہر ادائیگی اس کے ذریعے (Cash / JazzCash / EasyPaisa / Bank / Other) اور اس وقت کے کام کے مرحلے کے ساتھ درج کریں۔',
-          'آسان پہچان کے لیے الگ رنگ ہیں: گاہک سے وصولی (سبز)، کپڑا ادائیگی (نیلا)، کاریگر ادائیگی (گولڈ)، درزی ادائیگی (جامنی)۔',
-          'لائیو کیش فارمولا: ابتدائی ورکنگ کیپیٹل + کل وصولی − کل ادائیگی = موجودہ کیش (Live Cash in Hand)۔',
+          'آسان پہچان کے لیے الگ رنگ ہیں: گاہک سے وصولی (سبز)، کپڑا ادائیگی (نیلا)، کاریگر ادائیگی (گولڈ)، درزی ادائیگی (جامنی)، پائپ لائن اخراجات جیسے ڈائنگ/رفوگر (عنابی/ٹیل)۔',
+          'لائیو کیش فارمولا: ابتدائی ورکنگ کیپیٹل + کل وصولی − کل ادائیگی = موجودہ کیش (Live Cash in Hand)۔ کینسل آرڈرز بقایا اور منافع سے الگ رکھے جاتے ہیں۔',
+          'کھاتہ میں "ماہانہ کاروباری خلاصہ" کھولیں اور ‹ / › سے کسی بھی مہینے کے نئے/ڈیلیور/کینسل آرڈرز، کل سیل، آرڈر لاگت (پائپ لائن سمیت)، تخمینہ منافع اور نقد وصولی/اخراجات دیکھیں۔',
           'ہر پارٹی کی پروفائل میں اس کا کل بیلنس اور پیمنٹ ہسٹری خودکار اپڈیٹ ہوتی ہے، اور "WA" بٹن سے فوراً رازداری سے محفوظ رسید بھیجی جا سکتی ہے۔'
         ]
       },
@@ -253,14 +256,15 @@
       },
       {
         id: 'pipeline',
-        title: '6. 8 Stages, Stage Timeline, Piece-by-Piece Pipeline & Live Dashboard',
+        title: '6. 10 Stages, Stage Timeline, Piece-by-Piece Pipeline & Live Dashboard',
         summary: 'Track parallel movement of individual pieces (Dupatta at Dyeing, Shirt at Adda, Border at Rafoogar).',
         steps: [
-          'Orders move through 8 clear stages: New → Fabric → Designing / Dyeing → Karigar → Tailor → Finishing / Trial → Ready → Delivered.',
-          'Every stage change automatically records a timestamped entry inside the Stage Timeline.',
+          'Orders move through 8 active stages: New → Fabric → Designing / Dyeing → Karigar → Tailor → Finishing / Trial → Ready → Delivered, plus 2 special statuses: On Hold and Cancelled.',
+          'Every stage change automatically records a timestamped entry inside the Stage Timeline. On-Hold and Cancelled orders stay excluded from alerts & receivables (while real ledger cash truth stays intact).',
           'Inside Order Detail, tap "+ Send Piece" to log individual pieces with Process, Worker (Name + Role), Sent Date, Expected Return, Received Date, optional Cost, and Quick Notes.',
-          'Tap "✓ Mark Received" the moment a piece returns to log the receiving date and turn the card green. Past-due pieces highlight red as Overdue.',
-          'The Dashboard shows two live cards: "Live Order Pipeline" (clickable 8-stage counters) and "Currently Out with Workers" with 1-tap ✓ receive.'
+          'Pipeline costs automatically feed into Order Total Cost & Net Profit — use the "Log in Khata" button or sub-modal checkbox to sync them into the Cashbox in 1 tap.',
+          'Tap "✓ Mark Received" the moment a piece returns. When an order reaches "Ready", a prominent gold banner lets you send a 1-tap "Order Ready + Balance" WhatsApp message.',
+          'The Dashboard shows two live cards: "Live Order Pipeline" (clickable 8-stage counters + On-Hold/Cancelled pills) and "Currently Out with Workers" with 1-tap ✓ receive.'
         ]
       },
       {
@@ -289,24 +293,26 @@
       },
       {
         id: 'slips',
-        title: '9. 3 Role-Based Slips (Customer / Karigar / Tailor) & Strict Privacy',
+        title: '9. 3 Role-Based Slips (Customer / Karigar / Tailor), Image Slips & Strict Privacy',
         summary: 'Every role sees only what belongs to them — selling prices and client info never leak.',
         steps: [
           'Every order generates 3 WhatsApp/print slips: Customer, Karigar, and Tailor.',
           'Customer Slip: order reference photos only, selling price, advance, balance, current work stage, and customer payment history.',
           'Karigar Slip: photos (order + Karigar/pinned notes), qty/variety-only fabric (no rates or vendors), Karigar notes, deadline, and own rate/payments — NO customer name/phone or selling price.',
           'Tailor Slip: photos, measurements, qty/variety-only fabric, Tailor notes, deadline, and own rate/payments — NO selling price, vendor, or Karigar rate.',
-          'Pipeline extra costs and other workers never leak onto slips. Tap any slip photo to zoom fullscreen.'
+          'Tap "Share Slip as Image (WhatsApp)" to generate an offline high-res JPEG slip complete with attached photos — ready to share directly or download.',
+          'Pipeline extra costs and other workers never leak onto slips or generated slip images. Tap any slip photo to zoom fullscreen.'
         ]
       },
       {
         id: 'khata',
-        title: '10. Auto-Linked Khata, Color-Coded Payments & Live Cashbox',
-        summary: 'Track cash in/out with payment methods, work stages, and WhatsApp receipts.',
+        title: '10. Auto-Linked Khata, Color-Coded Payments, Monthly Summary & Live Cashbox',
+        summary: 'Track cash in/out with payment methods, monthly profit reports, and WhatsApp receipts.',
         steps: [
           'Record every payment with method (Cash / JazzCash / EasyPaisa / Bank / Other) and the order work stage at payment time.',
-          'Color coding makes scanning effortless: Customer In (Emerald), Fabric Out (Sky Blue), Karigar Out (Gold), Tailor Out (Plum).',
-          'Formula: Opening Working Capital + Total In − Total Out = Live Cash in Hand.',
+          'Color coding makes scanning effortless: Customer In (Emerald), Fabric Out (Sky Blue), Karigar Out (Gold), Tailor Out (Plum), Pipeline Out (Dyeing/Rafoo).',
+          'Formula: Opening Working Capital + Total In − Total Out = Live Cash in Hand. Cancelled orders stay excluded from receivables & profit.',
+          'Open "Monthly Business Summary" in Khata and use ‹ / › to view any month\'s Booked / Delivered / Cancelled orders, Total Sales, Order Costs (incl. pipeline), Est. Net Profit, Cash In, and Cash Out.',
           'Worker and customer profiles auto-update balances and payment history, with 1-tap role-safe WhatsApp receipts.'
         ]
       },

@@ -238,7 +238,18 @@
                     ${it.expectedDate ? `<span>${esc(t('pipelineExpectedDateLabel', 'Expected'))}: <strong>${esc(it.expectedDate)}</strong></span>` : ''}
                     ${!out ? `<span class="pipeline-recv-date">${esc(t('pipelineReceivedDateLabel', 'Received'))}: <strong>${esc(it.receivedDate)} ✓</strong></span>` : ''}
                   </div>
-                  ${Number(it.cost) > 0 ? `<div class="pipeline-cost-line">${esc(t('pipelineCostLabel', 'Cost'))}: <strong class="money-value">${fmtMoney(it.cost)}</strong></div>` : ''}
+                  ${
+                    Number(it.cost) > 0
+                      ? `<div class="pipeline-cost-line">
+                          <span>${esc(t('pipelineCostLabel', 'Cost'))}: <strong class="money-value">${fmtMoney(it.cost)}</strong></span>
+                          ${
+                            it.khataTxId
+                              ? `<span class="badge badge-success">✓ ${esc(t('pipelineInKhataBadge', 'In Khata'))}</span>`
+                              : `<button type="button" class="btn btn-gold btn-sm pipeline-khata-btn" data-pipe-khata="${esc(it.id)}">${esc(t('pipelineLogKhataBtn', 'Log in Khata'))}</button>`
+                          }
+                        </div>`
+                      : ''
+                  }
                   ${it.notes ? `<div class="pipeline-note-line">${esc(it.notes)}</div>` : ''}
                   <div class="pipeline-card-actions">
                     ${
@@ -485,6 +496,11 @@
           </div>
         </div>
 
+        <label class="checkbox-row" style="font-size:12.5px;">
+          <input type="checkbox" name="logToKhata" ${it.khataTxId ? 'checked' : ''}>
+          <span>${esc(t('pipelineAutoLogKhataLabel', 'Also record this cost in Khata (Cashbox)'))}</span>
+        </label>
+
         <div class="form-field">
           <label class="form-label" for="pipe-notes">${esc(t('fieldNotes', 'Notes'))}</label>
           <textarea id="pipe-notes" name="notes" class="form-textarea">${esc(it.notes || '')}</textarea>
@@ -695,6 +711,7 @@
           }
 
           const now = new Date().toISOString();
+          const wantKhata = Boolean(form.querySelector('[name="logToKhata"]')?.checked);
           const entry = {
             id: isEdit ? it.id : App.generateId('pip'),
             piece,
@@ -707,6 +724,7 @@
             expectedDate: form.querySelector('[name="expectedDate"]')?.value || '',
             receivedDate: form.querySelector('[name="receivedDate"]')?.value || '',
             cost: Number(form.querySelector('[name="cost"]')?.value) || 0,
+            khataTxId: it.khataTxId || '',
             notes: (form.querySelector('[name="notes"]')?.value || '').trim(),
             createdAt: it.createdAt || now,
             updatedAt: now
@@ -721,7 +739,20 @@
             order.pipeline.push(entry);
           }
           order.updatedAt = now;
-          await DB.put('orders', order);
+
+          if (window.CarnationKhata) {
+            if (wantKhata && entry.cost > 0) {
+              await window.CarnationKhata.logPipelineCostToKhata(order, entry);
+            } else if (entry.khataTxId && (!wantKhata || entry.cost <= 0)) {
+              await DB.delete('ledger', entry.khataTxId);
+              entry.khataTxId = '';
+              await DB.put('orders', order);
+            } else {
+              await DB.put('orders', order);
+            }
+          } else {
+            await DB.put('orders', order);
+          }
 
           if (window.CarnationNotes && entry.notes) {
             await window.CarnationNotes.autoLearn('order', entry.notes);
@@ -761,6 +792,17 @@
       });
     });
 
+    section.querySelectorAll('[data-pipe-khata]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const entry = getItems(order).find((x) => x.id === btn.dataset.pipeKhata);
+        if (!entry || !window.CarnationKhata) return;
+        await window.CarnationKhata.logPipelineCostToKhata(order, entry);
+        toast(t('pipelineLoggedKhataToast', 'Pipeline cost recorded in Khata ✓'));
+        await getApp()?.refreshAll();
+        if (typeof onOrderUpdated === 'function') onOrderUpdated(order);
+      });
+    });
+
     section.querySelectorAll('[data-pipe-receive]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const entry = getItems(order).find((x) => x.id === btn.dataset.pipeReceive);
@@ -794,6 +836,10 @@
     section.querySelectorAll('[data-pipe-del]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (!window.confirm(t('confirmDelete', 'Delete?'))) return;
+        const target = getItems(order).find((x) => x.id === btn.dataset.pipeDel);
+        if (target && target.khataTxId) {
+          await DB.delete('ledger', target.khataTxId);
+        }
         order.pipeline = getItems(order).filter((x) => x.id !== btn.dataset.pipeDel);
         order.updatedAt = new Date().toISOString();
         await DB.put('orders', order);
@@ -815,9 +861,7 @@
     const DB = getDB();
 
     if (stagesWrap) {
-      const stages = (Orders && Array.isArray(Orders.STAGES))
-        ? Orders.STAGES
-        : ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered'];
+      const mainStages = ['new', 'fabric', 'designing', 'karigar', 'tailor', 'finishing', 'ready', 'delivered'];
       const labelFn = (s) => {
         const map = {
           new: 'stageNew',
@@ -827,20 +871,34 @@
           tailor: 'stageTailor',
           finishing: 'stageFinishing',
           ready: 'stageReady',
-          delivered: 'stageDelivered'
+          delivered: 'stageDelivered',
+          hold: 'stageHold',
+          cancelled: 'stageCancelled'
         };
         return t(map[s] || 'stageNew', s);
       };
 
       const counts = {};
-      stages.forEach((s) => { counts[s] = 0; });
+      mainStages.forEach((s) => { counts[s] = 0; });
+      let holdCount = 0;
+      let cancelledCount = 0;
       (orders || []).forEach((o) => {
         if (!o) return;
         const st = o.status || 'new';
-        counts[st] = (counts[st] || 0) + 1;
+        if (st === 'hold') holdCount += 1;
+        else if (st === 'cancelled') cancelledCount += 1;
+        else counts[st] = (counts[st] || 0) + 1;
       });
 
-      stagesWrap.innerHTML = stages
+      const exceptionHtml =
+        holdCount > 0 || cancelledCount > 0
+          ? `<div class="dash-exception-row">
+              ${holdCount > 0 ? `<button type="button" class="dash-exception-pill stage-badge-hold" data-dash-stage="hold">${esc(labelFn('hold'))}: <strong>${holdCount}</strong></button>` : ''}
+              ${cancelledCount > 0 ? `<button type="button" class="dash-exception-pill stage-badge-cancelled" data-dash-stage="cancelled">${esc(labelFn('cancelled'))}: <strong>${cancelledCount}</strong></button>` : ''}
+            </div>`
+          : '';
+
+      stagesWrap.innerHTML = mainStages
         .map(
           (s) => `
           <button type="button" class="dash-stage-pill stage-badge-${esc(s)}" data-dash-stage="${esc(s)}">
@@ -848,7 +906,7 @@
             <strong class="dash-stage-count">${counts[s] || 0}</strong>
           </button>`
         )
-        .join('');
+        .join('') + exceptionHtml;
 
       stagesWrap.querySelectorAll('[data-dash-stage]').forEach((btn) => {
         btn.addEventListener('click', () => {

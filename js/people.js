@@ -343,6 +343,7 @@
       return { agreed: Number(o.totalAmount) || 0, paid: Number(o.advanceAmount) || 0 };
     };
     linked.forEach((o) => {
+      if (o.status === 'cancelled') return;
       const rb = roleBalance(o);
       sumAgreed += rb.agreed;
       sumPaid += rb.paid;
@@ -366,7 +367,7 @@
         ? linked
             .map((o) => {
               const rb = roleBalance(o);
-              const bal = Math.max(0, rb.agreed - rb.paid);
+              const bal = o.status === 'cancelled' ? 0 : Math.max(0, rb.agreed - rb.paid);
               const roleDate =
                 type === 'karigar'
                   ? (o.karigarDeadline || o.deliveryDate || '')

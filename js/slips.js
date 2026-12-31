@@ -47,7 +47,9 @@
       tailor: 'stageTailor',
       finishing: 'stageFinishing',
       ready: 'stageReady',
-      delivered: 'stageDelivered'
+      delivered: 'stageDelivered',
+      hold: 'stageHold',
+      cancelled: 'stageCancelled'
     };
     return I18N.t(map[s] || 'stageNew');
   }
@@ -332,6 +334,354 @@
     return lines.join('\n');
   }
 
+  function loadImageSafe(src) {
+    return new Promise((resolve) => {
+      if (!src) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const raw = String(text == null ? '' : text);
+    if (!raw) return [''];
+    const paragraphs = raw.split(/\r?\n/);
+    const lines = [];
+    paragraphs.forEach((para) => {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        lines.push('');
+        return;
+      }
+      let cur = words[0];
+      for (let i = 1; i < words.length; i += 1) {
+        const test = `${cur} ${words[i]}`;
+        if (ctx.measureText(test).width <= maxWidth) {
+          cur = test;
+        } else {
+          lines.push(cur);
+          cur = words[i];
+        }
+      }
+      lines.push(cur);
+    });
+    return lines.length ? lines : [''];
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  async function renderSlipToCanvas(order, data) {
+    const W = 900;
+    const PAD = 36;
+    const INNER_W = W - PAD * 2;
+    const isRtl = I18N.getLang() === 'ur';
+    const fontStack = isRtl
+      ? '"Noto Nastaliq Urdu", "Segoe UI", Tahoma, Arial, sans-serif'
+      : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+    const logoImg = await loadImageSafe('./icons/icon-192.png');
+    const photoSrcs = Array.isArray(data.photos) ? data.photos.slice(0, 6) : [];
+    const loadedPhotos = (await Promise.all(photoSrcs.map((src) => loadImageSafe(src)))).filter(Boolean);
+
+    const measureCanvas = document.createElement('canvas');
+    measureCanvas.width = W;
+    measureCanvas.height = 100;
+    const mCtx = measureCanvas.getContext('2d');
+
+    const drawListSectionHeight = (title, items) => {
+      if (!items || !items.length) return 0;
+      mCtx.font = `500 22px ${fontStack}`;
+      let h = 44;
+      items.forEach((it) => {
+        const ls = wrapCanvasLines(mCtx, `• ${it}`, INNER_W - 44);
+        h += ls.length * 32 + 6;
+      });
+      return h + 28;
+    };
+
+    const kvHeight = (arr) => {
+      if (!arr || !arr.length) return 0;
+      const rows = Math.ceil(arr.length / 2);
+      return rows * 76 + (rows - 1) * 12;
+    };
+
+    let H = 0;
+    H += 148; // header
+    H += 22;
+    if (data.privacyNote) H += 52;
+    H += kvHeight(data.fields) + 20;
+
+    const paymentLines = (Array.isArray(data.rolePayments) ? data.rolePayments : []).map(formatPaymentLine);
+    if (paymentLines.length) H += drawListSectionHeight(I18N.t('slipPaymentHistoryTitle'), paymentLines);
+    if (Array.isArray(data.customizations) && data.customizations.length) {
+      H += drawListSectionHeight(I18N.t('slipCustomizationsTitle'), data.customizations);
+    }
+    const fabLines = (Array.isArray(data.fabricSummary) ? data.fabricSummary : []).map(formatFabricLine);
+    if (fabLines.length) H += drawListSectionHeight(I18N.t('slipFabricBreakdownTitle'), fabLines);
+    if ((data.measurements && data.measurements.length) || data.dupattaNotes) {
+      H += 46 + kvHeight(data.measurements) + 22;
+      if (data.dupattaNotes) {
+        mCtx.font = `500 21px ${fontStack}`;
+        H += wrapCanvasLines(mCtx, `${I18N.t('mDupattaNotes')}: ${data.dupattaNotes}`, INNER_W - 40).length * 30 + 16;
+      }
+    }
+    const instLines = data.instructions && data.instructions.length ? data.instructions : [I18N.t('slipNoInstructions')];
+    H += drawListSectionHeight(I18N.t('diaryTitle'), instLines);
+    if (loadedPhotos.length) {
+      const pRows = Math.ceil(loadedPhotos.length / 2);
+      H += 48 + pRows * 260 + (pRows - 1) * 14 + 26;
+    }
+    H += 72; // footer
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = Math.max(400, H);
+    const ctx = canvas.getContext('2d');
+    ctx.direction = isRtl ? 'rtl' : 'ltr';
+
+    // Warm ivory background
+    ctx.fillStyle = '#FFFDFB';
+    ctx.fillRect(0, 0, W, canvas.height);
+
+    // Header gradient
+    const grad = ctx.createLinearGradient(0, 0, W, 148);
+    grad.addColorStop(0, '#521329');
+    grad.addColorStop(1, '#2B0A16');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 148);
+    ctx.fillStyle = '#DFB658';
+    ctx.fillRect(0, 144, W, 4);
+
+    if (logoImg) {
+      ctx.save();
+      drawRoundedRect(ctx, isRtl ? W - PAD - 78 : PAD, 33, 78, 78, 16);
+      ctx.clip();
+      ctx.drawImage(logoImg, isRtl ? W - PAD - 78 : PAD, 33, 78, 78);
+      ctx.restore();
+    }
+
+    const brandX = isRtl ? W - PAD - (logoImg ? 96 : 0) : PAD + (logoImg ? 96 : 0);
+    ctx.textAlign = isRtl ? 'right' : 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#DFB658';
+    ctx.font = `800 32px ${fontStack}`;
+    ctx.fillText('CARNATION BY HINA', brandX, 38);
+    ctx.fillStyle = '#F7EAF0';
+    ctx.font = `600 22px ${fontStack}`;
+    ctx.fillText(String(data.headerTitle || ''), brandX, 82);
+
+    // Order code gold pill
+    const codeText = String(order.orderCode || '');
+    if (codeText) {
+      ctx.font = `800 22px ${fontStack}`;
+      const pillW = Math.max(128, ctx.measureText(codeText).width + 36);
+      const pillX = isRtl ? PAD : W - PAD - pillW;
+      ctx.fillStyle = '#DFB658';
+      drawRoundedRect(ctx, pillX, 50, pillW, 46, 23);
+      ctx.fill();
+      ctx.fillStyle = '#2B0A16';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(codeText, pillX + pillW / 2, 73);
+    }
+
+    let y = 170;
+    ctx.textBaseline = 'top';
+
+    if (data.privacyNote) {
+      ctx.fillStyle = '#F6ECE0';
+      drawRoundedRect(ctx, PAD, y, INNER_W, 40, 10);
+      ctx.fill();
+      ctx.fillStyle = '#6B4E2E';
+      ctx.font = `600 18px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(data.privacyNote), W / 2, y + 20);
+      ctx.textBaseline = 'top';
+      y += 52;
+    }
+
+    const drawKvGrid = (arr) => {
+      if (!arr || !arr.length) return;
+      const colW = (INNER_W - 14) / 2;
+      for (let i = 0; i < arr.length; i += 2) {
+        for (let c = 0; c < 2; c += 1) {
+          const item = arr[i + c];
+          if (!item) continue;
+          const x = isRtl ? W - PAD - colW - c * (colW + 14) : PAD + c * (colW + 14);
+          ctx.fillStyle = '#FAF4EE';
+          drawRoundedRect(ctx, x, y, colW, 74, 12);
+          ctx.fill();
+          ctx.strokeStyle = '#EADCD2';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.textAlign = isRtl ? 'right' : 'left';
+          const tx = isRtl ? x + colW - 16 : x + 16;
+          ctx.fillStyle = '#7A5E68';
+          ctx.font = `600 17px ${fontStack}`;
+          ctx.fillText(String(item.label || ''), tx, y + 12, colW - 32);
+          ctx.fillStyle = '#2A1019';
+          ctx.font = `800 22px ${fontStack}`;
+          ctx.fillText(String(item.value || '—'), tx, y + 38, colW - 32);
+        }
+        y += 86;
+      }
+      y += 8;
+    };
+
+    const drawListSection = (title, items, goldAccent = false) => {
+      if (!items || !items.length) return;
+      const secH = drawListSectionHeight(title, items) - 14;
+      ctx.fillStyle = goldAccent ? '#FCF6E6' : '#FAF4EE';
+      drawRoundedRect(ctx, PAD, y, INNER_W, secH, 14);
+      ctx.fill();
+      ctx.strokeStyle = goldAccent ? '#DFB658' : '#EADCD2';
+      ctx.lineWidth = goldAccent ? 2 : 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      const tx = isRtl ? W - PAD - 20 : PAD + 20;
+      ctx.fillStyle = goldAccent ? '#8C6616' : '#521329';
+      ctx.font = `800 21px ${fontStack}`;
+      ctx.fillText(String(title), tx, y + 14, INNER_W - 40);
+
+      let ly = y + 48;
+      ctx.fillStyle = '#2D141D';
+      ctx.font = `500 21px ${fontStack}`;
+      items.forEach((it) => {
+        const ls = wrapCanvasLines(ctx, `• ${it}`, INNER_W - 44);
+        ls.forEach((line) => {
+          ctx.fillText(line, tx, ly);
+          ly += 31;
+        });
+        ly += 6;
+      });
+      y += secH + 16;
+    };
+
+    drawKvGrid(data.fields);
+    if (paymentLines.length) drawListSection(I18N.t('slipPaymentHistoryTitle'), paymentLines, false);
+    if (Array.isArray(data.customizations) && data.customizations.length) {
+      drawListSection(I18N.t('slipCustomizationsTitle'), data.customizations, true);
+    }
+    if (fabLines.length) drawListSection(I18N.t('slipFabricBreakdownTitle'), fabLines, false);
+
+    if ((data.measurements && data.measurements.length) || data.dupattaNotes) {
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      ctx.fillStyle = '#521329';
+      ctx.font = `800 22px ${fontStack}`;
+      ctx.fillText(I18N.t('orderMeasurementsTitle'), isRtl ? W - PAD : PAD, y + 4);
+      y += 40;
+      drawKvGrid(data.measurements);
+      if (data.dupattaNotes) {
+        ctx.fillStyle = '#2D141D';
+        ctx.font = `600 20px ${fontStack}`;
+        wrapCanvasLines(ctx, `${I18N.t('mDupattaNotes')}: ${data.dupattaNotes}`, INNER_W - 24).forEach((ln) => {
+          ctx.fillText(ln, isRtl ? W - PAD : PAD, y);
+          y += 28;
+        });
+        y += 14;
+      }
+    }
+
+    drawListSection(I18N.t('diaryTitle'), instLines, false);
+
+    if (loadedPhotos.length) {
+      ctx.textAlign = isRtl ? 'right' : 'left';
+      ctx.fillStyle = '#521329';
+      ctx.font = `800 22px ${fontStack}`;
+      ctx.fillText(`${I18N.t('photoPreviewTitle')} (${loadedPhotos.length})`, isRtl ? W - PAD : PAD, y + 4);
+      y += 42;
+      const colW = (INNER_W - 14) / 2;
+      const pH = 260;
+      for (let i = 0; i < loadedPhotos.length; i += 2) {
+        for (let c = 0; c < 2; c += 1) {
+          const img = loadedPhotos[i + c];
+          if (!img) continue;
+          const x = isRtl ? W - PAD - colW - c * (colW + 14) : PAD + c * (colW + 14);
+          ctx.save();
+          drawRoundedRect(ctx, x, y, colW, pH, 14);
+          ctx.clip();
+          // Aspect-fill cover crop
+          const scale = Math.max(colW / (img.naturalWidth || img.width || 1), pH / (img.naturalHeight || img.height || 1));
+          const dw = (img.naturalWidth || img.width) * scale;
+          const dh = (img.naturalHeight || img.height) * scale;
+          ctx.drawImage(img, x + (colW - dw) / 2, y + (pH - dh) / 2, dw, dh);
+          ctx.restore();
+          ctx.strokeStyle = '#DFB658';
+          ctx.lineWidth = 1.5;
+          drawRoundedRect(ctx, x, y, colW, pH, 14);
+          ctx.stroke();
+        }
+        y += pH + 14;
+      }
+      y += 12;
+    }
+
+    // Footer
+    ctx.fillStyle = '#8C707A';
+    ctx.font = `600 18px ${fontStack}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Carnation By Hina  •  ${new Date().toISOString().slice(0, 10)}`, W / 2, canvas.height - 40);
+
+    return canvas;
+  }
+
+  async function shareSlipAsImage(order, role, data, waText) {
+    const canvas = await renderSlipToCanvas(order, data);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.90));
+    if (!blob) throw new Error('CANVAS_BLOB_FAILED');
+    const safeCode = String(order.orderCode || 'order').replace(/[^a-zA-Z0-9_-]/g, '');
+    const fileName = `${safeCode}-${role}-slip.jpg`;
+
+    if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `${order.orderCode || 'Carnation'} — ${data.headerTitle}`,
+            text: waText
+          });
+          return { shared: true, fileName };
+        } catch (err) {
+          if (err && err.name === 'AbortError') return { aborted: true, fileName };
+        }
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    App.showToast(I18N.t('slipImageDownloadedToast'));
+    return { downloaded: true, fileName };
+  }
+
   function openSlip(role, context) {
     const { order } = context;
     const data = buildSlipData(role, context);
@@ -422,6 +772,7 @@
     const fullHtml = `
       ${slipCardHtml}
       <div class="slip-actions-row">
+        <button type="button" id="slip-share-img-btn" class="btn btn-gold">${I18N.t('slipShareImageBtn')}</button>
         <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-wa">${I18N.t('slipSendWa')}</a>
         <div class="slip-actions-sub">
           <button type="button" id="slip-copy-btn" class="btn btn-outline btn-sm">${I18N.t('slipCopy')}</button>
@@ -437,6 +788,24 @@
           }
         });
       });
+
+      const shareImgBtn = body.querySelector('#slip-share-img-btn');
+      if (shareImgBtn) {
+        shareImgBtn.addEventListener('click', async () => {
+          const orig = shareImgBtn.textContent;
+          shareImgBtn.disabled = true;
+          shareImgBtn.textContent = I18N.t('slipGeneratingImg');
+          try {
+            await shareSlipAsImage(order, role, data, waText);
+          } catch (err) {
+            console.error('[Slip Image Share Error]', err);
+            App.showToast(I18N.t('slipImageErrorToast'), true);
+          } finally {
+            shareImgBtn.disabled = false;
+            shareImgBtn.textContent = orig;
+          }
+        });
+      }
 
       body.querySelector('#slip-copy-btn').addEventListener('click', async () => {
         try {
@@ -479,6 +848,8 @@
     mountButtons,
     openSlip,
     buildSlipData,
-    buildWhatsAppText
+    buildWhatsAppText,
+    renderSlipToCanvas,
+    shareSlipAsImage
   };
 })();
