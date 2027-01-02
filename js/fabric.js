@@ -1,7 +1,8 @@
 /**
- * Carnation By Hina — Fabric Yardage Calculator & Master Design Customization Diff (v1.4.0)
- * Provides garment-based yardage presets, interactive per-piece fabric breakdown,
- * privacy-safe slip summaries, and automatic diffing from Master Design Blueprints.
+ * Carnation By Hina — Fabric Yardage Calculator & Master Design Customization Diff (v2.1.0)
+ * Supports direct-amount rows (no yards required), two-way reverse per-yard calculator,
+ * quick sum/math (`1000+2000`), compact Mini Boutique Calculator toggle, privacy-safe slip summaries,
+ * and automatic customization diffing (including extra-item name diffs with zero price leakage).
  */
 (function () {
   const I18N = window.CarnationI18n;
@@ -110,6 +111,19 @@
       : `fab_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   }
 
+  function evalNum(raw) {
+    if (window.CarnationDesignStudio && typeof window.CarnationDesignStudio.evaluateAmountExpr === 'function') {
+      return window.CarnationDesignStudio.evaluateAmountExpr(raw);
+    }
+    const str = String(raw == null ? '' : raw).replace(/,/g, '').replace(/\s+/g, '');
+    if (!str) return { value: 0, expr: '' };
+    if (/^[0-9.+]+$/.test(str) && str.includes('+')) {
+      const sum = str.split('+').reduce((s, p) => s + (parseFloat(p) || 0), 0);
+      return { value: Math.max(0, Math.round(sum)), expr: str };
+    }
+    return { value: Math.max(0, Math.round(parseFloat(str) || 0)), expr: '' };
+  }
+
   function roundQty(n) {
     return Math.round((Number(n) || 0) * 100) / 100;
   }
@@ -152,6 +166,8 @@
       .map((row) => {
         const yards = Number(row.yards) || 0;
         const rate = Number(row.rate) || 0;
+        const explicitCost = Math.max(0, Math.round(Number(row.cost) || 0));
+        const cost = yards > 0 && rate > 0 ? Math.round(yards * rate) : explicitCost;
         return {
           id: row.id || makeId(),
           part: String(row.part || '').trim(),
@@ -161,7 +177,7 @@
           yards,
           unit: row.unit === 'm' ? 'm' : 'yds',
           rate,
-          cost: Math.round(yards * rate)
+          cost
         };
       });
   }
@@ -177,12 +193,11 @@
       if (!row) return;
       const yards = Number(row.yards) || 0;
       const rate = Number(row.rate) || 0;
-      const cost = row.cost !== undefined && rate === 0 && yards === 0
-        ? Number(row.cost) || 0
-        : Math.round(yards * rate);
+      const explicitCost = Math.max(0, Math.round(Number(row.cost) || 0));
+      const cost = yards > 0 && rate > 0 ? Math.round(yards * rate) : explicitCost;
       totalYards += yards;
       totalCost += cost;
-      if (row.part || row.fabric || yards > 0 || rate > 0) count += 1;
+      if (row.part || row.fabric || yards > 0 || rate > 0 || cost > 0) count += 1;
     });
     return {
       totalYards: roundQty(totalYards),
@@ -215,9 +230,9 @@
   }
 
   function renderRowHtml(row) {
-    const yardsVal = Number(row.yards) > 0 ? row.yards : '';
-    const rateVal = Number(row.rate) > 0 ? row.rate : '';
-    const cost = Math.round((Number(row.yards) || 0) * (Number(row.rate) || 0));
+    const yards = Number(row.yards) || 0;
+    const rate = Number(row.rate) || 0;
+    const cost = yards > 0 && rate > 0 ? Math.round(yards * rate) : Math.max(0, Math.round(Number(row.cost) || 0));
     const unit = row.unit === 'm' ? 'm' : 'yds';
 
     return `
@@ -244,10 +259,10 @@
             }
           </select>
         </div>
-        <div class="fabric-row-grid-3">
+        <div class="fabric-row-grid-2-nums">
           <div class="fabric-mini-field">
             <span>${esc(I18N.t('fabricYardsLabel'))}</span>
-            <input type="number" step="0.25" min="0" inputmode="decimal" class="form-input" data-f="yards" placeholder="0" value="${esc(yardsVal)}">
+            <input type="number" step="0.25" min="0" inputmode="decimal" class="form-input" data-f="yards" placeholder="0" value="${esc(yards > 0 ? yards : '')}">
           </div>
           <div class="fabric-mini-field">
             <span>&nbsp;</span>
@@ -258,7 +273,11 @@
           </div>
           <div class="fabric-mini-field">
             <span>${esc(I18N.t('fabricRateLabel'))}</span>
-            <input type="number" min="0" inputmode="numeric" class="form-input" data-f="rate" placeholder="0" value="${esc(rateVal)}">
+            <input type="number" min="0" inputmode="numeric" class="form-input" data-f="rate" placeholder="0" value="${esc(rate > 0 ? rate : '')}">
+          </div>
+          <div class="fabric-mini-field">
+            <span>${esc(I18N.t('fabricDirectCostLabel'))}</span>
+            <input type="text" inputmode="text" class="form-input" data-f="cost" placeholder="0 / 1000+500" value="${esc(cost > 0 ? cost : '')}">
           </div>
         </div>
       </div>`;
@@ -276,6 +295,23 @@
           <div class="fabric-calc-actions">
             <button type="button" class="btn btn-outline btn-sm" id="${esc(prefix)}-preset-btn">${esc(I18N.t('fabricApplyPreset'))}</button>
             <button type="button" class="btn btn-primary btn-sm" id="${esc(prefix)}-add-btn">${esc(I18N.t('fabricAddPiece'))}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="${esc(prefix)}-calc-toggle">🧮 ${esc(I18N.t('miniCalcBtn'))}</button>
+          </div>
+        </div>
+        <div class="mini-calc-box hidden" id="${esc(prefix)}-mini-calc">
+          <div class="mini-calc-row">
+            <span class="mini-calc-title">${esc(I18N.t('miniCalcReverseLabel'))}</span>
+            <div class="mini-calc-inputs">
+              <input type="text" inputmode="text" class="form-input" id="${esc(prefix)}-mc-total" placeholder="${esc(I18N.t('miniCalcTotalPh'))}">
+              <span class="mini-calc-op">÷</span>
+              <input type="number" step="0.25" min="0" inputmode="decimal" class="form-input" id="${esc(prefix)}-mc-yds" placeholder="${esc(I18N.t('fabricYardsLabel'))}">
+            </div>
+            <div class="mini-calc-result money-value" id="${esc(prefix)}-mc-rate-out">= Rs 0 / ${esc(I18N.t('fabricUnitYds'))}</div>
+          </div>
+          <div class="mini-calc-row">
+            <span class="mini-calc-title">${esc(I18N.t('miniCalcSumLabel'))}</span>
+            <input type="text" inputmode="text" class="form-input" id="${esc(prefix)}-mc-expr" placeholder="1000+2000+2000">
+            <div class="mini-calc-result money-value" id="${esc(prefix)}-mc-expr-out">= Rs 0</div>
           </div>
         </div>
         <p class="fabric-calc-hint">${esc(I18N.t('fabricAutoCalcHint'))}</p>
@@ -300,6 +336,33 @@
     const summaryEl = container.querySelector(`#${prefix}-summary`);
     const presetBtn = container.querySelector(`#${prefix}-preset-btn`);
     const addBtn = container.querySelector(`#${prefix}-add-btn`);
+    const calcToggle = container.querySelector(`#${prefix}-calc-toggle`);
+    const calcBox = container.querySelector(`#${prefix}-mini-calc`);
+
+    if (calcToggle && calcBox) {
+      calcToggle.addEventListener('click', () => {
+        calcBox.classList.toggle('hidden');
+      });
+      const mcTotal = calcBox.querySelector(`#${prefix}-mc-total`);
+      const mcYds = calcBox.querySelector(`#${prefix}-mc-yds`);
+      const mcRateOut = calcBox.querySelector(`#${prefix}-mc-rate-out`);
+      const mcExpr = calcBox.querySelector(`#${prefix}-mc-expr`);
+      const mcExprOut = calcBox.querySelector(`#${prefix}-mc-expr-out`);
+
+      const updateReverse = () => {
+        const tot = evalNum(mcTotal?.value || '').value;
+        const yds = Number(mcYds?.value) || 0;
+        const per = yds > 0 && tot > 0 ? Math.round(tot / yds) : 0;
+        if (mcRateOut) mcRateOut.textContent = `= ${money(per)} / ${I18N.t('fabricUnitYds')}`;
+      };
+      const updateSum = () => {
+        const val = evalNum(mcExpr?.value || '').value;
+        if (mcExprOut) mcExprOut.textContent = `= ${money(val)}`;
+      };
+      mcTotal?.addEventListener('input', updateReverse);
+      mcYds?.addEventListener('input', updateReverse);
+      mcExpr?.addEventListener('input', updateSum);
+    }
 
     if (!rowsWrap) {
       return {
@@ -320,9 +383,10 @@
         const yards = Number(rowEl.querySelector('[data-f="yards"]')?.value) || 0;
         const unit = rowEl.querySelector('[data-f="unit"]')?.value === 'm' ? 'm' : 'yds';
         const rate = Number(rowEl.querySelector('[data-f="rate"]')?.value) || 0;
-        const cost = Math.round(yards * rate);
-        const costEl = rowEl.querySelector('[data-f-cost]');
-        if (costEl) costEl.textContent = money(cost);
+        const costParsed = evalNum(rowEl.querySelector('[data-f="cost"]')?.value || '');
+        const cost = yards > 0 && rate > 0 ? Math.round(yards * rate) : costParsed.value;
+        const costBadge = rowEl.querySelector('[data-f-cost]');
+        if (costBadge) costBadge.textContent = money(cost);
         out.push({
           id: rowEl.dataset.fabId || makeId(),
           part,
@@ -339,12 +403,11 @@
     }
 
     function getItems() {
-      return readRawRows().filter((r) => r.part || r.fabric || r.variety || r.vendor || r.yards > 0 || r.rate > 0);
+      return readRawRows().filter((r) => r.part || r.fabric || r.variety || r.vendor || r.yards > 0 || r.rate > 0 || r.cost > 0);
     }
 
     function emitChange() {
-      const raw = readRawRows();
-      const cleaned = raw.filter((r) => r.part || r.fabric || r.variety || r.vendor || r.yards > 0 || r.rate > 0);
+      const cleaned = getItems();
       const totals = calcTotals(cleaned);
       if (summaryEl) {
         summaryEl.textContent = `${formatQty(totals.totalYards)} ${I18N.t('fabricUnitYds')} • ${money(totals.totalCost)}`;
@@ -353,10 +416,56 @@
     }
 
     function bindRowEvents(rowEl) {
-      rowEl.querySelectorAll('input, select').forEach((el) => {
+      const yardsEl = rowEl.querySelector('[data-f="yards"]');
+      const rateEl = rowEl.querySelector('[data-f="rate"]');
+      const costEl = rowEl.querySelector('[data-f="cost"]');
+
+      rateEl?.addEventListener('input', () => {
+        const y = Number(yardsEl?.value) || 0;
+        const r = Number(rateEl.value) || 0;
+        if (y > 0 && costEl) {
+          costEl.value = r > 0 ? String(Math.round(y * r)) : '';
+        }
+        emitChange();
+      });
+
+      yardsEl?.addEventListener('input', () => {
+        const y = Number(yardsEl.value) || 0;
+        const r = Number(rateEl?.value) || 0;
+        const c = evalNum(costEl?.value || '').value;
+        if (y > 0 && r > 0 && costEl) {
+          costEl.value = String(Math.round(y * r));
+        } else if (y > 0 && r === 0 && c > 0 && rateEl) {
+          // Reverse per-yard estimate when total cost was entered first
+          rateEl.value = String(Math.round(c / y));
+        }
+        emitChange();
+      });
+
+      costEl?.addEventListener('input', () => {
+        const c = evalNum(costEl.value).value;
+        const y = Number(yardsEl?.value) || 0;
+        if (y > 0 && rateEl) {
+          rateEl.value = c > 0 ? String(Math.round(c / y)) : '';
+        }
+        emitChange();
+      });
+
+      costEl?.addEventListener('blur', () => {
+        const parsed = evalNum(costEl.value);
+        if (parsed.expr && parsed.value > 0) {
+          costEl.value = String(parsed.value);
+          const y = Number(yardsEl?.value) || 0;
+          if (y > 0 && rateEl) rateEl.value = String(Math.round(parsed.value / y));
+          emitChange();
+        }
+      });
+
+      rowEl.querySelectorAll('[data-f="part"], [data-f="fabric"], [data-f="variety"], [data-f="vendor"], [data-f="unit"]').forEach((el) => {
         el.addEventListener('input', emitChange);
         el.addEventListener('change', emitChange);
       });
+
       const removeBtn = rowEl.querySelector('[data-remove-row]');
       if (removeBtn) {
         removeBtn.addEventListener('click', () => {
@@ -386,7 +495,8 @@
           vendor: getDefaultVendor() || '',
           yards: 0,
           unit: 'yds',
-          rate: 0
+          rate: 0,
+          cost: 0
         });
         const newRow = temp.firstElementChild;
         rowsWrap.appendChild(newRow);
@@ -399,7 +509,7 @@
     if (presetBtn) {
       presetBtn.addEventListener('click', () => {
         const existing = getItems();
-        const hasRates = existing.some((r) => Number(r.rate) > 0);
+        const hasRates = existing.some((r) => Number(r.rate) > 0 || Number(r.cost) > 0);
         if (hasRates && !window.confirm(I18N.t('confirmReplacePreset'))) {
           return;
         }
@@ -419,7 +529,6 @@
       });
     }
 
-    // Initial summary sync without overwriting manual cost if rows are empty
     const initTotals = calcTotals(getItems());
     if (summaryEl) {
       summaryEl.textContent = `${formatQty(initTotals.totalYards)} ${I18N.t('fabricUnitYds')} • ${money(initTotals.totalCost)}`;
@@ -435,7 +544,7 @@
 
   function renderReadonlyTable(items, opts = {}) {
     const showPrices = opts.showPrices !== false;
-    const clean = cloneItems(items).filter((r) => r.part || r.fabric || r.variety || r.yards > 0);
+    const clean = cloneItems(items).filter((r) => r.part || r.fabric || r.variety || r.yards > 0 || r.cost > 0);
     if (!clean.length) return '';
 
     const totals = calcTotals(clean);
@@ -443,7 +552,9 @@
 
     const rowsHtml = clean
       .map((r) => {
-        const qtyUnit = `${formatQty(r.yards)} ${r.unit === 'm' ? I18N.t('fabricUnitM') : unitLabel}`;
+        const qtyUnit = r.yards > 0
+          ? `${formatQty(r.yards)} ${r.unit === 'm' ? I18N.t('fabricUnitM') : unitLabel}`
+          : '—';
         const fabDisplay = formatFabricWithVariety(r.fabric, r.variety);
         const metaParts = [fabDisplay].filter(Boolean);
         if (showPrices && r.vendor) metaParts.push(r.vendor);
@@ -537,6 +648,34 @@
           labelKey: 'fabricTotalYardsLabel',
           from: `${formatQty(dYards)} ${unitLabel}`,
           to: `${formatQty(oYards)} ${unitLabel}`,
+          internalOnly: false
+        });
+      }
+    }
+
+    // Extra items / trims diff (names only — strictly zero prices!)
+    const getExtraLabelSet = (arr) => {
+      const set = new Set();
+      (Array.isArray(arr) ? arr : []).forEach((it) => {
+        if (!it || !it.category) return;
+        const lbl = window.CarnationDesignStudio && typeof window.CarnationDesignStudio.getCategoryLabel === 'function'
+          ? window.CarnationDesignStudio.getCategoryLabel(it.category)
+          : String(it.category).trim();
+        if (lbl) set.add(lbl);
+      });
+      return set;
+    };
+    const dExtras = getExtraLabelSet(design.extraCostItems);
+    const oExtras = getExtraLabelSet(order.extraCostItems);
+    if (dExtras.size > 0 || oExtras.size > 0) {
+      const removed = [...dExtras].filter((x) => !oExtras.has(x));
+      const added = [...oExtras].filter((x) => !dExtras.has(x));
+      if (removed.length > 0 || added.length > 0) {
+        diffs.push({
+          field: 'extraItems',
+          labelKey: 'extraCostsRowLabel',
+          from: removed.length ? `− ${removed.join(', ')}` : '—',
+          to: added.length ? `+ ${added.join(', ')}` : '—',
           internalOnly: false
         });
       }

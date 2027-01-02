@@ -74,18 +74,18 @@
   }
 
   function extraCatLabel(catKey) {
-    const key = EXTRA_CAT_ORDER.includes(catKey) ? catKey : 'other';
+    const clean = String(catKey || '').trim() || 'Other Cost';
     if (window.CarnationDesignStudio && typeof window.CarnationDesignStudio.getCategoryLabel === 'function') {
-      return window.CarnationDesignStudio.getCategoryLabel(key);
+      return window.CarnationDesignStudio.getCategoryLabel(clean);
     }
-    return EXTRA_CAT_FALLBACKS[key] || key;
+    return EXTRA_CAT_FALLBACKS[clean] || clean;
   }
 
   function inferPipelineCategory(processStr) {
     const p = norm(processStr);
-    if (!p) return 'other';
-    if (p.includes('dye')) return 'dyeing_regular';
-    if (p.includes('trac') || p.includes('chhapai')) return 'tracing';
+    if (!p) return 'Other Cost';
+    if (p.includes('dye')) return 'Dyeing — Regular';
+    if (p.includes('trac') || p.includes('chhapai')) return 'Tracing / Chhapai (Separate)';
     if (
       p.includes('rafoo') ||
       p.includes('pico') ||
@@ -94,9 +94,9 @@
       p.includes('steam') ||
       p.includes('press')
     ) {
-      return 'finishing';
+      return 'Pico / Rafoogar / Steam';
     }
-    return 'other';
+    return 'Other Cost';
   }
 
   async function loadQuotes() {
@@ -538,8 +538,16 @@
     const safeDesigns = Array.isArray(designs) ? designs : [];
     const groupMap = new Map();
 
+    const normHead = (catRaw) => {
+      if (window.CarnationDesignStudio && typeof window.CarnationDesignStudio.normalizeCategoryName === 'function') {
+        return window.CarnationDesignStudio.normalizeCategoryName(catRaw);
+      }
+      const clean = String(catRaw || '').trim();
+      return clean || 'Other Cost';
+    };
+
     const ensureGroup = (catRaw) => {
-      const key = EXTRA_CAT_ORDER.includes(catRaw) ? catRaw : 'other';
+      const key = normHead(catRaw);
       if (!groupMap.has(key)) {
         groupMap.set(key, {
           key,
@@ -634,6 +642,14 @@
       });
     }
 
+    const builtInOrder = (k) => {
+      if (window.CarnationDesignStudio && Array.isArray(window.CarnationDesignStudio.EXTRA_COST_CATEGORIES)) {
+        const idx = window.CarnationDesignStudio.EXTRA_COST_CATEGORIES.findIndex((c) => c.key === k);
+        if (idx >= 0) return idx;
+      }
+      return 999;
+    };
+
     const groups = Array.from(groupMap.values())
       .map((g) => {
         g.rows.sort((a, b) => a.amount - b.amount || (b.date || '').localeCompare(a.date || ''));
@@ -653,7 +669,12 @@
           rows: g.rows
         };
       })
-      .sort((a, b) => EXTRA_CAT_ORDER.indexOf(a.key) - EXTRA_CAT_ORDER.indexOf(b.key));
+      .sort((a, b) => {
+        const oa = builtInOrder(a.key);
+        const ob = builtInOrder(b.key);
+        if (oa !== ob) return oa - ob;
+        return a.label.localeCompare(b.label);
+      });
 
     const categories = groups.map((g) => ({ key: g.key, label: g.label }));
 

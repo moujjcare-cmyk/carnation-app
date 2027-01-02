@@ -175,6 +175,8 @@
         dupattaNotes: '',
         customizations,
         fabricSummary,
+        roleMaterials: [],
+        roleMaterialsTitle: '',
         rolePayments: buildRolePayments(payments, 'customer'),
         instructions,
         photos: getPhotosList(order)
@@ -182,7 +184,7 @@
     }
 
     if (role === 'karigar') {
-      // Strict privacy: NO customer name/phone, NO selling price/balance/advance, NO tailor rate, NO fabric rates/vendors
+      // Strict privacy: NO customer name/phone, NO selling price/balance/advance, NO tailor rate, NO fabric rates/vendors, NO item prices/calcExpr
       pushUniquePhotos(getPhotosList(order));
       diary.forEach((e) => {
         if (!e) return;
@@ -198,6 +200,9 @@
         { label: I18N.t('orderFabricLabel'), value: primaryFabricDisplay || '—' },
         { label: I18N.t('slipDeadline'), value: order.karigarDeadline || order.deliveryDate || '—' }
       ];
+      if (order.makingIncludesStitching) {
+        kFields.push({ label: I18N.t('workScopeLabel'), value: I18N.t('makingIncludesStitchingShort') });
+      }
       const karRate = Number(order.karigarRate) || 0;
       const karAdv = Number(order.karigarAdvance) || 0;
       if (karRate > 0 || karAdv > 0) {
@@ -205,6 +210,9 @@
         kFields.push({ label: I18N.t('slipPaidSoFar'), value: App.formatMoney(karAdv) });
         kFields.push({ label: I18N.t('slipRemainingDue'), value: App.formatMoney(Math.max(0, karRate - karAdv)) });
       }
+      const kMaterials = window.CarnationDesignStudio && typeof window.CarnationDesignStudio.getRoleSlipItems === 'function'
+        ? window.CarnationDesignStudio.getRoleSlipItems(order, 'karigar')
+        : [];
       return {
         headerTitle: I18N.t('slipKarigarHeader'),
         privacyNote: I18N.t('slipPrivacyNoteKarigar'),
@@ -214,13 +222,15 @@
         dupattaNotes: '',
         customizations,
         fabricSummary,
+        roleMaterials: kMaterials,
+        roleMaterialsTitle: I18N.t('slipKarigarMaterialsTitle'),
         rolePayments: buildRolePayments(payments, 'karigar'),
         instructions,
         photos
       };
     }
 
-    // Tailor Slip — Strict privacy: NO customer name/phone, NO selling price/advance/balance, NO karigar rate, NO fabric rates/vendors
+    // Tailor Slip — Strict privacy: NO customer name/phone, NO selling price/advance/balance, NO karigar rate, NO fabric rates/vendors, NO item prices/calcExpr
     const People = window.CarnationPeople;
     const mObj = order.measurements || {};
     const measurements = People
@@ -252,6 +262,9 @@
       tFields.push({ label: I18N.t('slipPaidSoFar'), value: App.formatMoney(talAdv) });
       tFields.push({ label: I18N.t('slipRemainingDue'), value: App.formatMoney(Math.max(0, talRate - talAdv)) });
     }
+    const tMaterials = window.CarnationDesignStudio && typeof window.CarnationDesignStudio.getRoleSlipItems === 'function'
+      ? window.CarnationDesignStudio.getRoleSlipItems(order, 'tailor')
+      : [];
 
     return {
       headerTitle: I18N.t('slipTailorHeader'),
@@ -262,6 +275,8 @@
       dupattaNotes: mObj.dupattaNotes || '',
       customizations,
       fabricSummary,
+      roleMaterials: tMaterials,
+      roleMaterialsTitle: I18N.t('slipTailorMaterialsTitle'),
       rolePayments: buildRolePayments(payments, 'tailor'),
       instructions,
       photos
@@ -309,6 +324,14 @@
       lines.push(`*${I18N.t('slipFabricBreakdownTitle')}:*`);
       data.fabricSummary.forEach((it) => {
         lines.push(`- ${formatFabricLine(it)}`);
+      });
+    }
+
+    if (Array.isArray(data.roleMaterials) && data.roleMaterials.length) {
+      lines.push('');
+      lines.push(`*${data.roleMaterialsTitle || I18N.t('extraCostsRowLabel')}:*`);
+      data.roleMaterials.forEach((txt) => {
+        lines.push(`- ${txt}`);
       });
     }
 
@@ -437,6 +460,9 @@
     }
     const fabLines = (Array.isArray(data.fabricSummary) ? data.fabricSummary : []).map(formatFabricLine);
     if (fabLines.length) H += drawListSectionHeight(I18N.t('slipFabricBreakdownTitle'), fabLines);
+    const matLines = Array.isArray(data.roleMaterials) ? data.roleMaterials : [];
+    const matTitle = data.roleMaterialsTitle || I18N.t('extraCostsRowLabel');
+    if (matLines.length) H += drawListSectionHeight(matTitle, matLines);
     if ((data.measurements && data.measurements.length) || data.dupattaNotes) {
       H += 46 + kvHeight(data.measurements) + 22;
       if (data.dupattaNotes) {
@@ -585,6 +611,7 @@
       drawListSection(I18N.t('slipCustomizationsTitle'), data.customizations, true);
     }
     if (fabLines.length) drawListSection(I18N.t('slipFabricBreakdownTitle'), fabLines, false);
+    if (matLines.length) drawListSection(matTitle, matLines, true);
 
     if ((data.measurements && data.measurements.length) || data.dupattaNotes) {
       ctx.textAlign = isRtl ? 'right' : 'left';
@@ -732,6 +759,15 @@
             ? `<div class="slip-section">
                 <h5>${I18N.t('slipFabricBreakdownTitle')}</h5>
                 <ul class="slip-notes-list">${data.fabricSummary.map((it) => `<li>${App.escapeHtml(formatFabricLine(it))}</li>`).join('')}</ul>
+              </div>`
+            : ''
+        }
+
+        ${
+          Array.isArray(data.roleMaterials) && data.roleMaterials.length
+            ? `<div class="slip-section slip-custom-section">
+                <h5>${App.escapeHtml(data.roleMaterialsTitle || I18N.t('extraCostsRowLabel'))}</h5>
+                <ul class="slip-notes-list">${data.roleMaterials.map((txt) => `<li>${App.escapeHtml(txt)}</li>`).join('')}</ul>
               </div>`
             : ''
         }

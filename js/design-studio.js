@@ -135,28 +135,145 @@
     { name: 'Jet Black', rgb: [38, 34, 38] }
   ];
 
-  /* ---------- 10 Extra Production Cost Categories ---------- */
+  /* ---------- 14 Canonical Extra Production Cost / Trim Heads ---------- */
 
   const EXTRA_COST_CATEGORIES = [
-    { key: 'dyeing_pure', labelKey: 'extraCatDyeingPure', fallback: 'Dyeing — Pure Fabric', quickAdd: true },
-    { key: 'dyeing_regular', labelKey: 'extraCatDyeingRegular', fallback: 'Dyeing — Regular', quickAdd: true },
-    { key: 'lace', labelKey: 'extraCatLace', fallback: 'Lace / Edging', quickAdd: true },
-    { key: 'patch', labelKey: 'extraCatPatch', fallback: 'Patchwork / Border', quickAdd: true },
-    { key: 'rider', labelKey: 'extraCatRider', fallback: 'Travel / Rider', quickAdd: true },
-    { key: 'trims', labelKey: 'extraCatTrims', fallback: 'Lining / Can-Can / Tassels', quickAdd: false },
-    { key: 'tracing', labelKey: 'extraCatTracing', fallback: 'Tracing / Chhapai (separate)', quickAdd: false },
-    { key: 'finishing', labelKey: 'extraCatFinishing', fallback: 'Pico / Rafoogar / Steam', quickAdd: false },
-    { key: 'packing', labelKey: 'extraCatPacking', fallback: 'Packing / Box / Potli', quickAdd: false },
-    { key: 'other', labelKey: 'extraCatOther', fallback: 'Other Cost', quickAdd: true }
+    { key: 'Dyeing — Pure Fabric', legacy: 'dyeing_pure', labelKey: 'extraCatDyeingPure', fallback: 'Dyeing — Pure Fabric', quickAdd: true, slipFor: 'none' },
+    { key: 'Dyeing — Regular', legacy: 'dyeing_regular', labelKey: 'extraCatDyeingRegular', fallback: 'Dyeing — Regular', quickAdd: true, slipFor: 'none' },
+    { key: 'Slip / Lining', legacy: '', labelKey: 'extraCatSlipLining', fallback: 'Slip / Lining', quickAdd: true, slipFor: 'tailor' },
+    { key: 'Palta / Facing', legacy: '', labelKey: 'extraCatPalta', fallback: 'Palta / Facing', quickAdd: true, slipFor: 'tailor' },
+    { key: 'Kiran / Gota / Lace', legacy: 'lace', labelKey: 'extraCatLace', fallback: 'Kiran / Gota / Lace', quickAdd: true, slipFor: 'tailor' },
+    { key: 'Patchwork / Border', legacy: 'patch', labelKey: 'extraCatPatch', fallback: 'Patchwork / Border', quickAdd: false, slipFor: 'tailor' },
+    { key: 'Beads / Moti / Material', legacy: '', labelKey: 'extraCatBeads', fallback: 'Beads / Moti / Material', quickAdd: true, slipFor: 'karigar' },
+    { key: 'Beads / Material Dyeing', legacy: '', labelKey: 'extraCatBeadsDye', fallback: 'Beads / Material Dyeing', quickAdd: true, slipFor: 'none' },
+    { key: 'Tassels / Buttons / Can-Can', legacy: 'trims', labelKey: 'extraCatTrims', fallback: 'Tassels / Buttons / Can-Can', quickAdd: false, slipFor: 'tailor' },
+    { key: 'Travel / Rider', legacy: 'rider', labelKey: 'extraCatRider', fallback: 'Travel / Rider', quickAdd: true, slipFor: 'none' },
+    { key: 'Tracing / Chhapai (Separate)', legacy: 'tracing', labelKey: 'extraCatTracing', fallback: 'Tracing / Chhapai (Separate)', quickAdd: false, slipFor: 'karigar' },
+    { key: 'Pico / Rafoogar / Steam', legacy: 'finishing', labelKey: 'extraCatFinishing', fallback: 'Pico / Rafoogar / Steam', quickAdd: false, slipFor: 'none' },
+    { key: 'Packing / Box / Potli', legacy: 'packing', labelKey: 'extraCatPacking', fallback: 'Packing / Box / Potli', quickAdd: false, slipFor: 'none' },
+    { key: 'Other Cost', legacy: 'other', labelKey: 'extraCatOther', fallback: 'Other Cost', quickAdd: true, slipFor: 'none' }
   ];
 
-  function getCategoryMeta(key) {
-    return EXTRA_COST_CATEGORIES.find((c) => c.key === key) || EXTRA_COST_CATEGORIES[EXTRA_COST_CATEGORIES.length - 1];
+  const LEGACY_CAT_MAP = {
+    dyeing_pure: 'Dyeing — Pure Fabric',
+    dyeing_regular: 'Dyeing — Regular',
+    lace: 'Kiran / Gota / Lace',
+    patch: 'Patchwork / Border',
+    rider: 'Travel / Rider',
+    trims: 'Tassels / Buttons / Can-Can',
+    tracing: 'Tracing / Chhapai (Separate)',
+    finishing: 'Pico / Rafoogar / Steam',
+    packing: 'Packing / Box / Potli',
+    other: 'Other Cost'
+  };
+
+  /* ---------- Safe Zero-eval Arithmetic Evaluator ---------- */
+
+  function evaluateAmountExpr(raw) {
+    if (typeof raw === 'number') {
+      return { value: Math.max(0, Math.round(raw)), expr: '' };
+    }
+    const str = String(raw == null ? '' : raw).replace(/,/g, '').replace(/\s+/g, '');
+    if (!str) return { value: 0, expr: '' };
+    if (/^[0-9]+(?:\.[0-9]+)?$/.test(str)) {
+      return { value: Math.max(0, Math.round(parseFloat(str) || 0)), expr: '' };
+    }
+    if (!/^[0-9.+\-*/]+$/.test(str)) {
+      const fallback = parseFloat(str.replace(/[^0-9.]/g, '')) || 0;
+      return { value: Math.max(0, Math.round(fallback)), expr: '' };
+    }
+    try {
+      // Tokenize numbers & operators safely (handles unary + / -)
+      const tokens = [];
+      let i = 0;
+      while (i < str.length) {
+        const ch = str[i];
+        const prev = tokens.length ? tokens[tokens.length - 1] : null;
+        if ((ch === '+' || ch === '-') && (prev === null || typeof prev === 'string')) {
+          let numStr = ch;
+          i += 1;
+          while (i < str.length && /[0-9.]/.test(str[i])) {
+            numStr += str[i];
+            i += 1;
+          }
+          if (numStr === '+' || numStr === '-') return { value: 0, expr: '' };
+          tokens.push(parseFloat(numStr));
+        } else if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          while (i < str.length && /[0-9.]/.test(str[i])) {
+            numStr += str[i];
+            i += 1;
+          }
+          tokens.push(parseFloat(numStr));
+        } else if ('+-*/'.includes(ch)) {
+          tokens.push(ch);
+          i += 1;
+        } else {
+          return { value: 0, expr: '' };
+        }
+      }
+      if (!tokens.length || typeof tokens[0] !== 'number' || typeof tokens[tokens.length - 1] !== 'number') {
+        return { value: 0, expr: '' };
+      }
+      // Pass 1: * and /
+      const pass1 = [tokens[0]];
+      for (let tIdx = 1; tIdx < tokens.length; tIdx += 2) {
+        const op = tokens[tIdx];
+        const rhs = tokens[tIdx + 1];
+        if (typeof rhs !== 'number' || !Number.isFinite(rhs)) return { value: 0, expr: '' };
+        if (op === '*') {
+          pass1[pass1.length - 1] = pass1[pass1.length - 1] * rhs;
+        } else if (op === '/') {
+          pass1[pass1.length - 1] = rhs === 0 ? 0 : pass1[pass1.length - 1] / rhs;
+        } else {
+          pass1.push(op, rhs);
+        }
+      }
+      // Pass 2: + and -
+      let acc = pass1[0];
+      for (let tIdx = 1; tIdx < pass1.length; tIdx += 2) {
+        const op = pass1[tIdx];
+        const rhs = pass1[tIdx + 1];
+        acc = op === '+' ? acc + rhs : acc - rhs;
+      }
+      if (!Number.isFinite(acc)) return { value: 0, expr: '' };
+      const hasOp = /[+\-*/]/.test(str.slice(str[0] === '+' ? 1 : 0));
+      return { value: Math.max(0, Math.round(acc)), expr: hasOp ? str : '' };
+    } catch (_) {
+      return { value: 0, expr: '' };
+    }
   }
 
-  function getCategoryLabel(key) {
-    const meta = getCategoryMeta(key);
-    return t(meta.labelKey, meta.fallback);
+  function normalizeCategoryName(raw) {
+    const clean = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+    if (!clean) return 'Other Cost';
+    if (LEGACY_CAT_MAP[clean]) return LEGACY_CAT_MAP[clean];
+    const lower = clean.toLowerCase();
+    const byKey = EXTRA_COST_CATEGORIES.find((c) => c.key.toLowerCase() === lower || c.legacy === lower);
+    return byKey ? byKey.key : clean;
+  }
+
+  function getCategoryMeta(raw) {
+    const name = normalizeCategoryName(raw);
+    const lower = name.toLowerCase();
+    return EXTRA_COST_CATEGORIES.find((c) => c.key.toLowerCase() === lower) || null;
+  }
+
+  function getCategoryLabel(raw) {
+    const name = normalizeCategoryName(raw);
+    const meta = getCategoryMeta(name);
+    return meta ? t(meta.labelKey, meta.fallback) : name;
+  }
+
+  function defaultSlipForCategory(raw) {
+    const name = normalizeCategoryName(raw);
+    const meta = getCategoryMeta(name);
+    if (meta && meta.slipFor) return meta.slipFor;
+    const low = name.toLowerCase();
+    if (/dye|rider|travel|pico|rafoo|dry|steam|pack|box|potli|other/.test(low)) return 'none';
+    if (/slip|lining|palta|facing|kiran|gota|lace|patch|border|tassel|button|can-can|latkan|dori|piping|edging|kinari/.test(low)) return 'tailor';
+    if (/bead|moti|material|trac|chhapai|stone|sequin|sitara|dabka|kora|tilla/.test(low)) return 'karigar';
+    return 'none';
   }
 
   /* ---------- Code & Variant Naming Helpers ---------- */
@@ -517,24 +634,41 @@
     });
   }
 
-  /* ---------- Extra Production Costs (Itemized) ---------- */
+  /* ---------- Extra Production Costs (Editable Master Heads + Math + Role Slips) ---------- */
+
+  function getHeadsList() {
+    if (window.CarnationMaster && typeof window.CarnationMaster.getList === 'function') {
+      const list = window.CarnationMaster.getList('extraCostHeads');
+      if (Array.isArray(list) && list.length > 0) return list;
+    }
+    return EXTRA_COST_CATEGORIES.map((c) => c.key);
+  }
 
   function cloneExtraCostItems(items) {
     if (!Array.isArray(items)) return [];
     return items
       .filter((it) => it && typeof it === 'object')
-      .map((it) => ({
-        id: makeId('ext'),
-        category: EXTRA_COST_CATEGORIES.some((c) => c.key === it.category) ? it.category : 'other',
-        amount: Math.max(0, Number(it.amount) || 0),
-        note: String(it.note || '').trim()
-      }));
+      .map((it) => {
+        const category = normalizeCategoryName(it.category);
+        const rawAmt = typeof it.amount === 'string' ? evaluateAmountExpr(it.amount).value : (Number(it.amount) || 0);
+        const slipFor = ['tailor', 'karigar', 'none'].includes(it.slipFor)
+          ? it.slipFor
+          : defaultSlipForCategory(category);
+        return {
+          id: makeId('ext'),
+          category,
+          amount: Math.max(0, Math.round(rawAmt)),
+          calcExpr: String(it.calcExpr || '').trim(),
+          note: String(it.note || '').trim(),
+          slipFor
+        };
+      });
   }
 
   function getExtraCostsTotal(record) {
     if (!record) return 0;
     if (Array.isArray(record.extraCostItems)) {
-      return record.extraCostItems.reduce((sum, it) => sum + (it ? (Math.max(0, Number(it.amount) || 0)) : 0), 0);
+      return record.extraCostItems.reduce((sum, it) => sum + (it ? Math.max(0, Number(it.amount) || 0) : 0), 0);
     }
     return Math.max(0, Number(record.estExtraCosts ?? record.otherCosts) || 0);
   }
@@ -550,32 +684,73 @@
       .join(' • ');
   }
 
+  // Strictly names & notes ONLY — ZERO prices, amounts, or calcExpr!
+  function getRoleSlipItems(order, role) {
+    if (role !== 'tailor' && role !== 'karigar') return [];
+    if (!order || !Array.isArray(order.extraCostItems)) return [];
+    const out = [];
+    order.extraCostItems.forEach((it) => {
+      if (!it || typeof it !== 'object') return;
+      const cat = normalizeCategoryName(it.category);
+      const effectiveRole = ['tailor', 'karigar', 'none'].includes(it.slipFor)
+        ? it.slipFor
+        : defaultSlipForCategory(cat);
+      if (effectiveRole !== role) return;
+      const lbl = getCategoryLabel(cat);
+      const note = String(it.note || '').trim();
+      out.push(note ? `${lbl}: ${note}` : lbl);
+    });
+    return out;
+  }
+
   function renderExtraCostsSummaryBadge(prefix, items) {
     const total = Array.isArray(items)
-      ? items.reduce((s, it) => s + (it ? (Math.max(0, Number(it.amount) || 0)) : 0), 0)
+      ? items.reduce((s, it) => s + (it ? Math.max(0, Number(it.amount) || 0) : 0), 0)
       : 0;
     return `<span class="badge badge-gold money-value" id="${esc(prefix)}-summary">${esc(money(total))}</span>`;
   }
 
-  function buildCategoryOptions(selectedKey) {
-    return EXTRA_COST_CATEGORIES.map((c) => {
-      const sel = c.key === selectedKey ? 'selected' : '';
-      return `<option value="${esc(c.key)}" ${sel}>${esc(t(c.labelKey, c.fallback))}</option>`;
-    }).join('');
+  function buildCategoryOptions(selectedRaw) {
+    const selected = normalizeCategoryName(selectedRaw);
+    const selLow = selected.toLowerCase();
+    const heads = [...getHeadsList()];
+    const hasSelected = heads.some((h) => String(h).trim().toLowerCase() === selLow);
+    if (selected && !hasSelected) heads.push(selected);
+    return heads
+      .map((head) => {
+        const isSel = String(head).trim().toLowerCase() === selLow;
+        return `<option value="${esc(head)}" ${isSel ? 'selected' : ''}>${esc(getCategoryLabel(head))}</option>`;
+      })
+      .join('');
   }
 
   function renderExtraCostRowHtml(row) {
+    const cat = normalizeCategoryName(row.category);
+    const slipFor = ['tailor', 'karigar', 'none'].includes(row.slipFor)
+      ? row.slipFor
+      : defaultSlipForCategory(cat);
     const amt = Number(row.amount) > 0 ? row.amount : '';
+    const expr = String(row.calcExpr || '').trim();
     return `
-      <div class="extra-cost-row" data-ext-id="${esc(row.id || makeId('ext'))}">
+      <div class="extra-cost-row" data-ext-id="${esc(row.id || makeId('ext'))}" data-calc-expr="${esc(expr)}" data-slip-manual="${row.slipFor ? '1' : '0'}">
         <div class="extra-cost-row-top">
-          <select class="form-select" data-e="category" aria-label="Cost category">
-            ${buildCategoryOptions(row.category || 'other')}
+          <select class="form-select" data-e="category" data-master-select="extraCostHeads" aria-label="Cost category">
+            ${buildCategoryOptions(cat)}
           </select>
-          <input type="number" min="0" inputmode="numeric" class="form-input extra-amt-input" data-e="amount" placeholder="0" value="${esc(amt)}">
+          <div class="extra-amt-wrap">
+            <input type="text" inputmode="text" class="form-input extra-amt-input" data-e="amount" placeholder="0 / 1000+500" value="${esc(amt)}">
+            <span class="extra-expr-preview ${expr ? '' : 'hidden'}" data-e-expr>${expr ? `${esc(expr)} = ${esc(money(amt))}` : ''}</span>
+          </div>
           <button type="button" class="fabric-remove-btn" data-remove-ext title="${esc(t('delete', 'Delete'))}" aria-label="${esc(t('delete', 'Delete'))}">×</button>
         </div>
-        <input type="text" class="form-input extra-note-input" data-e="note" placeholder="${esc(t('extraNotePlaceholder', 'Note (e.g. dupatta pure, 2 rider trips, border lace)...'))}" value="${esc(row.note || '')}">
+        <div class="extra-cost-row-bottom">
+          <input type="text" class="form-input extra-note-input" data-e="note" placeholder="${esc(t('extraNotePlaceholder', 'Note (e.g. dupatta pure, 2 rider trips, border lace)...'))}" value="${esc(row.note || '')}">
+          <select class="form-select extra-slip-select" data-e="slipFor" aria-label="Show on slip">
+            <option value="none" ${slipFor === 'none' ? 'selected' : ''}>${esc(t('slipRoleNone', 'Internal Only'))}</option>
+            <option value="tailor" ${slipFor === 'tailor' ? 'selected' : ''}>${esc(t('slipRoleTailor', 'Tailor Slip'))}</option>
+            <option value="karigar" ${slipFor === 'karigar' ? 'selected' : ''}>${esc(t('slipRoleKarigar', 'Karigar Slip'))}</option>
+          </select>
+        </div>
       </div>`;
   }
 
@@ -583,15 +758,18 @@
     const clean = cloneExtraCostItems(items);
     const total = clean.reduce((s, it) => s + (Number(it.amount) || 0), 0);
     const quickChips = EXTRA_COST_CATEGORIES.filter((c) => c.quickAdd)
-      .map((c) => `<button type="button" class="extra-quick-chip" data-quick-ext="${esc(c.key)}">+ ${esc(t(c.labelKey, c.fallback))}</button>`)
+      .map((c) => `<button type="button" class="extra-quick-chip" data-quick-ext="${esc(c.key)}">+ ${esc(getCategoryLabel(c.key))}</button>`)
       .join('');
     const hintText = opts.isOrder
-      ? t('extraCostsOrderHint', 'If you later log actual Dyeing/Rafoo cost in Pipeline, remove that estimate here to avoid double-counting.')
-      : t('extraCostsTracingHint', 'Tracing is usually included in Adda/Karigar rate — add it here only if paid separately.');
+      ? t('extraCostsOrderHint', 'If actual Dyeing/Rafoo cost is later logged in Pipeline, remove that estimate here to avoid double-counting.')
+      : t('extraCostsTracingHint', 'Tracing is usually included in Adda/Karigar rate — add here only if paid separately.');
 
     return `
       <div class="extra-costs-box" id="${esc(prefix)}-box">
-        <p class="extra-costs-hint">${esc(hintText)}</p>
+        <div class="extra-costs-head-bar">
+          <p class="extra-costs-hint">${esc(hintText)}</p>
+          <button type="button" class="btn btn-outline btn-sm extra-manage-btn" id="${esc(prefix)}-manage-heads" title="${esc(t('manageListTitle', 'Manage List'))}">⚙ ${esc(t('manageExtraHeadsBtn', 'List'))}</button>
+        </div>
         <div class="extra-quick-chips">${quickChips}</div>
         <div class="fabric-rows-stack" id="${esc(prefix)}-rows">
           ${clean.map((r) => renderExtraCostRowHtml(r)).join('')}
@@ -611,19 +789,26 @@
     const rowsWrap = container.querySelector(`#${prefix}-rows`);
     const summaryEl = container.querySelector(`#${prefix}-summary`);
     const subtotalEl = container.querySelector(`#${prefix}-subtotal`);
+    const manageBtn = container.querySelector(`#${prefix}-manage-heads`);
 
     const readItems = () => {
       if (!rowsWrap) return [];
       const list = [];
       rowsWrap.querySelectorAll('.extra-cost-row').forEach((rowEl) => {
-        const cat = rowEl.querySelector('[data-e="category"]')?.value || 'other';
-        const amt = Math.max(0, Number(rowEl.querySelector('[data-e="amount"]')?.value) || 0);
+        const cat = normalizeCategoryName(rowEl.querySelector('[data-e="category"]')?.value || 'Other Cost');
+        const amtInput = rowEl.querySelector('[data-e="amount"]');
+        const parsed = evaluateAmountExpr(amtInput ? amtInput.value : '');
+        const storedExpr = rowEl.dataset.calcExpr || '';
         const note = (rowEl.querySelector('[data-e="note"]')?.value || '').trim();
+        const slipVal = rowEl.querySelector('[data-e="slipFor"]')?.value;
+        const slipFor = ['tailor', 'karigar', 'none'].includes(slipVal) ? slipVal : defaultSlipForCategory(cat);
         list.push({
           id: rowEl.dataset.extId || makeId('ext'),
-          category: EXTRA_COST_CATEGORIES.some((c) => c.key === cat) ? cat : 'other',
-          amount: Math.round(amt),
-          note
+          category: cat,
+          amount: parsed.value,
+          calcExpr: parsed.expr || storedExpr,
+          note,
+          slipFor
         });
       });
       return list;
@@ -638,10 +823,57 @@
     };
 
     const bindRow = (rowEl) => {
-      rowEl.querySelectorAll('select, input').forEach((el) => {
-        el.addEventListener('input', syncTotals);
-        el.addEventListener('change', syncTotals);
+      const catEl = rowEl.querySelector('[data-e="category"]');
+      const amtEl = rowEl.querySelector('[data-e="amount"]');
+      const exprEl = rowEl.querySelector('[data-e-expr]');
+      const slipEl = rowEl.querySelector('[data-e="slipFor"]');
+      const noteEl = rowEl.querySelector('[data-e="note"]');
+
+      catEl?.addEventListener('change', () => {
+        if (rowEl.dataset.slipManual !== '1' && slipEl) {
+          slipEl.value = defaultSlipForCategory(catEl.value);
+        }
+        syncTotals();
       });
+
+      slipEl?.addEventListener('change', () => {
+        rowEl.dataset.slipManual = '1';
+        syncTotals();
+      });
+
+      amtEl?.addEventListener('input', () => {
+        const parsed = evaluateAmountExpr(amtEl.value);
+        if (parsed.expr) {
+          rowEl.dataset.calcExpr = parsed.expr;
+          if (exprEl) {
+            exprEl.textContent = `= ${money(parsed.value)}`;
+            exprEl.classList.remove('hidden');
+          }
+        } else {
+          rowEl.dataset.calcExpr = '';
+          if (exprEl) {
+            exprEl.textContent = '';
+            exprEl.classList.add('hidden');
+          }
+        }
+        syncTotals();
+      });
+
+      amtEl?.addEventListener('blur', () => {
+        const parsed = evaluateAmountExpr(amtEl.value);
+        if (parsed.expr && parsed.value > 0) {
+          rowEl.dataset.calcExpr = parsed.expr;
+          amtEl.value = String(parsed.value);
+          if (exprEl) {
+            exprEl.textContent = `${parsed.expr} = ${money(parsed.value)}`;
+            exprEl.classList.remove('hidden');
+          }
+          syncTotals();
+        }
+      });
+
+      noteEl?.addEventListener('input', syncTotals);
+
       rowEl.querySelector('[data-remove-ext]')?.addEventListener('click', () => {
         rowEl.remove();
         syncTotals();
@@ -652,12 +884,38 @@
       rowsWrap.querySelectorAll('.extra-cost-row').forEach(bindRow);
     }
 
-    const addRow = (category = 'other', focusAmt = true) => {
+    const syncHeadDropdowns = () => {
       if (!rowsWrap) return;
+      rowsWrap.querySelectorAll('[data-e="category"]').forEach((sel) => {
+        const prev = sel.value;
+        sel.innerHTML = buildCategoryOptions(prev);
+      });
+    };
+
+    manageBtn?.addEventListener('click', () => {
+      if (window.CarnationMaster && typeof window.CarnationMaster.openManager === 'function') {
+        window.CarnationMaster.openManager('extraCostHeads', null, () => {
+          syncHeadDropdowns();
+          syncTotals();
+        });
+      }
+    });
+
+    const addRow = (category = 'Other Cost', focusAmt = true) => {
+      if (!rowsWrap) return;
+      const normCat = normalizeCategoryName(category);
       const tmp = document.createElement('div');
-      tmp.innerHTML = renderExtraCostRowHtml({ id: makeId('ext'), category, amount: 0, note: '' });
+      tmp.innerHTML = renderExtraCostRowHtml({
+        id: makeId('ext'),
+        category: normCat,
+        amount: 0,
+        calcExpr: '',
+        note: '',
+        slipFor: defaultSlipForCategory(normCat)
+      });
       const rowEl = tmp.firstElementChild;
       if (!rowEl) return;
+      rowEl.dataset.slipManual = '0';
       rowsWrap.appendChild(rowEl);
       bindRow(rowEl);
       if (focusAmt) rowEl.querySelector('[data-e="amount"]')?.focus();
@@ -667,7 +925,7 @@
     if (box) {
       box.querySelectorAll('[data-quick-ext]').forEach((chip) => {
         chip.addEventListener('click', () => {
-          addRow(chip.dataset.quickExt || 'other', true);
+          addRow(chip.dataset.quickExt || 'Other Cost', true);
         });
       });
     }
@@ -682,14 +940,19 @@
         rowsWrap.querySelectorAll('.extra-cost-row').forEach(bindRow);
         syncTotals();
       },
-      addRow
+      addRow,
+      syncHeadDropdowns
     };
   }
 
   window.CarnationDesignStudio = {
     COUTURE_NAMES,
     EXTRA_COST_CATEGORIES,
+    evaluateAmountExpr,
+    normalizeCategoryName,
     getCategoryLabel,
+    defaultSlipForCategory,
+    getRoleSlipItems,
     nextDesignCode,
     nextVariantCode,
     buildVariantName,

@@ -141,6 +141,9 @@
       : (Array.isArray(o.pipeline) ? o.pipeline.reduce((s, it) => s + (it ? (Number(it.cost) || 0) : 0), 0) : 0);
     const initialKarigarId = o.karigarId || (!isEdit && selectedDesign ? selectedDesign.defaultKarigarId || '' : '');
     const initialTailorId = o.tailorId || (!isEdit && selectedDesign ? selectedDesign.defaultTailorId || '' : '');
+    const initialMakingIncl = o.makingIncludesStitching !== undefined
+      ? Boolean(o.makingIncludesStitching)
+      : (!isEdit && selectedDesign ? Boolean(selectedDesign.makingIncludesStitching) : false);
     const initialTotal = o.totalAmount !== undefined ? o.totalAmount : (selectedDesign ? selectedDesign.estPrice || '' : '');
     const initialAdvance = o.advanceAmount !== undefined ? o.advanceAmount : '';
     const initialNotes = o.notes !== undefined ? o.notes : (!isEdit && selectedDesign ? selectedDesign.notes || '' : '');
@@ -392,6 +395,11 @@
           </div>
         </div>
 
+        <label class="checkbox-row" style="margin-top:-2px;">
+          <input type="checkbox" name="makingIncludesStitching" ${initialMakingIncl ? 'checked' : ''}>
+          <span>${App.escapeHtml(I18N.t('makingIncludesStitchingLabel'))}</span>
+        </label>
+
         <div class="form-field">
           <div class="label-with-action">
             <label class="form-label" for="of-tailor">${I18N.t('orderTailorLabel')}</label>
@@ -632,6 +640,7 @@
         karigarDeadline: form.querySelector('[name="karigarDeadline"]').value,
         karigarRate: form.querySelector('[name="karigarRate"]').value,
         karigarAdvance: form.querySelector('[name="karigarAdvance"]')?.value || '',
+        makingIncludesStitching: Boolean(form.querySelector('[name="makingIncludesStitching"]')?.checked),
         tailorId: form.querySelector('[name="tailorId"]').value,
         tailorDeadline: form.querySelector('[name="tailorDeadline"]').value,
         tailorRate: form.querySelector('[name="tailorRate"]').value,
@@ -729,6 +738,10 @@
         }
         if (d.defaultTailorId && talSel && !talSel.value) {
           talSel.value = d.defaultTailorId;
+        }
+        const mkEl = form.querySelector('[name="makingIncludesStitching"]');
+        if (mkEl && d.makingIncludesStitching !== undefined) {
+          mkEl.checked = Boolean(d.makingIncludesStitching);
         }
         updateWorkerReminders();
         if (extraCostCtrl && extraCostCtrl.getItems().length === 0 && Array.isArray(d.extraCostItems) && d.extraCostItems.length > 0) {
@@ -895,6 +908,7 @@
             karigarDeadline: form.querySelector('[name="karigarDeadline"]').value,
             karigarRate: Number(form.querySelector('[name="karigarRate"]').value) || 0,
             karigarAdvance: Number(form.querySelector('[name="karigarAdvance"]')?.value) || 0,
+            makingIncludesStitching: Boolean(form.querySelector('[name="makingIncludesStitching"]')?.checked),
             tailorId: form.querySelector('[name="tailorId"]').value,
             tailorDeadline: form.querySelector('[name="tailorDeadline"]').value,
             tailorRate: Number(form.querySelector('[name="tailorRate"]').value) || 0,
@@ -1166,7 +1180,7 @@
             <strong class="money-value">${App.formatMoney(fabricCost)} • ${I18N.t('paidShort')}: ${App.formatMoney(fabricPaid)} • ${I18N.t('dueShort')}: ${App.formatMoney(fabricDue)}</strong>
           </div>
           <div class="finance-out-row party-karigar">
-            <span>${I18N.t('orderKarigarLabel')}</span>
+            <span>${I18N.t('orderKarigarLabel')}${order.makingIncludesStitching ? ` <span class="making-combined-pill">${App.escapeHtml(I18N.t('makingIncludesStitchingShort'))}</span>` : ''}</span>
             <strong class="money-value">${App.formatMoney(karigarRate)} • ${I18N.t('paidShort')}: ${App.formatMoney(karigarAdv)} • ${I18N.t('dueShort')}: ${App.formatMoney(karigarDue)}</strong>
           </div>
           <div class="finance-out-row party-tailor">

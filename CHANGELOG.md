@@ -4,6 +4,29 @@ All notable updates to **Carnation By Hina (`carnation-app`)** are recorded here
 
 ---
 
+## [v2.1.0] — 2027-01-02 (Editable Extra Cost Heads, Role-Swappable Slips, Reverse Per-Yard Calc, Quick Sum & Making+Stitching)
+### Added & Improved
+- **Editable `extraCostHeads` Master List (`js/masterdata.js`, `js/design-studio.js`, `js/compare.js`):**
+  - Bumped `SEED_VERSION = 3` with non-destructive merge adding 14 boutique defaults (`Slip / Lining`, `Palta / Facing`, `Kiran / Gota / Lace`, `Beads / Moti / Material`, `Beads / Material Dyeing`, `Dyeing — Pure/Regular`, `Patchwork`, `Travel / Rider`, `Tracing`, `Pico / Rafoogar`, `Packing`, `Other`).
+  - Added inline `⚙ List` manager inside Extra Costs editor (Add/Edit/Delete + duplicate check).
+  - Updated `js/compare.js` `Dyeing / Extras` tab to dynamically group built-in and custom user heads while preserving exact names.
+- **Role-Swappable Slip Items with Strict Privacy (`js/design-studio.js`, `js/slips.js`):**
+  - Every extra item carries a per-row swappable `slipFor: 'tailor' | 'karigar' | 'none'` selector (e.g., move a trim between Karigar & Tailor per order).
+  - **Strict Privacy:** Tailor & Karigar slips (HTML preview, WhatsApp text, and offline `<canvas>` JPEG image) display **names & notes ONLY** — NEVER `amount`, NEVER `calcExpr`, NEVER `slipFor === 'none'` internal costs. Customer slip receives `[]`.
+- **Direct-Amount Fabric Rows, Reverse Per-Yard Auto-Calc & Mini Boutique Calculator (`js/fabric.js`):**
+  - Fabric rows now allow entering Total Cost directly without yards (leaves `rate` empty so Rate Book stays accurate).
+  - Two-way reactive calculator computes `Rate / yd` (`Math.round(cost / yards)`) when Total Cost & Yards are both filled.
+  - Added collapsible **`🧮 Calc`** inside Fabric Calculator for instant reverse `Total Rs ÷ Yards = Rate / yd` and quick sum/math.
+- **Safe Zero-`eval` Quick Sum / Math (`js/design-studio.js`, `js/fabric.js`):**
+  - Enter arithmetic like `1000+2000+2000` (`5000`) or `1180+1180` (`2360`) inside Extra Costs and Fabric Total Cost inputs using a pure two-pass tokenizer/parser. Expression saves separately in `calcExpr` — never inside `note`.
+- **`Making + Stitching Included` Checkbox (`js/designs.js`, `js/orders.js`, `js/slips.js`):**
+  - Toggle on Designs & Orders (auto-copies when switching design), displayed on **Karigar Slip** (`workScopeLabel`) and as a subtle pill on **Order Detail Finance Summary**.
+- **Extra-Item Name Diff (`js/fabric.js`):**
+  - `computeCustomizations` now highlights added/removed extra/trim items by name between Master Design & Order (zero prices).
+- Updated `js/guide.js`, `USER_GUIDE.md`, `PROJECT_PLAN.md`, `NEXT_TASKS.md`, bumped `sw.js` to `carnation-v2.1.0` (24 assets), and maintained 100% `ur`/`en` i18n parity.
+
+---
+
 ## [v2.0.0] — 2026-12-31 (Full App Integration: Design Library ↔ Compare / Rates ↔ People ↔ Orders)
 ### Added & Improved
 - **Unified Comparison & Rate Book (`js/compare.js`):**

@@ -1,5 +1,5 @@
 /**
- * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v2.0.0)
+ * Carnation By Hina — Complete Offline Bilingual App Manual (12 Chapters / v2.1.0)
  * Has its OWN independent Urdu / English language toggle (saved in localStorage['carnation_guide_lang'],
  * defaulting to Urdu 'ur') so you can read the manual in Urdu even when the rest of the app runs in English!
  */
@@ -52,7 +52,7 @@
           'نیچے والے "سیٹنگز" ٹیب میں جائیں — وہاں ایپ کی زبان (اردو / EN)، تھیم (ڈارک / لائٹ) اور پرائیویسی موڈ (آنکھ کا آئیکن) سیٹ کریں۔',
           'پرائیویسی موڈ آن ہونے پر گاہک کے سامنے اسکرین پر تمام رقمیں چھپ جاتی ہیں۔',
           '"ورکنگ کیپیٹل / ابتدائی بیلنس" میں وہ نقد رقم لکھیں جو کاروبار میں پہلے سے موجود ہے — یہ کھاتے کے موجودہ کیش (Live Cash) سے خودکار جڑ جاتی ہے۔',
-          '"ڈراپ ڈاؤن لسٹیں (Master Lists)" میں کپڑے، گرام/ورائٹیز، کڑھائی/رولز، گارمنٹس، رنگ، درزی خاصیت، مارکیٹس، کپڑے کے حصے (garmentPieces) اور کام کے مراحل (workProcesses) شامل یا ایڈٹ/ڈیلیٹ کریں۔',
+          '"ڈراپ ڈاؤن لسٹیں (Master Lists)" میں کپڑے، گرام/ورائٹیز، کڑھائی/رولز، گارمنٹس، رنگ، درزی خاصیت، مارکیٹس، کپڑے کے حصے (garmentPieces) اور کام کے مراحل (workProcesses) اور اضافی آئٹمز / اخراجات کی لسٹ (extraCostHeads) شامل یا ایڈٹ/ڈیلیٹ کریں۔',
           'پرانی تیاری کی فہرست (Build Roadmap) اب ڈیش بورڈ کے بجائے سیٹنگز → ایپ کی معلومات کے اندر ایک بند سیکشن میں محفوظ ہے۔'
         ]
       },
@@ -77,7 +77,7 @@
           '"کھاتہ و ڈیزائن" → "ڈیزائن لائبریری" → "+ نیا" کھولیں۔',
           'ڈیزائن کی متعدد تصاویر (8 تک)، کوڈ، نام، معیاری رنگ، تیاری کے دن، معیاری کپڑے کی تفصیل (Recipe)، اختیاری معیاری کاریگر/درزی اور تخمینہ لاگت محفوظ کریں۔ لاگت لکھتے وقت چھوٹے "Compare" بٹن سے فوراً پچھلے ریٹ چیک کریں۔',
           'نام کے ساتھ "✨ نام تجویز" دبا کر 4 طریقوں (رنگ/فلورل، شاہی اردو 128+، کام+لباس، کلیکشن) سے صرف نئے اور غیر استعمال شدہ نام چنیں۔ کور تصویر سے رنگ خودکار پہچانا جاتا ہے، اور ملتے جلتے نام لکھنے پر فوراً الرٹ آتا ہے۔',
-          '"اضافی پروڈکشن اخراجات" میں ڈائنگ (پیور بمقابلہ عام کپڑا)، لیس/کناری، پیچ ورک، ٹریولنگ/رائیڈر، استر/ٹسلز، پیکو/رفوگر یا الگ ٹریسنگ درج کریں۔ گیلری کارڈ پر بُک شدہ آرڈرز کی گنتی، سیلنگ پرائس (گولڈ) اور نیچے چھوٹی لاگت (نیلا/ٹیل) نظر آتی ہے۔',
+          '"اضافی پروڈکشن اخراجات" میں سلپ/استر، پلتا/فنشنگ، کرن/گوٹا/لیس، بیڈز/موتی/میٹیریل، بیڈز ڈائنگ، ڈائنگ (پیور/عام)، پیچ، رائیڈر/ٹریولنگ، پیکو/رفوگر یا الگ ٹریسنگ درج کریں۔ "⚙ لسٹ" سے نئی کیٹگریز ایڈ/ایڈٹ/ڈیلیٹ کریں، رقم میں سیدھا حساب (1000+2000+2000) لکھیں، اور ہر لائن پر چنیں کہ نام درزی پرچی / کاریگر پرچی / صرف اندرونی میں سے کس پر جائے۔ اگر میکنگ میں سلائی شامل ہو تو "سلائی بھی شامل ہے" پر ٹِک کریں۔ گیلری کارڈ پر بُک شدہ آرڈرز کی گنتی، سیلنگ پرائس (گولڈ) اور نیچے چھوٹی لاگت (نیلا/ٹیل) نظر آتی ہے۔',
           'ایک ہی ڈیزائن کو 2–3 رنگوں میں بنانے کے لیے کارڈ پر "+ نیا رنگ / Variant" دبائیں — کپڑا، ریٹس اور اخراجات خود کاپی ہو جاتے ہیں، نیا رنگ اور نئی تصاویر لگائیں (مثلاً DSN-03 → DSN-03B)۔',
           'نئے آرڈر میں ڈیزائن منتخب کرنے پر تمام تفصیل، تصاویر، معیاری کاریگر/درزی اور اضافی اخراجات خودکار آ جاتے ہیں۔ کسی پرانے آرڈر کو ڈیزائن بنانے کے لیے آرڈر ڈیٹیل میں "+ ڈیزائن لائبریری میں محفوظ کریں" دبائیں۔'
         ]
@@ -88,10 +88,10 @@
         summary: 'کپڑے کا درست تخمینہ، اضافی اخراجات (ڈائنگ/لیس/رائیڈر)، گرام کے حساب سے ریٹ اور گاہک کی تبدیلیاں۔',
         steps: [
           'ڈیش بورڈ یا آرڈرز ٹیب سے "+ نیا آرڈر" دبائیں۔ گاہک چنیں (یا "+" سے فوری ایڈ کریں) اور اوپر گولڈ باکس میں کل قیمت اور گاہک ایڈوانس درج کریں۔',
-          '"کپڑے کا تخمینہ و حساب" کھول کر گارمنٹ پری سیٹ لگائیں اور مقدار × ریٹ لکھیں۔ ڈیزائن کے "اضافی پروڈکشن اخراجات" (ڈائنگ، لیس، پیچ، رائیڈر) بھی خود آرڈر میں آ جاتے ہیں اور کل لاگت و منافع میں شامل رہتے ہیں (پائپ لائن میں اصل خرچ لکھیں تو دوہری گنتی سے بچنے کے لیے یہاں کا تخمینہ ہٹا دیں)۔',
+          '"کپڑے کا تخمینہ و حساب" میں گارمنٹ پری سیٹ لگائیں، مقدار × ریٹ لکھیں یا بغیر گز کے سیدھا کل رقم (مثلاً 1180+1180) درج کریں — کل رقم اور گز دونوں ہوں تو ریٹ/گز خود نکل آتا ہے۔ اوپر "🧮 کیلکولیٹر" سے ریورس فی گز اور فوری جمع کریں۔ ڈیزائن کے اضافی اخراجات اور "سلائی شامل ہے" خود آرڈر میں آتے ہیں اور ہر آئٹم کا درزی ↔ کاریگر پرچی تبادلہ ممکن ہے۔',
           'کپڑے کے ساتھ اس کی "ورائٹی / گرام" (جیسے Raw Silk → 80 Gram یا 200g Imported) لازمی منتخب کریں تاکہ قیمتوں کا موازنہ بالکل درست ہو۔',
           'وینڈر منتخب کرتے وقت آرڈر فارم سے "+" دبا کر سب-ماڈل میں نیا دکاندار شامل کر سکتے ہیں — آپ کا بھرا ہوا فارم ضائع نہیں ہوگا۔',
-          'اگر آرڈر کا رنگ، کپڑا، گارمنٹ یا گز ماسٹر ڈیزائن سے بدلے جائیں تو ایپ خودکار "تبدیلیاں (Customizations)" کا باکس دکھاتی ہے۔'
+          'اگر آرڈر کا رنگ، کپڑا، گارمنٹ، گز یا اضافی آئٹم نام (صفر قیمت) ماسٹر ڈیزائن سے بدلے جائیں تو ایپ خودکار "تبدیلیاں (Customizations)" کا باکس دکھاتی ہے۔'
         ]
       },
       {
@@ -150,9 +150,9 @@
         summary: 'ہر کسی کو صرف اس کے کام کی معلومات جائیں — قیمت اور گاہک کا راز مکمل محفوظ۔',
         steps: [
           'ہر آرڈر سے 3 الگ واٹس ایپ / پرنٹ پرچیاں بنتی ہیں: گاہک پرچی، کاریگر پرچی اور درزی پرچی۔',
-          'گاہک پرچی: صرف آرڈر کی ریفرنس تصاویر، قیمت، ایڈوانس، بقایا، موجودہ مرحلہ اور گاہک کی ادائیگیوں کا ثبوت۔',
-          'کاریگر پرچی: تصاویر (آرڈر + کاریگر/پِن نوٹس)، صرف مقدار و گرام (کوئی قیمت یا وینڈر نہیں)، کاریگر نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — گاہک کا نام، فون اور بیچنے کی قیمت کبھی نہیں جاتی۔',
-          'درزی پرچی: تصاویر، ناپ، صرف مقدار و گرام، درزی نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — قیمت، وینڈر اور کاریگر ریٹ کبھی نہیں جاتا۔',
+          'گاہک پرچی: صرف آرڈر کی ریفرنس تصاویر، قیمت، ایڈوانس، بقایا، موجودہ مرحلہ اور گاہک کی ادائیگیوں کا ثبوت (کوئی اضافی سامان یا اندرونی اخراجات نہیں)۔',
+          'کاریگر پرچی: تصاویر (آرڈر + کاریگر/پِن نوٹس)، مقدار و گرام، "کاریگر کا سامان / کام" (مثلاً بیڈز/موتی — صرف نام و نوٹ، صفر قیمت/حساب)، ٹِک ہو تو "سلائی شامل ہے" بیج، کاریگر نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — گاہک کا نام اور بیچنے کی قیمت کبھی نہیں جاتی۔',
+          'درزی پرچی: تصاویر، ناپ، مقدار و گرام، "درزی کا سامان / فنشنگ" (مثلاً سلپ/استر، پلتا، کرن/گوٹا/لیس، پیچ — صرف نام و نوٹ، صفر قیمت/حساب)، درزی نوٹس، ڈیڈلائن اور صرف اس کا اپنا ریٹ/ادائیگی — قیمت، ڈائنگ/رائیڈر، وینڈر اور کاریگر ریٹ کبھی نہیں جاتا۔',
           'اب آپ "تصویر والی پرچی شیئر کریں (واٹس ایپ)" بٹن سے مکمل آف لائن پرچی (تصاویر سمیت) ایک صاف ہائی ریز JPEG امیج کے طور پر سیدھا واٹس ایپ پر بھیج سکتے ہیں یا ڈاؤن لوڈ کر سکتے ہیں۔',
           'پائپ لائن کے اخراجات اور دوسرے کاریگروں کی تفصیل بھی پرچیوں اور تصویر پرچیوں پر کبھی لیک نہیں ہوتی۔ پرچی میں کسی بھی تصویر پر ٹیپ کر کے زوم کیا جا سکتا ہے۔'
         ]
@@ -203,7 +203,7 @@
           'Open the Settings tab at the bottom to configure app Language (Urdu / EN), Theme (Dark / Light), and Privacy mode (eye icon).',
           'When Privacy mode is ON, all monetary amounts are hidden on screen when speaking with clients.',
           'Enter your existing cash in "Working Capital / Opening Cash" — it auto-links to Live Cash in Khata.',
-          'Use "Dropdown Lists (Master Lists)" to edit garments, fabric varieties/grams, crafts/roles, colors, tailor specialties, markets, garmentPieces, and workProcesses.',
+          'Use "Dropdown Lists (Master Lists)" to edit garments, fabric varieties/grams, crafts/roles, colors, tailor specialties, markets, garmentPieces, workProcesses, and extraCostHeads (Editable Extra Items / Cost Heads).',
           'The old Build Roadmap (4 Phases) is neatly tucked inside a collapsed section under Settings → App Info.'
         ]
       },
@@ -228,7 +228,7 @@
           'Open Khata & Designs → Design Library and tap "+ New".',
           'Save up to 8 photos, code, name, default color, lead days, standard fabric recipe, optional Default Karigar/Tailor, and estimated costs (use inline Compare buttons beside cost fields).',
           'Tap "✨ Suggest Name" next to Design Name to browse 4 unique styles (Color / Floral, 128+ Couture Urdu names, Craft + Outfit formula, Collection tags). Cover Photo shade is auto-detected offline, and fuzzy similarity alerts warn before saving near-duplicates.',
-          'Use "Extra Production Costs" to record Dyeing (Pure vs Regular), Lace / Edging, Patchwork, Travel / Rider, Lining / Tassels, Pico / Rafoogar, or separate Tracing. Gallery cards show booked Order counts, Selling Price (Gold), and smaller Cost Price (Sky-Teal).',
+          'Use "Extra Production Costs" (editable via "⚙ List") for Slip / Lining, Palta, Kiran / Gota / Lace, Beads / Material, Beads Dyeing, Dyeing, Patchwork, Rider, Pico / Rafoogar, or Tracing. Enter quick math (1000+2000+2000), pick Tailor Slip / Karigar Slip / Internal Only per row, and tick "Stitching Included (Making + Stitching combined)" when applicable. Cards show booked Orders, Selling Price (Gold), and smaller Cost Price (Sky-Teal).',
           'Tap "+ Color Variant" on any card to clone garment, fabric, workers, rates & extra costs into a new shade (e.g. DSN-03 → DSN-03B) with fresh photos and color.',
           'Selecting a design in a new order auto-fills recipe, default Karigar/Tailor, and extra costs. Inside Order Detail, tap "+ Save to Design Library" to promote a custom order into a reusable design.'
         ]
@@ -239,10 +239,10 @@
         summary: 'Accurate yardage estimates, extra production costs, grade-aware pricing (80g/200g), and customizations.',
         steps: [
           'Tap "+ New Order" from Dashboard or Orders. Pick a customer (or "+" to quick-add) and enter Total Price & Customer Advance in the gold box.',
-          'Open "Fabric Estimate & Calc" to apply a garment preset and enter qty × rate. Master Design "Extra Production Costs" (Dyeing, Lace, Patch, Rider) auto-copy into the order and feed Total Cost & Profit (remove an estimate if you later log its actual bill in Pipeline to avoid double-counting).',
+          'Open "Fabric Estimate & Calc" to enter qty × rate OR direct Total Cost without yards (e.g., 1180+1180) — filling both Total Cost & Yards auto-computes Rate / yd. Use the collapsible "🧮 Calc" for reverse per-yard & quick sum. Extra costs and "Stitching Included" auto-copy from the design and can be swapped Tailor ↔ Karigar per order.',
           'Always select Fabric Variety / Grams (e.g., Raw Silk → 80 Gram or 200g Imported) for accurate rate comparisons.',
           'Tap "+" next to Vendor inside the Order Form to add a new shopkeeper in a sub-modal without losing unsaved order fields.',
-          'Changes from the master design (color, garment, fabric, yardage) are automatically summarized inside the Customizations diff box.'
+          'Changes from the master design (color, garment, fabric, yardage, and added/removed extra item names — zero prices) are automatically summarized inside Customizations.'
         ]
       },
       {
@@ -301,9 +301,9 @@
         summary: 'Every role sees only what belongs to them — selling prices and client info never leak.',
         steps: [
           'Every order generates 3 WhatsApp/print slips: Customer, Karigar, and Tailor.',
-          'Customer Slip: order reference photos only, selling price, advance, balance, current work stage, and customer payment history.',
-          'Karigar Slip: photos (order + Karigar/pinned notes), qty/variety-only fabric (no rates or vendors), Karigar notes, deadline, and own rate/payments — NO customer name/phone or selling price.',
-          'Tailor Slip: photos, measurements, qty/variety-only fabric, Tailor notes, deadline, and own rate/payments — NO selling price, vendor, or Karigar rate.',
+          'Customer Slip: order reference photos only, selling price, advance, balance, current work stage, and customer payment history (no extra materials/internal costs).',
+          'Karigar Slip: photos (order + Karigar/pinned notes), qty/variety-only fabric, Karigar Materials / Work (names & notes ONLY — zero prices or calc expressions), optional "Stitching Incl." badge, Karigar notes, deadline, and own rate/payments — NO customer info or selling price.',
+          'Tailor Slip: photos, measurements, qty/variety-only fabric, Tailor Trims / Finishing (names & notes ONLY — zero prices or calc expressions), Tailor notes, deadline, and own rate/payments — NO internal dyeing/rider costs, selling price, vendor, or Karigar rate.',
           'Tap "Share Slip as Image (WhatsApp)" to generate an offline high-res JPEG slip complete with attached photos — ready to share directly or download.',
           'Pipeline extra costs and other workers never leak onto slips or generated slip images. Tap any slip photo to zoom fullscreen.'
         ]

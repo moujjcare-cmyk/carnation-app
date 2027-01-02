@@ -81,6 +81,7 @@
               estTailorRate: fromOrder.tailorRate || 0,
               defaultKarigarId: fromOrder.karigarId || '',
               defaultTailorId: fromOrder.tailorId || '',
+              makingIncludesStitching: Boolean(fromOrder.makingIncludesStitching),
               estPrice: fromOrder.totalAmount || 0,
               notes: fromOrder.notes || '',
               photos: Photos ? Photos.getList(fromOrder) : (fromOrder.photo ? [fromOrder.photo] : [])
@@ -323,6 +324,11 @@
             <input id="df-tailor-rate" name="estTailorRate" type="number" min="0" inputmode="numeric" class="form-input" placeholder="0" value="${Number(d.estTailorRate) > 0 ? d.estTailorRate : ''}">
           </div>
         </div>
+
+        <label class="checkbox-row" style="margin-top:-2px;">
+          <input type="checkbox" name="makingIncludesStitching" ${d.makingIncludesStitching ? 'checked' : ''}>
+          <span>${App.escapeHtml(I18N.t('makingIncludesStitchingLabel'))}</span>
+        </label>
 
         ${
           Studio
@@ -763,6 +769,7 @@
             estTailorRate,
             estPrice: Number(form.querySelector('[name="estPrice"]').value) || 0,
             estCost: manualEstCost > 0 ? manualEstCost : sumBreakdown,
+            makingIncludesStitching: Boolean(form.querySelector('[name="makingIncludesStitching"]')?.checked),
             fabricNotes: form.querySelector('[name="fabricNotes"]').value.trim(),
             fabricVariety: form.querySelector('[name="fabricVariety"]')?.value.trim() || '',
             notes: form.querySelector('[name="notes"]').value.trim(),

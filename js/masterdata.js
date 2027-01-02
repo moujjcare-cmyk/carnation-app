@@ -7,7 +7,7 @@
   const I18N = window.CarnationI18n;
   const App = window.CarnationApp;
 
-  const SEED_VERSION = 2;
+  const SEED_VERSION = 3;
 
   const LIST_META = [
     { key: 'garmentTypes', titleKey: 'listGarments', placeholderKey: 'selectGarment' },
@@ -18,7 +18,8 @@
     { key: 'tailorSpecialties', titleKey: 'listTailorSpecialties', placeholderKey: 'selectTailorSpecialty' },
     { key: 'markets', titleKey: 'listMarkets', placeholderKey: 'selectMarket' },
     { key: 'garmentPieces', titleKey: 'listGarmentPieces', placeholderKey: 'selectPiece' },
-    { key: 'workProcesses', titleKey: 'listWorkProcesses', placeholderKey: 'selectProcess' }
+    { key: 'workProcesses', titleKey: 'listWorkProcesses', placeholderKey: 'selectProcess' },
+    { key: 'extraCostHeads', titleKey: 'listExtraCostHeads', placeholderKey: 'selectExtraCostHead' }
   ];
 
   const DEFAULTS = {
@@ -155,6 +156,22 @@
       'Trial / Alteration',
       'Dry Clean / Steam Press',
       'QC & Packing'
+    ],
+    extraCostHeads: [
+      'Dyeing — Pure Fabric',
+      'Dyeing — Regular',
+      'Slip / Lining',
+      'Palta / Facing',
+      'Kiran / Gota / Lace',
+      'Patchwork / Border',
+      'Beads / Moti / Material',
+      'Beads / Material Dyeing',
+      'Tassels / Buttons / Can-Can',
+      'Travel / Rider',
+      'Tracing / Chhapai (Separate)',
+      'Pico / Rafoogar / Steam',
+      'Packing / Box / Potli',
+      'Other Cost'
     ]
   };
 
@@ -213,10 +230,18 @@
             changed = true;
           }
           // Non-destructive v1 -> v2 upgrade: add new outsourced artisan roles to crafts
-          if (seedVer < SEED_VERSION && k === 'crafts') {
+          if (seedVer < 2 && k === 'crafts') {
             const merged = dedupeMerge(cache.crafts, DEFAULTS.crafts);
             if (merged.length !== cache.crafts.length) {
               cache.crafts = merged;
+              changed = true;
+            }
+          }
+          // Non-destructive v2 -> v3 upgrade: ensure all 14 default extraCostHeads exist
+          if (seedVer < 3 && k === 'extraCostHeads') {
+            const merged = dedupeMerge(cache.extraCostHeads, DEFAULTS.extraCostHeads);
+            if (merged.length !== cache.extraCostHeads.length) {
+              cache.extraCostHeads = merged;
               changed = true;
             }
           }
@@ -356,9 +381,13 @@
     });
   }
 
-  function openManager(listKey, targetSelectEl = null) {
+  function openManager(listKey, targetSelectEl = null, onUpdated = null) {
     const meta = getMeta(listKey);
     let editingValue = null;
+
+    const notify = () => {
+      if (typeof onUpdated === 'function') onUpdated();
+    };
 
     const renderBody = (container) => {
       const items = getList(listKey);
@@ -422,6 +451,7 @@
         }
         App.showToast(I18N.t('itemAdded'));
         syncSelectElements(listKey, targetSelectEl, res.value, null);
+        notify();
         editingValue = null;
         renderBody(container);
       });
@@ -457,6 +487,7 @@
           }
           App.showToast(I18N.t('itemUpdated'));
           syncSelectElements(listKey, null, res.value, oldVal);
+          notify();
           editingValue = null;
           renderBody(container);
         });
@@ -469,6 +500,7 @@
           await deleteItem(listKey, val);
           App.showToast(I18N.t('itemDeleted'));
           syncSelectElements(listKey);
+          notify();
           editingValue = null;
           renderBody(container);
         });
